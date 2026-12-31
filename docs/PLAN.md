@@ -68,7 +68,7 @@
 ## 7. Arbeitsschritte (je Schritt testen, abhaken, committen)
 ### Grundlage
 - [x] **1. Projekt und Doku:** Git, Vite-Projekt, `docs/`, README, Changelog. *Fertig, wenn* Build und Tests laufen und keine echten Betriebsdaten im Repo liegen.
-- [ ] **2. Funktionskatalog:** jede V.1-Seite mit Feldern, Aktionen, neuem Ort und Status. *Fertig, wenn* jeder Menülink genau einen Eintrag hat.
+- [x] **2. Funktionskatalog:** jede V.1-Seite mit Feldern, Aktionen, neuem Ort und Status. *Fertig, wenn* jeder Menülink genau einen Eintrag hat.
 - [ ] **3. Antworten erfassen:** mit deinem Login lesende Abfragen („Anzeigen“, „Suchen“) ausführen und anonymisiert als Testdaten ablegen. *Fertig, wenn* jede Kernliste ein Beispiel hat.
 - [ ] **4. Machbarkeit:** Mini-Script in Chrome und Safari: Anzeige, Schriften, REST-Login, V.1-Abruf. *Fertig, wenn* alle vier belegt sind oder der Datenzugriff angepasst ist.
 - [ ] **5. Testumgebung:** Zugang zu `HitTest`/`HitTest3` klären, Nutzung bei hit@hi-tier.de anfragen (Text von mir, Versand durch dich). *Fertig, wenn* der Testweg für Meldungen feststeht.
@@ -92,7 +92,12 @@
 - [ ] **20. Betrieb und Profil.** *Fertig, wenn* alle Angaben und Vollmachten bearbeitet werden können.
 - [ ] **21. Werkzeuge:** Dateien, Kollektionen, Listen. *Fertig, wenn* Up- und Downloads V.1 entsprechen.
 - [ ] **22. Abschluss 1.0:** Katalog, Barrierefreiheit, Handy, Installation. *Fertig, wenn* keine Funktion ohne neuen oder klassischen Weg bleibt.
+- [ ] **23. Automatische Releases:** GitHub Actions prüft und baut bei jedem Versions-Tag und hängt `hi-tier.user.js` an ein GitHub-Release, mit dem passenden Changelog-Abschnitt als Text. Das Script verweist für Updates auf das neueste Release. *Fertig, wenn* ein Tag ohne Handarbeit ein installierbares Release erzeugt und bei fehlgeschlagener Prüfung keines entsteht.
+- [ ] **24. README gestalten:** Aufbau und Stil wie bei [CloudflareDDNS](https://github.com/samuel-erb/CloudflareDDNS): zentrierter Kopf mit Badges und Sprungmarken, Bild der App, Nutzen-Tabelle, Installation, erste Schritte, Funktionen mit Bildern. Mit Ko-fi-Link und MIT-Lizenz. *Fertig, wenn* alle Links und Badges funktionieren, nur vorhandene Funktionen beschrieben sind und die Bilder ausschließlich erfundene Daten zeigen.
 
 ## 8. Entscheidungen
+- **Lizenz:** MIT.
+- **Funktionskatalog:** `src/katalog/katalog.ts` ordnet jede V.1-Seite einem Platz in der App zu. Die Felder aller Formulare stehen in `docs/v1/formulare.json`, die Menülinks in `docs/v1/menuelinks.json`.
+- **Noch offen im Katalog:** Bei 20 Feldern fehlt der Optionstext (Mailadresse, Zahlungsantrag, Vollmachtsübersicht, TAM Rinder 2022, Massenabfrage Gesundheit). Er wird geklärt, wenn die jeweilige Seite gebaut wird.
 - **Datenzugriff:** REST für Tiere und Kernmeldungen, V.1-Formulare für den Rest (mit dem Start am 31.12.2026 freigegeben).
 - **Lesende Abfragen:** für Schritt 3 freigegeben. Meldungen, Änderungen und Stornos bleiben ausgeschlossen.

@@ -33,6 +33,10 @@ Betriebsnummern, aber keine Namen oder Adressen. Erlaubte Testnummern stehen in 
 
 TypeScript, React, Vite mit `vite-plugin-monkey`, Vitest.
 
+## Lizenz
+
+[MIT](LICENSE)
+
 ## Changelog
 
 Siehe [CHANGELOG.md](CHANGELOG.md).

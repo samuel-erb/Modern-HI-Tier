@@ -2,6 +2,7 @@
   "name": "hi-tier-neu",
   "version": "0.0.1",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Neue Oberfläche für das HI-Tier-Meldeprogramm als Userscript",
   "scripts": {
