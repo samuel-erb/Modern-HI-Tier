@@ -56,7 +56,7 @@
 
 ## 6. Systemdesign
 - **Technik:** TypeScript, React, Vite mit `vite-plugin-monkey`, TanStack Query/Table, Zod, Vitest, Playwright. Ergebnis ist eine einzige `hi-tier.user.js` für Tampermonkey und Userscripts (Safari).
-- **Einbindung:** aktiv nur auf `/HitCom/`, eigener Shadow-DOM-Bereich über der inaktiven Originalseite, eigene Navigation ohne Neuladen.
+- **Einbindung:** aktiv nur auf `/HitCom/` und `/HitTest/`, und zwar auf `www` sowie `www1` bis `www4`, weil HI-Tier Anmeldungen auf diese Server verteilt. Dazu ein eigener Shadow-DOM-Bereich über der inaktiven Originalseite, eigene Navigation ohne Neuladen.
 - **Schichten:** Oberfläche → Fachlogik (Geburt, Abgang …) → Datenzugriff mit zwei austauschbaren Adaptern.
 - **Datenzugriff, drei Wege geprüft:**
   - Nur V.1-Formulare: deckt alles ab, hängt aber komplett am alten HTML.

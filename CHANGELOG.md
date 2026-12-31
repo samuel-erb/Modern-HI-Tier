@@ -4,6 +4,12 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-31
+
+### Fixed
+
+- App und Probe laufen auf allen Servern des Meldeprogramms (`www`, `www1` bis `www4`), nicht mehr nur auf `www3`
+
 ## [0.0.2] - 2026-12-31
 
 ### Added
@@ -32,6 +38,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.0.2...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.0.3...HEAD
+[0.0.3]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/samuel-erb/Modern-HI-Tier/releases/tag/v0.0.1

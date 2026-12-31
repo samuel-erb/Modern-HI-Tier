@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 import { catalog } from '../src/catalog/catalog';
@@ -5,6 +6,13 @@ import { openPage } from './openPage';
 
 const APP = 'dist/hi-tier.user.js';
 const app = (page: Page) => page.getByRole('dialog', { name: 'HI-Tier neu' });
+
+test('script runs on every HI-Tier server but not on public pages', () => {
+  const found = [...readFileSync(APP, 'utf8').matchAll(/^\/\/ @match\s+(\S+)$/gm)].map((match) => match[1]);
+  expect(found).toHaveLength(10);
+  for (const host of ['www', 'www1', 'www2', 'www3', 'www4']) expect(found).toContain(`https://${host}.hi-tier.de/HitCom/*`);
+  expect(found.every((match) => /\/(HitCom|HitTest)\/\*$/.test(match!))).toBe(true);
+});
 
 test('every catalog page is reachable from the full feature list', async ({ page }) => {
   await openPage(page, '/HitCom/menue.asp', APP);
