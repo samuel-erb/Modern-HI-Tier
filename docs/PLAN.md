@@ -95,6 +95,7 @@
 - [x] **12. Tiere:** Bestand, Filter, Einzeltier, Kalbungen, Export. *Fertig, wenn* Anzahl und Daten mit V.1 übereinstimmen.
   - Stand: Bestand, Einzeltier und Export sind gebaut. Am 31.12.2026 mit der Testdatenbank verglichen: alle 46 Tiere vorhanden, Geburtsdatum, Geschlecht, Rasse und Zugang gleich. Tiere mit zwei gemeldeten Zugängen stehen bei HI-Tier doppelt, die App zeigt den neueren. Startfilter, Sortierung und Spalten als Einstellung kommen mit Schritt 22.
 - [ ] **13. Heute und Kontrolle:** Vorgänge, Meldungsübersicht, Fristen, Neuigkeiten. *Fertig, wenn* die Listen V.1 entsprechen.
+  - Stand: Offene Vorgänge, letzte Meldungen mit Zeitraum und Kennzeichnung ab dem achten Tag sowie Neuigkeiten sind gebaut und mit Beispieldaten getestet. Offen ist der Vergleich mit der Testdatenbank. Vorgänge bearbeiten, Friststatistik und erweiterte Übersichten öffnen die klassische Ansicht.
 - [ ] **14. Meldeablauf mit Zugang/Abgang:** einzeln, mehrere, Umbuchung, Ändern, Storno. *Fertig, wenn* alle Fälle im Testweg aus Schritt 5 bestehen.
 - [ ] **15. Geburt und Ohrmarken.** *Fertig, wenn* alle Felder der erweiterten Form vorhanden und getestet sind.
   - Vorbereiten für 21a: Das Formular muss sich mit einer vorgegebenen Mutter öffnen lassen und danach zu ihrer Tierseite zurückführen.

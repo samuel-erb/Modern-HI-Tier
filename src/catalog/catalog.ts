@@ -41,18 +41,18 @@ const group = (area: Area, step: number | undefined, rows: Row[]): Feature[] =>
 export const catalog: Feature[] = [
   // Today and checks
   ...group('Heute', 13, [
-    ['issues', 'Offene Vorgänge', ['vorglist.asp', 'vorglistx.asp'], ['VVVO-Vorgangsliste', 'fehlerhafte Meldungen', 'zu prüfen']],
-    ['reports', 'Meldungen', ['meldung.asp', 'meldungx.asp'], ['Meldungsübersicht', 'erweitert']],
-    ['reports-today', 'Heute gemeldet', ['meldungh.asp'], ['Meldeprotokoll von heute']],
+    ['issues', 'Offene Vorgänge', ['vorglist.asp', 'vorglistx.asp'], ['VVVO-Vorgangsliste', 'fehlerhafte Meldungen', 'zu prüfen'], 'new'],
+    ['reports', 'Meldungen', ['meldung.asp', 'meldungx.asp'], ['Meldungsübersicht', 'erweitert'], 'new'],
+    ['reports-today', 'Heute gemeldet', ['meldungh.asp'], ['Meldeprotokoll von heute'], 'new'],
     ['deadlines', 'Überschrittene Meldefristen', ['meldung3n.asp'], ['Meldefristüberschreitung', 'Statistik']],
-    ['news', 'Neuigkeiten', ['neuigkeiten.asp'], ['Ankündigungen', 'aktuelle Mitteilungen']],
+    ['news', 'Neuigkeiten', ['neuigkeiten.asp'], ['Ankündigungen', 'aktuelle Mitteilungen'], 'new'],
   ]),
 
   // Animals
   ...group('Tiere', 12, [
-    ['herd', 'Bestand', ['bestreg.asp', 'bestregb.asp', 'bestrega.asp'], ['Bestandsregister', 'Anforderung', 'Betriebsstätten', 'GVE']],
-    ['animal', 'Tier ansehen', ['einztier.asp'], ['Einzeltierverfolgung', 'Lebenslauf']],
-    ['calvings', 'Kalbungen', ['l_kalbun.asp'], ['Kalbungen zu einem Tier', 'Mutter']],
+    ['herd', 'Bestand', ['bestreg.asp', 'bestregb.asp', 'bestrega.asp'], ['Bestandsregister', 'Anforderung', 'Betriebsstätten', 'GVE'], 'new'],
+    ['animal', 'Tier ansehen', ['einztier.asp'], ['Einzeltierverfolgung', 'Lebenslauf'], 'new'],
+    ['calvings', 'Kalbungen', ['l_kalbun.asp'], ['Kalbungen zu einem Tier', 'Mutter'], 'new'],
     ['animal-details', 'Eigene Tierdaten', ['rinddatareg.asp', 'rinddatal.asp', 'meldungrinddata.asp'], ['Tiername', 'Stallnummer', 'Nutzungsart', 'RINDDATA']],
     ['initial-registration', 'Ersterfassung', ['ersterf.asp'], ['Ersterfassungsdaten']],
     ['food-chain', 'Lebensmittelketteninfo', ['bestreg_lmki.asp'], ['Tierauswahl für Lebensmittelketteninformation', 'Schlachtung', 'LMKI']],

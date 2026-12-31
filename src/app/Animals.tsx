@@ -1,7 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { type AnimalDetails, type HealthStatus, loadAnimal, loadCalvings } from '../data/animal';
 import { type Code, loadCodes } from '../data/codes';
-import { errorText } from '../data/errors';
 import { type Animal, loadHerd } from '../data/herd';
 import { EarTag } from '../design/EarTag';
 import { Choice, Field } from '../design/Field';
@@ -9,6 +8,7 @@ import { earTagKey } from '../design/parseEarTag';
 import { useBreeds } from './Breeds';
 import { download } from './download';
 import { animalHash, type Filter, type Order, present, select, type Sex, toCsv } from './herdList';
+import { Pending, useLoaded } from './Loaded';
 
 const SEXES: { value: Sex; text: string }[] = [
   { value: '', text: 'Alle' },
@@ -37,38 +37,6 @@ const useSelectedTag = () =>
       return tag && earTagKey(tag);
     },
   );
-
-interface Loaded<T> {
-  value?: T;
-  error?: string;
-}
-
-/** Loads again whenever the key changes and ignores late answers for earlier keys. */
-function useLoaded<T>(key: string, load: () => Promise<T>): Loaded<T> {
-  const [state, setState] = useState<Loaded<T> & { key: string }>({ key: '' });
-  const latest = useRef(load);
-  latest.current = load;
-  useEffect(() => {
-    let active = true;
-    latest.current().then(
-      (value) => active && setState({ key, value }),
-      (error: unknown) => active && setState({ key, error: errorText(error) }),
-    );
-    return () => void (active = false);
-  }, [key]);
-  return state.key === key ? state : {};
-}
-
-function Pending({ loaded, children }: { loaded: Loaded<unknown>; children: string }) {
-  if (loaded.error) {
-    return (
-      <p className="error" role="alert">
-        {loaded.error}
-      </p>
-    );
-  }
-  return loaded.value === undefined ? <p role="status">{children}</p> : null;
-}
 
 /** The herd stays loaded while an animal is shown, so the way back is immediate. */
 export function Animals() {

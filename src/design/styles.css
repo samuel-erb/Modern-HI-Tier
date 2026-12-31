@@ -244,6 +244,17 @@ label.field > span {
   margin: 0;
 }
 
+.news {
+  list-style: none;
+  border-top: 2px solid var(--ink);
+}
+
+.news li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
 .nowrap {
   white-space: nowrap;
 }

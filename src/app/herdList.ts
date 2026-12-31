@@ -1,3 +1,4 @@
+import { sortableDate } from '../data/dates';
 import type { Animal } from '../data/herd';
 import { earTagKey } from '../design/parseEarTag';
 
@@ -11,15 +12,13 @@ export interface Filter {
   order: Order;
 }
 
-/** "06.10.2024" becomes "20241006", so dates can be compared as text. */
-const sortable = (date: string) => date.split('.').reverse().join('');
 const digits = (text: string) => text.replace(/\D/g, '');
 
 const compare: Record<Order, (a: Animal, b: Animal) => number> = {
   earTag: (a, b) => a.earTag.localeCompare(b.earTag),
   lastDigits: (a, b) => digits(a.earTag).slice(-5).localeCompare(digits(b.earTag).slice(-5)),
-  youngest: (a, b) => sortable(b.born).localeCompare(sortable(a.born)),
-  oldest: (a, b) => sortable(a.born).localeCompare(sortable(b.born)),
+  youngest: (a, b) => sortableDate(b.born).localeCompare(sortableDate(a.born)),
+  oldest: (a, b) => sortableDate(a.born).localeCompare(sortableDate(b.born)),
 };
 
 /** Animals on the farm now. The register also lists those that left today, and animals can appear twice. */

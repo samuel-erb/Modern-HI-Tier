@@ -1,10 +1,12 @@
-import { type Feature, catalog } from '../catalog/catalog';
+import { type Area, type Feature, catalog } from '../catalog/catalog';
 
 type Place = Pick<Location, 'origin' | 'pathname'>;
 
 /** The live system is at /HitCom/, the public test database at /HitTest/. */
 export const isTestSystem = (place: Place) => /^\/HitTest\//i.test(place.pathname);
 export const basePath = (place: Place) => (isTestSystem(place) ? '/HitTest/' : '/HitCom/');
+
+export const areaHash = (area: Area) => `#/${area.toLowerCase()}`;
 
 /** V.1 pages from submenus expect to be told which menu they were opened from. */
 function menuParams(page: string, feature: Feature): string {
@@ -17,6 +19,21 @@ export function classicUrl(page: string, feature: Feature, place: Place): { href
   // The script does not run outside the reporting program or in PDFs, so there would be no way back.
   const external = !url.pathname.startsWith(basePath(place)) || url.pathname.endsWith('.pdf');
   return { href: url.pathname + (external ? '' : menuParams(page, feature)), external };
+}
+
+/** Like URL.parse, which Safari only has since version 18. */
+export function parseUrl(href: string, base: string): URL | undefined {
+  try {
+    return new URL(href, base);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Turns a link written by V.1 into an address of this server. Undefined if it leaves the reporting program. */
+export function linkFromV1(href: string, place: Place): string | undefined {
+  const url = parseUrl(href, place.origin + basePath(place));
+  return url?.origin === place.origin && url.pathname.startsWith(basePath(place)) ? url.pathname + url.search : undefined;
 }
 
 /** File name relative to the reporting program, for example "hilfe/faq.asp". */

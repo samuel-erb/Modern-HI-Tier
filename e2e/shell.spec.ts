@@ -65,10 +65,18 @@ test('search opens by shortcut, finds legacy names and navigates', async ({ page
   await page.keyboard.type('Bestandsregister');
   await expect(page.getByRole('dialog', { name: 'Suchen' }).getByRole('link').first()).toHaveText('Bestand');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL('https://www3.hi-tier.de/HitCom/bestreg.asp');
-  await page.getByRole('link', { name: 'Zur neuen Ansicht' }).click();
   await expect(page).toHaveURL(/menue\.asp#\/tiere$/);
-  await expect(app(page).getByRole('heading', { level: 1 })).toHaveText('Tiere');
+  await page.keyboard.press('ControlOrMeta+k');
+  await page.keyboard.type('Meldefristüberschreitung');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('https://www3.hi-tier.de/HitCom/meldung3n.asp');
+  await page.getByRole('link', { name: 'Zur neuen Ansicht' }).click();
+  await expect(page).toHaveURL(/menue\.asp#\/heute$/);
+  await expect(app(page).getByRole('heading', { level: 1 })).toHaveText('Heute');
+  await page.keyboard.press('ControlOrMeta+k');
+  await page.keyboard.type('276000900000417');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#\/tiere\/DE0900000417$/);
 });
 
 test('Escape in the search closes only the search', async ({ page }) => {

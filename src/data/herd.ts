@@ -1,3 +1,4 @@
+import { germanDate } from './dates';
 import { currentFarm } from './session';
 import { queryV1 } from './v1';
 import { readRows } from './v1Page';
@@ -25,11 +26,9 @@ export const readHerd = (page: Document): Animal[] =>
     left: row.Abgang.text,
   }));
 
-const formatDate = (date: Date) => date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-
 /** Today's herd. Sets every choice itself, because HI-Tier remembers what the user picked last. */
 export async function loadHerd(): Promise<Animal[]> {
-  const today = formatDate(new Date());
+  const today = germanDate(new Date());
   const page = await queryV1('bestreg.asp', 'Anzeigen', {
     txtAnzeigeBnr12: (await currentFarm()).replace(/^276/, ''),
     txtAnzeigeVon: today,

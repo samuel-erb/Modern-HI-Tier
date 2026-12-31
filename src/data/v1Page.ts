@@ -1,6 +1,6 @@
 import { HitError, type Notice, type Severity } from './errors';
 
-const clean = (text: string | null | undefined): string => (text ?? '').replace(/\s+/g, ' ').trim();
+export const clean = (text: string | null | undefined): string => (text ?? '').replace(/\s+/g, ' ').trim();
 
 export const isSignInPage = (doc: Document): boolean => doc.querySelector('[name=txtLogonPasswort]') !== null;
 

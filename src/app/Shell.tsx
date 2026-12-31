@@ -3,7 +3,7 @@ import barlowLicense from '@fontsource/barlow-condensed/LICENSE?raw';
 import reactLicense from '../../node_modules/react/LICENSE?raw';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { type Area, catalog } from '../catalog/catalog';
-import { isTestSystem } from './address';
+import { areaHash, isTestSystem } from './address';
 import { signOut } from '../data/session';
 import { loadSettings } from '../settings/store';
 import { Animals } from './Animals';
@@ -11,15 +11,19 @@ import { FeatureLink, FeatureList } from './FeatureList';
 import { FullScreen } from './FullScreen';
 import { Search } from './Search';
 import { Settings } from './Settings';
+import { Today } from './Today';
 
 const AREAS: readonly Area[] = ['Heute', 'Tiere', 'Melden', 'Arzneimittel', 'Gesundheit', 'Betrieb'];
 const SECONDARY_AREAS: readonly Area[] = ['Einstellungen', 'Hilfe'];
 const ALL_AREAS = [...AREAS, ...SECONDARY_AREAS];
 const QUICK_ACTIONS = ['birth', 'movement', 'death', 'export'];
 
+/** Areas with a new view. Below it, the classic pages stay reachable. */
+const BUILT: readonly View[] = ['Heute', 'Tiere', 'Einstellungen'];
+
 type View = Area | 'Alle Funktionen';
 
-const viewHash = (view: View) => (view === 'Alle Funktionen' ? '#/alle' : `#/${view.toLowerCase()}`);
+const viewHash = (view: View) => (view === 'Alle Funktionen' ? '#/alle' : areaHash(view));
 
 function readView(): View {
   if (location.hash === '#/alle') return 'Alle Funktionen';
@@ -60,7 +64,7 @@ function Content({ view }: { view: View }) {
     <>
       {view === 'Einstellungen' && <Settings />}
       {view === 'Tiere' && <Animals />}
-      {view !== 'Einstellungen' && view !== 'Tiere' && CLASSIC_NOTE}
+      {!BUILT.includes(view) && CLASSIC_NOTE}
       {view === 'Heute' && (
         <section>
           <h2>Etwas melden</h2>
@@ -73,11 +77,11 @@ function Content({ view }: { view: View }) {
           </ul>
         </section>
       )}
+      {view === 'Heute' && <Today />}
       <section>
-        {view === 'Heute' && <h2>Nachsehen</h2>}
-        {(view === 'Einstellungen' || view === 'Tiere') && (
+        {BUILT.includes(view) && (
           <>
-            <h2>{view === 'Tiere' ? 'Weitere Funktionen' : 'Bei HI-Tier gespeichert'}</h2>
+            <h2>{view === 'Einstellungen' ? 'Bei HI-Tier gespeichert' : 'Weitere Funktionen'}</h2>
             {CLASSIC_NOTE}
           </>
         )}
