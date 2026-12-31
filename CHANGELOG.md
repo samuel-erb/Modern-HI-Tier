@@ -4,6 +4,16 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-31
+
+### Added
+
+- Vom Tierarzt gemeldete Antibiotika je Halbjahr ansehen, mit Datum, Mittel, Zahl der Tiere, Menge und Behandlungstagen
+
+### Changed
+
+- Ohne gespeicherte Nutzungsart erklärt die App, warum Nullmeldung und Tierbestand fehlen
+
 ## [0.12.0] - 2026-12-31
 
 ### Added
@@ -203,7 +213,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.10.0...v0.11.0

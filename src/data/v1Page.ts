@@ -36,14 +36,16 @@ const isEmptyResult = (notices: Notice[]) => notices.some(({ texts }) => texts.s
 
 /**
  * Reads the list whose header contains the given columns, in any order, and returns one record per row.
- * If a heading spans several columns, the further ones are called "Name 2", "Name 3" and so on.
+ * If a heading spans several columns or appears again, the further ones are called "Name 2", "Name 3" and so on.
  * A missing list is only accepted as empty if HI-Tier says so, otherwise the page has changed.
  */
 export function readRows<Column extends string>(doc: Document, columns: readonly Column[]): Record<Column, Cell>[] {
   for (const header of doc.querySelectorAll('tr')) {
-    const names = [...header.cells].flatMap((cell) =>
-      Array.from({ length: cell.colSpan }, (_, i) => clean(cell.textContent) + (i ? ` ${i + 1}` : '')),
-    );
+    const headings = [...header.cells].flatMap((cell) => Array.from({ length: cell.colSpan }, () => clean(cell.textContent)));
+    const names = headings.map((heading, i) => {
+      const number = headings.slice(0, i + 1).filter((other) => other === heading).length;
+      return heading + (number > 1 ? ` ${number}` : '');
+    });
     const positions = columns.map((column) => names.indexOf(column));
     if (positions.includes(-1)) continue;
 

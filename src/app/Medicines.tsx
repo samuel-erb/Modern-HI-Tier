@@ -5,6 +5,7 @@ import { Choice } from '../design/Field';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Pending, useLoaded } from './Loaded';
 import { MedicineHerds } from './MedicineHerds';
+import { MedicineUses } from './MedicineUses';
 
 const STATES = {
   reported: 'Nullmeldung liegt vor',
@@ -39,7 +40,12 @@ export function Medicines() {
       {data && due && data.reports.some(({ state }) => state === 'open') && (
         <p className={late ? 'error' : 'muted'}>{late ? `Die Frist endete am ${due}.` : `Frist bis ${due}`}</p>
       )}
-      {data?.reports.length === 0 && <p>Für dieses Halbjahr ist keine Nutzungsart gemeldet.</p>}
+      {data?.reports.length === 0 && (
+        <p>
+          Bei HI-Tier ist für dieses Halbjahr keine Nutzungsart gespeichert. Ohne sie gibt es hier weder Nullmeldung noch Tierbestand. Ob dein
+          Betrieb mitteilungspflichtig ist, sagt dir dein Veterinäramt.
+        </p>
+      )}
       {data && data.reports.length > 0 && (
         <ul className="breeds">
           {data.reports.map((report) => (
@@ -84,6 +90,7 @@ export function Medicines() {
             : 'Die Nullmeldung wird in der amtlichen Datenbank gelöscht.'}
         </ConfirmDialog>
       )}
+      {data && <MedicineUses period={data.period} />}
       {data && data.reports.length > 0 && <MedicineHerds key={data.period} period={data.period} periodName={name} />}
     </section>
   );

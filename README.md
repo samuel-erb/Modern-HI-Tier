@@ -1,6 +1,6 @@
 # HI-Tier neu
 
-Version 0.12.0
+Version 0.13.0
 
 Eine neue Oberfläche für das HI-Tier-Meldeprogramm V.1 (`https://www3.hi-tier.de/HitCom/`). Sie läuft als Userscript im
 Browser und verändert das Original-HTML nicht. Es gibt keinen eigenen Server.

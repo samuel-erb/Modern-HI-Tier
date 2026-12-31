@@ -1,9 +1,15 @@
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { proposalPage, type Row } from '../src/fixtures/medicineHerd';
 import { openPage } from './openPage';
 
 const MENU = '<a href="logoff.asp">Abmelden</a>';
+
+const USES = readFileSync('src/fixtures/v1/tam-usage.html', 'utf8');
+const USES_FORM = `${MENU}<form action="tam_meldungxabaw.asp?M=TAM&TAM_GRP=1" method="POST">
+  <select name="cboTAM_PERIODvon"><option value=""></option></select><select name="cboTAM_PERIODbis"><option value=""></option></select>
+  <input type="radio" name="radAnzeigeSort" value="2"><input type="radio" name="radAnzeigeUmf" value="0"><input type="submit" name="cmdSubmit" value="Anzeigen"></form>`;
 
 test('stores a zero report and the herd after a confirmation', async ({ page }) => {
   let reported = false;
@@ -32,6 +38,10 @@ test('stores a zero report and the herd after a confirmation', async ({ page }) 
         ]),
       };
     }
+    if (pathname.endsWith('/tam_meldungxabaw.asp')) return { body: body.has('cmdSubmit') ? USES : USES_FORM };
+    if (pathname.endsWith('/Codes/TAMB_FORM')) {
+      return { contentType: 'application/json', body: JSON.stringify([{ CODE: 'RN6', CODETEXT: 'Mastrinder ab 12 Mo, ggf. ABM-mitteilungspfl.' }]) };
+    }
     if (!pathname.endsWith('/tam_xabawt0m.asp')) return undefined;
     if (body.get('cmdSubmit')?.startsWith('Speichern')) {
       sent.push(body);
@@ -42,9 +52,12 @@ test('stores a zero report and the herd after a confirmation', async ({ page }) 
 
   await expect(page.getByRole('radio', { name: '2026 / I', exact: true })).toBeChecked();
   await expect(page.getByText('es liegt eine Meldung zur Arzneimittelverwendung vor')).toBeVisible();
+  const use = page.getByRole('listitem').filter({ hasText: 'Musterpräparat A' });
+  await expect(use).toContainText('15.02.2025, 4 Tiere, 47,63 ml, 7 Behandlungstage');
+  await expect(use.getByText('Mastrinder ab 12 Mo', { exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Milchkühe' }).getByRole('row', { name: '03.05.2026' })).toContainText('24');
   expect(await page.locator('main').evaluate((main) => main.scrollWidth <= main.clientWidth)).toBe(true);
-  await page.setViewportSize({ width: 360, height: 1900 });
+  await page.setViewportSize({ width: 360, height: 2700 });
   await page.screenshot({ path: 'dist-e2e/medicines.png' });
   const { violations } = await new AxeBuilder({ page }).include('#hi-tier-neu').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html])).toEqual([]);

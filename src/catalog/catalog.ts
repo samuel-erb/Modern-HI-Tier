@@ -83,7 +83,7 @@ export const catalog: Feature[] = [
 
   // Medicines (TAM)
   ...group('Arzneimittel', 18, [
-    ['tam-usage', 'Antibiotika-Verwendung', ['tam_xabawt.2022.asp', 'tam_meldungxabaw.asp'], ['Verwendung antibakteriell wirksamer Substanzen', 'Behandlung', 'TAM']],
+    ['tam-usage', 'Antibiotika-Verwendung', ['tam_xabawt.2022.asp', 'tam_meldungxabaw.asp'], ['Verwendung antibakteriell wirksamer Substanzen', 'Behandlung', 'TAM'], 'new'],
     ['tam-zero-report', 'Nullmeldung', ['tam_xabawt0m.asp'], ['Fehlanzeige', 'keine Antibiotika'], 'new'],
     ['tam-herd', 'Tierbestand und Veränderungen', ['tam_bestbver.asp', 'tam_bestand_rind.asp', 'tam_bestand_rind.2022.asp', 'tam_bestand_schwein.asp', 'tam_meldungbebv.asp'], ['Bestandsveränderungen', 'aus VVVO-Meldungen'], 'new'],
     ['tam-usage-type', 'Nutzungsart', ['tam_halt.asp', 'tam_meldunghalt.asp'], ['TAM-Nutzungsart', 'Mast']],
