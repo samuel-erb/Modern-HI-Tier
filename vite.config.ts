@@ -11,7 +11,7 @@ export default defineConfig({
         name: 'HI-Tier neu',
         namespace: 'hi-tier-neu',
         description: 'Neue Oberfläche für das HI-Tier-Meldeprogramm',
-        match: ['https://www3.hi-tier.de/HitCom/*'],
+        match: ['https://www3.hi-tier.de/HitCom/*', 'https://www3.hi-tier.de/HitTest/*'],
         'run-at': 'document-end',
         noframes: true,
       },

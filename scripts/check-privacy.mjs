@@ -13,7 +13,7 @@ const hits = files.flatMap((file) =>
 );
 
 if (hits.length > 0) {
-  console.error(`Mögliche echte Ohrmarken oder Betriebsnummern:\n${hits.join('\n')}`);
+  console.error(`Possible real ear tags or farm numbers:\n${hits.join('\n')}`);
   process.exit(1);
 }
-console.log(`Datenschutzprüfung: ${files.length} Dateien ohne Treffer.`);
+console.log(`Privacy check: ${files.length} files, no hits.`);

@@ -6,6 +6,6 @@ export default defineConfig({
   define: { 'process.env.NODE_ENV': '"production"' },
   build: {
     outDir: 'dist-e2e',
-    lib: { entry: 'e2e/muster/main.tsx', formats: ['iife'], name: 'muster', fileName: () => 'muster.js' },
+    lib: { entry: 'e2e/samples/main.tsx', formats: ['iife'], name: 'samples', fileName: () => 'samples.js' },
   },
 });

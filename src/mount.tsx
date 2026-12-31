@@ -4,8 +4,8 @@ import { createRoot } from 'react-dom/client';
 export const HOST_ID = 'hi-tier-neu';
 
 /**
- * Hängt die App in einen eigenen Shadow-DOM-Bereich neben die Originalseite.
- * Die vorhandenen Elemente der Seite bleiben unverändert.
+ * Mounts the app in its own shadow DOM next to the original page.
+ * Existing elements of the page stay unchanged.
  */
 export function mount(app: ReactNode, doc: Document = document): ShadowRoot {
   const existing = doc.getElementById(HOST_ID)?.shadowRoot;

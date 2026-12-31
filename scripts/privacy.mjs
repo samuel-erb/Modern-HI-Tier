@@ -1,26 +1,26 @@
-// Erfundene Nummern, die in Tests und Doku erlaubt sind (nur Ziffern, ohne 276).
+// Made-up numbers allowed in tests and docs (digits only, without 276).
 const ALLOWED = new Set(['0912345678', '000912345678']);
-// Nummernkreis der Testdaten: Ohrmarken DE 09 000 00001 ff., Betriebe 09 000 000 0001 ff.
-const TESTKREIS = /^(?:(?:00)?0900000\d{3}|090000000\d{3})$/;
+// Number range of the fixtures: ear tags from DE 09 000 00001, farms from 09 000 000 0001.
+const TEST_RANGE = /^(?:(?:00)?0900000\d{3}|090000000\d{3})$/;
 
 const PATTERNS = [
-  // Ohrmarke alphanumerisch: DE 09 123 45678
+  // Ear tag, alphanumeric: DE 09 123 45678
   /(?<![A-Za-z0-9])DE[ .]?\d{2}[ .]?\d{3}[ .]?\d{5}(?!\d)/g,
-  // Ohrmarke oder Betriebsnummer 15-stellig: 276 + 12 Ziffern
+  // Ear tag or farm number with 15 digits: 276 + 12 digits
   /(?<!\d)276[ .]?(?:\d[ .]?){11}\d(?!\d)/g,
-  // Betriebsnummer 12-stellig: 09 000 000 0001
+  // Farm number with 12 digits: 09 000 000 0001
   /(?<!\d)\d{2}[ .]?\d{3}[ .]?\d{3}[ .]?\d{4}(?!\d)/g,
 ];
 
-/** Liefert Zeilennummern mit möglichen echten Nummern, nie die Nummer selbst. */
+/** Returns the lines that may contain real numbers, never the numbers themselves. */
 export function findNumbers(text) {
   const lines = [];
   text.split('\n').forEach((line, index) => {
     const hit = PATTERNS.some((pattern) =>
       [...line.matchAll(pattern)].some(([match]) => {
         const digits = match.replace(/\D/g, '');
-        const nummer = digits.length === 15 ? digits.slice(3) : digits;
-        return !ALLOWED.has(nummer) && !TESTKREIS.test(nummer);
+        const number = digits.length === 15 ? digits.slice(3) : digits;
+        return !ALLOWED.has(number) && !TEST_RANGE.test(number);
       }),
     );
     if (hit) lines.push(index + 1);

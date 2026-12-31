@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { farbVariablen } from './farben';
-import stil from './stil.css?inline';
+import { colorVariables } from './colors';
+import styles from './styles.css?inline';
 
-/** Rahmen für alles, was die App zeigt: Farben, Grundstil und Schrift. */
+/** Wraps everything the app shows: colors, base styles and font. */
 export function Design({ children }: { children: ReactNode }) {
   return (
     <div className="app" lang="de">
-      <style>{`:host { ${farbVariablen} }\n${stil}`}</style>
+      <style>{`:host { ${colorVariables} }\n${styles}`}</style>
       {children}
     </div>
   );

@@ -72,7 +72,7 @@
 - [x] **1. Projekt und Doku:** Git, Vite-Projekt, `docs/`, README, Changelog. *Fertig, wenn* Build und Tests laufen und keine echten Betriebsdaten im Repo liegen.
 - [x] **2. Funktionskatalog:** jede V.1-Seite mit Feldern, Aktionen, neuem Ort und Status. *Fertig, wenn* jeder Menülink genau einen Eintrag hat.
 - [x] **3. Antworten erfassen:** mit deinem Login lesende Abfragen („Anzeigen“, „Suchen“) ausführen und anonymisiert als Testdaten ablegen. *Fertig, wenn* jede Kernliste ein Beispiel hat.
-  - Ergebnis: 24 Seiten in `src/testdaten/v1/`. Aufbau und Hinweistexte stammen von V.1; Nummern, Namen, Daten und Messwerte sind ersetzt, lange Tabellen gekürzt.
+  - Ergebnis: 24 Seiten in `src/fixtures/v1/`. Aufbau und Hinweistexte stammen von V.1; Nummern, Namen, Daten und Messwerte sind ersetzt, lange Tabellen gekürzt.
   - Ohne Treffer, also nur als Leerfall vorhanden: Kalbungen, Meldungen von heute, Vorgänge, Impfungen, Untersuchungsergebnisse, TAM-Nutzungsart, TAM-Bestand, TAM-Kennzahlen. Vollmachten zeigt nur die Fehlermeldung. Beispiele mit Treffern folgen, wenn die jeweilige Ansicht gebaut wird.
 - [ ] **4. Machbarkeit:** Mini-Script in Chrome und Safari: Anzeige, Schriften, REST-Login, V.1-Abruf. *Fertig, wenn* alle vier belegt sind oder der Datenzugriff angepasst ist.
   - Stand: Probe-Script in `probe/` gebaut (`npm run build:probe`). Auf einem lokalen Nachbau mit der CSP von HI-Tier funktionieren Anzeige und Schriften in Chrome und Safari, V.1-Abruf und REST-Login gegen nachgestellte Antworten in Safari. Offen ist der Lauf auf der echten Seite in beiden Browsern.
@@ -82,7 +82,7 @@
 - [x] **6. Klickbarer Entwurf:** Login, Heute, Tiere, Abgang melden. *Fertig, wenn* du das Design freigibst.
   - Freigegeben am 31.12.2026.
 - [x] **7. Designsystem:** Farben, Schrift, Ohrmarke, Felder, Tabelle, Dialog. *Fertig, wenn* Tastatur- und Kontrastprüfung bestehen.
-- [ ] **8. App-Hülle:** Navigation, Suche, „Alle Funktionen“, klassische Ansicht. *Fertig, wenn* jede Funktion aus dem Katalog erreichbar ist.
+- [x] **8. App-Hülle:** Navigation, Suche, „Alle Funktionen“, klassische Ansicht. *Fertig, wenn* jede Funktion aus dem Katalog erreichbar ist.
 - [ ] **9. Datenzugriff:** beide Adapter, Zeichensatz, Fehlertexte. *Fertig, wenn* Tests mit den Daten aus Schritt 3 bestehen.
 - [ ] **10. Login und Sitzung:** auch Mitbenutzer, PIN vergessen, Ablaufwarnung. *Fertig, wenn* An-/Abmelden klappt und keine PIN gespeichert ist.
 - [ ] **11. Einstellungen:** Bereich, Rassenverwaltung, „Weitere hinzufügen“ mit Rückweg, Sicherung. *Fertig, wenn* eine neue Rasse aus einem Formular heraus angelegt werden kann, danach dort ausgewählt ist und keine Eingabe verloren geht.
@@ -104,7 +104,7 @@
 
 ## 8. Entscheidungen
 - **Lizenz:** MIT.
-- **Funktionskatalog:** `src/katalog/katalog.ts` ordnet jede V.1-Seite einem Platz in der App zu. Die Felder aller Formulare stehen in `docs/v1/formulare.json`, die Menülinks in `docs/v1/menuelinks.json`.
+- **Funktionskatalog:** `src/catalog/catalog.ts` ordnet jede V.1-Seite einem Platz in der App zu. Die Felder aller Formulare stehen in `docs/v1/forms.json`, die Menülinks in `docs/v1/menuLinks.json`.
 - **Noch offen im Katalog:** Bei 20 Feldern fehlt der Optionstext (Mailadresse, Zahlungsantrag, Vollmachtsübersicht, TAM Rinder 2022, Massenabfrage Gesundheit). Er wird geklärt, wenn die jeweilige Seite gebaut wird.
 - **Datenzugriff:** REST für Tiere und Kernmeldungen, V.1-Formulare für den Rest (mit dem Start am 31.12.2026 freigegeben).
 - **Lesende Abfragen:** für Schritt 3 freigegeben. Meldungen, Änderungen und Stornos bleiben ausgeschlossen.

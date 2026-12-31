@@ -1,6 +1,6 @@
 # HI-Tier neu
 
-Version 0.0.1
+Version 0.0.2
 
 Eine neue Oberfläche für das HI-Tier-Meldeprogramm V.1 (`https://www3.hi-tier.de/HitCom/`). Sie läuft als Userscript im
 Browser und verändert das Original-HTML nicht. Es gibt keinen eigenen Server.
@@ -9,8 +9,8 @@ Inoffizielles Projekt, nicht mit HI-Tier oder dem Bay. StMELF verbunden.
 
 ## Stand
 
-Im Aufbau. Das Script zeigt bisher nur einen Hinweis, dass es geladen ist. Die nächsten Schritte stehen in
-[docs/PLAN.md](docs/PLAN.md).
+Im Aufbau. Navigation, Suche und Funktionsübersicht sind da. Die Funktionen selbst öffnen noch die klassische Ansicht,
+der Login ist noch unverändert. Die nächsten Schritte stehen in [docs/PLAN.md](docs/PLAN.md).
 
 ## Entwickeln
 
@@ -32,7 +32,7 @@ Betriebsnummern, aber keine Namen oder Adressen. Erlaubte Testnummern stehen in 
 
 ## Tech Stack
 
-TypeScript, React, Vite mit `vite-plugin-monkey`, Vitest.
+TypeScript, React, Vite mit `vite-plugin-monkey`, Vitest, Playwright.
 
 ## Lizenz
 

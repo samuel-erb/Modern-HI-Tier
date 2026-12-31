@@ -1,16 +1,18 @@
 import { type ReactNode, useId, useLayoutEffect, useRef } from 'react';
 
-type DialogProps = { titel: string; onZu: () => void; children: ReactNode };
+type DialogProps = { title: string; onClose: () => void; children: ReactNode };
 
-/** Fokusfang, Escape und Rücksprung zum Auslöser kommen vom Browser. */
-export function Dialog({ titel, onZu, children }: DialogProps) {
+/** The browser provides focus trap, Escape and returning focus to the trigger. */
+export function Dialog({ title, onClose, children }: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
 
-  // Layout-Effekt: Der Dialog muss schließen, bevor React ihn entfernt. Sonst springt der Fokus nicht zurück.
+  // Layout effect: the dialog has to close before React removes it, otherwise focus does not return.
   useLayoutEffect(() => {
     const element = dialog.current;
     element?.showModal();
+    // React's autoFocus fires before the dialog is open, so focus the first field here.
+    element?.querySelector('input')?.focus();
     return () => element?.close();
   }, []);
 
@@ -19,15 +21,15 @@ export function Dialog({ titel, onZu, children }: DialogProps) {
       ref={dialog}
       className="dialog"
       aria-labelledby={id}
-      onCancel={(ereignis) => {
-        ereignis.preventDefault();
-        ereignis.stopPropagation();
-        onZu();
+      onCancel={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
       }}
     >
       <header>
-        <h2 id={id}>{titel}</h2>
-        <button type="button" className="knopf-text" onClick={onZu}>
+        <h2 id={id}>{title}</h2>
+        <button type="button" className="button-text" onClick={onClose}>
           Schließen
         </button>
       </header>

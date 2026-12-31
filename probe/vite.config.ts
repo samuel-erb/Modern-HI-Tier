@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import monkey from 'vite-plugin-monkey';
 
-// Machbarkeitsprobe aus Schritt 4 des Plans, getrennt von der eigentlichen App.
+// Feasibility probe from step 4 of the plan, separate from the app.
 export default defineConfig({
   plugins: [
     react(),

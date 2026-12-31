@@ -1,0 +1,47 @@
+import type { Feature } from '../catalog/catalog';
+import { pageNames } from '../catalog/pageNames';
+import { classicUrl } from './address';
+
+function PageLink({ page, feature, children }: { page: string; feature: Feature; children: string }) {
+  const { href, external } = classicUrl(page, feature, location);
+  return external ? (
+    <a href={href} target="_blank" rel="noopener">
+      {children} (neuer Tab)
+    </a>
+  ) : (
+    <a href={href}>{children}</a>
+  );
+}
+
+/** Links to the new view if there is one, otherwise to the classic page. */
+export function FeatureLink({ feature }: { feature: Feature }) {
+  if (feature.id === 'menus') return <a href="#/alle">{feature.title}</a>;
+  return (
+    <PageLink page={feature.pages[0]!} feature={feature}>
+      {feature.title}
+    </PageLink>
+  );
+}
+
+export function FeatureList({ features }: { features: Feature[] }) {
+  return (
+    <ul className="features">
+      {features.map((feature) => (
+        <li key={feature.id}>
+          <FeatureLink feature={feature} />
+          {feature.id !== 'menus' && feature.pages.length > 1 && (
+            <ul>
+              {feature.pages.slice(1).map((page) => (
+                <li key={page}>
+                  <PageLink page={page} feature={feature}>
+                    {pageNames[page] ?? page}
+                  </PageLink>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
