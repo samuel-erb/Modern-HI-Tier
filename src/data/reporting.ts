@@ -1,4 +1,4 @@
-import { HitError } from './errors';
+import { HitError, type Notice } from './errors';
 import { enqueue, openV1, pressV1 } from './v1';
 import { readNotices } from './v1Page';
 
@@ -21,7 +21,13 @@ export const fieldValue = (page: Document, name: string) =>
  * so a page without errors does not mean that anything was stored.
  */
 function readOutcome(page: Document, name: string, verb: 'eingefügt' | 'storniert'): Outcome {
-  const notices = readNotices(page);
+  let notices: Notice[];
+  try {
+    notices = readNotices(page);
+  } catch {
+    // The report was sent, so an answer the app cannot read must not look like a failure.
+    throw new HitError('uncertain', [], 'answer not understood');
+  }
   const texts = notices.flatMap((notice) => notice.texts);
   if (notices.some(({ severity }) => severity === 'question')) {
     return {
@@ -50,7 +56,7 @@ async function find({ page, search, match }: Target): Promise<Document | undefin
 }
 
 /** The values may depend on the choices the form offers. */
-export const sendReport = (target: Target, values: (form: Document) => Record<string, string>): Promise<Outcome> =>
+export const sendReport = (target: Target, values: (form: Document) => Record<string, string | null>): Promise<Outcome> =>
   enqueue(async () => {
     const form = await openForm(target.page);
     try {

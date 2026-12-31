@@ -4,6 +4,14 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-31
+
+### Fixed
+
+- Geburt melden funktioniert auch bei Betrieben, die HI-Tier nach Einling, Zwilling, Drilling oder Vierling fragt
+- Angaben eines früheren Versuchs, die HI-Tier im Formular vorausfüllt, werden nicht mehr mitgesendet
+- Eine nicht lesbare Antwort nach dem Senden gilt als unklar statt als Fehlschlag, die App sucht dann nach der Meldung
+
 ## [0.6.1] - 2026-12-31
 
 ### Fixed
@@ -121,7 +129,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.6.2...HEAD
+[0.6.2]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.4.0...v0.5.0

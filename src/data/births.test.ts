@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { type Birth, cancelBirth, sendBirth } from './births';
+import { type Birth, cancelBirth, readLitterChoices, sendBirth } from './births';
 
 const BIRTH: Birth = {
   calf: 'DE 09 000 00021',
@@ -7,7 +7,7 @@ const BIRTH: Birth = {
   date: '30.12.2026',
   sex: 'W',
   breedName: 'Fleckvieh',
-  twin: true,
+  litter: 'Ja',
   downer: false,
   umbilicalHernia: false,
   retainedPlacenta: false,
@@ -50,14 +50,39 @@ test('fills in the birth form and leaves what was not stated', async () => {
     cboRasse: '11',
     radGeschlecht: '2',
     radMehrling: '1',
-    radGebFest: '4',
   });
 });
 
 test('states a single calf explicitly, because HI-Tier demands it', async () => {
   hitier({ Einf: page('', 'Geburtsmeldung erfolgreich in der Zentrale eingefügt!') });
-  await sendBirth({ ...BIRTH, twin: false });
+  await sendBirth({ ...BIRTH, litter: 'Nein' });
   expect(bodies[0]).toContain('radMehrling=0');
+});
+
+test('reads both kinds of litter choices', () => {
+  const read = (html: string) => readLitterChoices(new DOMParser().parseFromString(html, 'text/html')).map(({ text, value }) => [text, value]);
+  expect(read(page())).toEqual([['Nein', '0'], ['Ja', '1']]);
+  expect(read('<input type="radio" name="x" value="1">Einling <input type="radio" name="x" value="2"><b>Zwilling</b>')).toEqual([['Einling', '1'], ['Zwilling', '2']]);
+  expect(() => read('<input type="radio" name="x" value="1">nein')).toThrow('litter choices not found');
+});
+
+test('does not send what HI-Tier filled in from the previous attempt', async () => {
+  const done = page('', 'Geburtsmeldung erfolgreich in der Zentrale eingefügt!');
+  vi.stubGlobal('fetch', async (_url: string, init?: RequestInit) => {
+    if (init?.body) bodies.push(String(init.body));
+    const stale = page().replace('name="radGebNabbr" value="1"', 'name="radGebNabbr" value="1" checked').replace('</form>', '<input type="text" name="txtOther" value="alt"></form>');
+    return new Response(Uint8Array.from(init?.body ? done : stale, (char) => char.charCodeAt(0)));
+  });
+  await sendBirth(BIRTH);
+  expect(bodies[0]).not.toContain('radGebNabbr');
+  expect(new URLSearchParams(bodies[0]!.replace('%FC', 'ue')).get('txtOther')).toBe('');
+});
+
+test('looks for the birth if the answer cannot be read', async () => {
+  const odd = page().replace('</a>', '</a><p><a name="FTXZ">Es gibt 1 Sonstiges:</a></p>');
+  hitier({ Einf: odd, Suchen: page('276000900000021') });
+  expect(await sendBirth(BIRTH)).toEqual({ state: 'done' });
+  expect(bodies).toHaveLength(2);
 });
 
 test('sends nothing if the breed is not offered', async () => {

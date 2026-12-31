@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
-import { sendBirth } from '../data/births';
+import { loadLitterChoices, sendBirth } from '../data/births';
 import { loadCodes } from '../data/codes';
 import { germanDate } from '../data/dates';
 import { errorText, HitError } from '../data/errors';
@@ -20,11 +20,6 @@ const SEXES: { value: 'W' | 'M'; text: string }[] = [
   { value: 'M', text: 'Männlich' },
 ];
 
-const TWIN: { value: 'no' | 'yes'; text: string }[] = [
-  { value: 'no', text: 'Nein' },
-  { value: 'yes', text: 'Ja' },
-];
-
 const EXTRAS = [
   ['downer', 'Mutter lag fest'],
   ['umbilicalHernia', 'Nabelbruch'],
@@ -38,6 +33,7 @@ type Sending = { state: 'sending' | 'done' } | { state: 'failed'; text: string; 
 export function BirthFlow({ mother }: { mother: string }) {
   const ownBreeds = useSettings().breeds;
   const herd = useLoaded('herd', async () => present(await loadHerd()));
+  const litters = useLoaded('litter-choices', loadLitterChoices);
   const { nameOf } = useBreeds();
   const [step, setStep] = useState<'enter' | 'check' | 'send'>('enter');
   const [errors, setErrors] = useState<Errors>({});
@@ -48,7 +44,7 @@ export function BirthFlow({ mother }: { mother: string }) {
     date: germanDate(new Date()),
     sex: '',
     breed: '',
-    twin: '',
+    litter: '',
     downer: false,
     umbilicalHernia: false,
     retainedPlacenta: false,
@@ -92,7 +88,7 @@ export function BirthFlow({ mother }: { mother: string }) {
     void run(async () => {
       const breedName = (await loadCodes('RASSE')).find(({ code }) => code === values.breed)?.name;
       if (!breedName || !values.sex) throw new HitError('unexpected', [], 'breed or sex missing');
-      return sendBirth({ ...values, sex: values.sex, twin: values.twin === 'yes', breedName });
+      return sendBirth({ ...values, sex: values.sex, breedName });
     });
   }
 
@@ -111,7 +107,7 @@ export function BirthFlow({ mother }: { mother: string }) {
       <dt>Geschlecht</dt>
       <dd>{SEXES.find(({ value }) => value === values.sex)?.text}</dd>
       <dt>Mehrling</dt>
-      <dd>{TWIN.find(({ value }) => value === values.twin)?.text}</dd>
+      <dd>{values.litter}</dd>
       <dt>Rasse</dt>
       <dd>{nameOf(values.breed)}</dd>
       {EXTRAS.some(([key]) => values[key]) && (
@@ -156,10 +152,19 @@ export function BirthFlow({ mother }: { mother: string }) {
               {errors.sex}
             </p>
           )}
-          <Choice name="twin" label="Mehrling" value={values.twin} options={TWIN} onChoose={(twin) => change({ twin })} />
-          {errors.twin && !values.twin && (
+          <Pending loaded={litters}>Geburtsformular wird geladen …</Pending>
+          {litters.value && (
+            <Choice
+              name="litter"
+              label="Mehrling"
+              value={values.litter}
+              options={litters.value.map((text) => ({ value: text, text }))}
+              onChoose={(litter) => change({ litter })}
+            />
+          )}
+          {errors.litter && !values.litter && (
             <p className="error" role="alert">
-              {errors.twin}
+              {errors.litter}
             </p>
           )}
           <BreedPicker value={values.breed} onChoose={(breed) => change({ breed })} />
