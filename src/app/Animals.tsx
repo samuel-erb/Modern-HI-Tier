@@ -5,6 +5,7 @@ import { errorText } from '../data/errors';
 import { type Animal, loadHerd } from '../data/herd';
 import { EarTag } from '../design/EarTag';
 import { Choice, Field } from '../design/Field';
+import { earTagKey } from '../design/parseEarTag';
 import { useBreeds } from './Breeds';
 import { download } from './download';
 import { animalHash, type Filter, type Order, present, select, type Sex, toCsv } from './herdList';
@@ -31,7 +32,10 @@ const useSelectedTag = () =>
       addEventListener('hashchange', notify);
       return () => removeEventListener('hashchange', notify);
     },
-    () => /^#\/tiere\/([A-Z0-9]+)$/i.exec(location.hash)?.[1],
+    () => {
+      const tag = /^#\/tiere\/([A-Z0-9]+)$/i.exec(location.hash)?.[1];
+      return tag && earTagKey(tag);
+    },
   );
 
 interface Loaded<T> {
@@ -198,8 +202,8 @@ const EVENTS: Record<string, string> = { GEBURT: 'Geburt', ZUGANG: 'Zugang', ABG
 function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
   const details = useLoaded<AnimalDetails>(tag, () => loadAnimal(tag));
   const { nameOf } = useBreeds();
-  const known = herd.find(({ earTag }) => earTag.replace(/\s/g, '') === tag);
-  const calves = herd.filter(({ mother }) => mother.replace(/\s/g, '') === tag);
+  const known = herd.find(({ earTag }) => earTagKey(earTag) === tag);
+  const calves = herd.filter(({ mother }) => earTagKey(mother) === tag);
   const animal = known ?? details.value;
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {

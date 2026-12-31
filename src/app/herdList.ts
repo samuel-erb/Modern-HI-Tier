@@ -1,4 +1,5 @@
 import type { Animal } from '../data/herd';
+import { earTagKey } from '../design/parseEarTag';
 
 export type Sex = '' | 'W' | 'M';
 export type Order = 'earTag' | 'lastDigits' | 'youngest' | 'oldest';
@@ -47,4 +48,4 @@ export const toCsv = (animals: Animal[], breedName: (code: string) => string): s
     .map((row) => row.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(';'))
     .join('\r\n');
 
-export const animalHash = (earTag: string) => `#/tiere/${encodeURIComponent(earTag.replace(/\s/g, ''))}`;
+export const animalHash = (earTag: string) => `#/tiere/${earTagKey(earTag)}`;

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { parseEarTag } from './parseEarTag';
+import { earTagKey, parseEarTag } from './parseEarTag';
 
 const expected = { issuer: 'LKV BAY', prefix: 'DE 09 000', number: '00 417' };
 
@@ -9,6 +9,11 @@ test.each(['DE 09 000 00417', 'de0900000417', '276000900000417', '0900000417', '
     expect(parseEarTag(query)).toEqual(expected);
   },
 );
+
+test('every notation leads to the same key', () => {
+  for (const text of ['DE 09 000 00417', 'de0900000417', '276000900000417', '0900000417']) expect(earTagKey(text)).toBe('DE0900000417');
+  expect(earTagKey('xy 12')).toBe('XY12');
+});
 
 test('omits the issuer if it is unknown', () => {
   // Assembled, so the privacy check does not flag it.

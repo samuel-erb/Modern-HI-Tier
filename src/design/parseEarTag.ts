@@ -38,3 +38,9 @@ export function parseEarTag(query: string): EarTagParts | undefined {
     number: `${tail.slice(0, 2)} ${tail.slice(2)}`,
   };
 }
+
+/** One spelling per animal, for example "DE0900000417", whatever notation was typed, linked or scanned. */
+export function earTagKey(text: string): string {
+  const tag = parseEarTag(text);
+  return tag ? (tag.prefix + tag.number).replace(/\s/g, '') : text.toUpperCase().replace(/[^A-Z0-9]/g, '');
+}

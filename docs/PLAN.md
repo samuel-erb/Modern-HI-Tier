@@ -97,6 +97,7 @@
 - [ ] **13. Heute und Kontrolle:** Vorgänge, Meldungsübersicht, Fristen, Neuigkeiten. *Fertig, wenn* die Listen V.1 entsprechen.
 - [ ] **14. Meldeablauf mit Zugang/Abgang:** einzeln, mehrere, Umbuchung, Ändern, Storno. *Fertig, wenn* alle Fälle im Testweg aus Schritt 5 bestehen.
 - [ ] **15. Geburt und Ohrmarken.** *Fertig, wenn* alle Felder der erweiterten Form vorhanden und getestet sind.
+  - Vorbereiten für 21a: Das Formular muss sich mit einer vorgegebenen Mutter öffnen lassen und danach zu ihrer Tierseite zurückführen.
 - [ ] **16. Tod, Export, Transit.** *Fertig, wenn* alle Todesarten und Ländercodes getestet sind.
 - [ ] **17. Version 0.1 im Alltag:** *Fertig, wenn* du eine echte Meldung selbst geprüft und gesendet hast.
 ### Volle Abdeckung
@@ -104,6 +105,11 @@
 - [ ] **19. Gesundheit.** *Fertig, wenn* Status, Anträge, Impfungen und PDFs funktionieren.
 - [ ] **20. Betrieb und Profil.** *Fertig, wenn* alle Angaben und Vollmachten bearbeitet werden können.
 - [ ] **21. Werkzeuge:** Dateien, Kollektionen, Listen. *Fertig, wenn* Up- und Downloads V.1 entsprechen.
+- [ ] **21a. Ohrmarke scannen und Geburt vom Tier aus melden:** *Fertig, wenn* ein Scan am Handy die Seite des Tiers öffnet und sich von der Seite einer Kuh aus eine Geburt mit ihr als Mutter vorbereiten lässt.
+  - **Scannen (nur am Handy):** „Ohrmarke scannen“ öffnet die Kamera. Erkannt wird die Nummer, danach erscheint die Tierseite. Bei unsicherer Erkennung zeigt die App die Nummer zur Bestätigung, von Hand eintippen geht immer. Bilder bleiben auf dem Gerät.
+  - **Geburt melden:** Der Knopf steht auf der Tierseite nur bei weiblichen Tieren im eigenen Bestand. Er öffnet das Geburtsformular, die Mutter ist eingetragen. Gesendet wird erst nach der Prüfung.
+  - **Vorbereitet:** Jedes Tier hat eine eigene Adresse (`#/tiere/…`), die jede Schreibweise der Ohrmarke versteht, auch die reine Ziffernform.
+  - **Zu klären:** HI-Tier sperrt die Kamera nicht (Kopfzeilen am 31.12.2026 geprüft). Offen ist, wie die Nummer erkannt wird: Strichcode, falls die Marken einen tragen, sonst Texterkennung. Beides muss ohne fremde Server auskommen, und eine Texterkennung kann das Script deutlich vergrößern. Zuerst eine kleine Probe auf dem Handy des Nutzers mit echten, auch verschmutzten Marken.
 - [ ] **22. Abschluss 1.0:** Katalog, Barrierefreiheit, Handy, Installation. *Fertig, wenn* keine Funktion ohne neuen oder klassischen Weg bleibt.
 - [ ] **23. Automatische Releases:** GitHub Actions prüft und baut bei jedem Versions-Tag und hängt `hi-tier.user.js` an ein GitHub-Release, mit dem passenden Changelog-Abschnitt als Text. Das Script verweist für Updates auf das neueste Release. *Fertig, wenn* ein Tag ohne Handarbeit ein installierbares Release erzeugt und bei fehlgeschlagener Prüfung keines entsteht.
 - [ ] **24. README gestalten:** Aufbau und Stil wie bei [CloudflareDDNS](https://github.com/samuel-erb/CloudflareDDNS): zentrierter Kopf mit Badges und Sprungmarken, Bild der App, Nutzen-Tabelle, Installation, erste Schritte, Funktionen mit Bildern. Mit Ko-fi-Link und MIT-Lizenz. *Fertig, wenn* alle Links und Badges funktionieren, nur vorhandene Funktionen beschrieben sind und die Bilder ausschließlich erfundene Daten zeigen.

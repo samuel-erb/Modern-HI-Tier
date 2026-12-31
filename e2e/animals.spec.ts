@@ -42,6 +42,11 @@ test('finds an animal, shows its life and keeps the filter on the way back', asy
   await expect(rows(page)).toHaveCount(1);
 });
 
+test('an address with the numeric notation finds the animal in the herd', async ({ page }) => {
+  await open(page, '#/tiere/276000900000001');
+  await expect(page.getByRole('link', { name: 'DE 09 000 00002' })).toBeVisible();
+});
+
 test('exports the visible animals', async ({ page }) => {
   await open(page);
   await page.getByRole('combobox', { name: 'Rasse' }).selectOption('BV');
