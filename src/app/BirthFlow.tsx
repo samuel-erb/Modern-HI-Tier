@@ -3,9 +3,8 @@ import { loadBirthForm, type Option, sendBirth } from '../data/births';
 import { loadCodes } from '../data/codes';
 import { germanDate } from '../data/dates';
 import { loadEarTagStock } from '../data/earTags';
-import { errorText, HitError } from '../data/errors';
+import { HitError } from '../data/errors';
 import { loadHerd } from '../data/herd';
-import type { Outcome } from '../data/reporting';
 import { EarTag } from '../design/EarTag';
 import { Choice, Field, Select } from '../design/Field';
 import { useSettings } from '../settings/store';
@@ -15,6 +14,7 @@ import { DateChoice } from './DateChoice';
 import { animalHash, present } from './herdList';
 import { Pending, useLoaded } from './Loaded';
 import { resolveTag } from './movementInput';
+import { SendResult, useSending } from './SendResult';
 
 const SEXES: { value: 'W' | 'M'; text: string }[] = [
   { value: 'W', text: 'Weiblich' },
@@ -29,7 +29,6 @@ const EXTRAS = [
 ] as const;
 
 type Errors = Partial<Record<keyof BirthDraft, string>>;
-type Sending = { state: 'sending' | 'done' } | { state: 'failed'; text: string; uncertain: boolean } | Extract<Outcome, { state: 'question' }>;
 
 const Options = ({ options }: { options: Option[] }) => (
   <>
@@ -55,7 +54,7 @@ export function BirthFlow({ mother }: { mother: string }) {
   const { nameOf } = useBreeds();
   const [step, setStep] = useState<'enter' | 'check' | 'send'>('enter');
   const [errors, setErrors] = useState<Errors>({});
-  const [sending, setSending] = useState<Sending>({ state: 'sending' });
+  const { sending, run } = useSending();
   const [draft, setDraft] = useState<BirthDraft>({
     calf: '',
     mother,
@@ -93,15 +92,6 @@ export function BirthFlow({ mother }: { mother: string }) {
     setErrors(found);
     setDraft(resolved);
     if (Object.keys(found).length === 0) setStep('check');
-  }
-
-  async function run(action: () => Promise<Outcome>) {
-    setSending({ state: 'sending' });
-    try {
-      setSending(await action());
-    } catch (error) {
-      setSending({ state: 'failed', text: errorText(error), uncertain: error instanceof HitError && error.kind === 'uncertain' });
-    }
   }
 
   function send() {
@@ -260,51 +250,34 @@ export function BirthFlow({ mother }: { mother: string }) {
         </>
       )}
       {step === 'send' && (
-        <>
-          <p role="status">
-            {sending.state === 'sending' && 'Wird gesendet … Lass diese Seite offen.'}
-            {sending.state === 'done' && 'Geschafft. HI-Tier hat die Geburt bestätigt.'}
-            {sending.state === 'question' && `HI-Tier fragt nach: ${sending.texts.join(' ')}`}
-          </p>
-          {sending.state === 'failed' && (
-            <p className="error" role="alert">
-              {sending.text}
-            </p>
-          )}
+        <SendResult
+          sending={sending}
+          run={run}
+          done="Geschafft. HI-Tier hat die Geburt bestätigt."
+          onEdit={() => setStep('enter')}
+          next={
+            <button
+              type="button"
+              className="button-secondary"
+              onClick={() => {
+                // What belongs to the mother and the litter stays.
+                change({ calf: '', sex: '', umbilicalHernia: false, course: '', whereabouts: '' });
+                setSent(sent + 1);
+                setStep('enter');
+              }}
+            >
+              Weiteres Kalb melden
+            </button>
+          }
+          links={
+            <>
+              <a href={animalHash(values.mother)}>Zur Mutter</a>
+              <a href="#/heute">Zu den letzten Meldungen</a>
+            </>
+          }
+        >
           {summary}
-          <div className="row">
-            {sending.state === 'question' && (
-              <button type="button" className="button" onClick={() => void run(sending.confirm)}>
-                Trotzdem melden
-              </button>
-            )}
-            {(sending.state === 'question' || (sending.state === 'failed' && !sending.uncertain)) && (
-              <button type="button" className="button-secondary" onClick={() => setStep('enter')}>
-                Angaben bearbeiten
-              </button>
-            )}
-            {sending.state === 'done' && (
-              <button
-                type="button"
-                className="button-secondary"
-                onClick={() => {
-                  // What belongs to the mother and the litter stays.
-                  change({ calf: '', sex: '', umbilicalHernia: false, course: '', whereabouts: '' });
-                  setSent(sent + 1);
-                  setStep('enter');
-                }}
-              >
-                Weiteres Kalb melden
-              </button>
-            )}
-            {sending.state !== 'sending' && (
-              <>
-                <a href={animalHash(values.mother)}>Zur Mutter</a>
-                <a href="#/heute">Zu den letzten Meldungen</a>
-              </>
-            )}
-          </div>
-        </>
+        </SendResult>
       )}
     </section>
   );

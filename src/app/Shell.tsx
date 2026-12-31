@@ -9,6 +9,7 @@ import { loadSettings } from '../settings/store';
 import { Animals } from './Animals';
 import { BirthFlow } from './BirthFlow';
 import { birthHash, readBirthHash } from './birthInput';
+import { ReplacementFlow, readReplacementHash } from './ReplacementFlow';
 import { MovementFlow } from './MovementFlow';
 import { movementHash, readMovementHash } from './movementInput';
 import { FeatureLink, FeatureList } from './FeatureList';
@@ -71,6 +72,8 @@ function Content({ view }: { view: View }) {
   if (movement) return <MovementFlow key={hash} {...movement} />;
   const birth = readBirthHash(hash);
   if (birth) return <BirthFlow key={hash} {...birth} />;
+  const replacement = readReplacementHash(hash);
+  if (replacement) return <ReplacementFlow key={hash} {...replacement} />;
   if (view === 'Alle Funktionen') {
     return (
       <>

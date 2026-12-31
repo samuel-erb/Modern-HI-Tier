@@ -10,6 +10,7 @@ import { download } from './download';
 import { animalHash, type Filter, type Order, present, select, type Sex, toCsv } from './herdList';
 import { Pending, useLoaded } from './Loaded';
 import { movementHash } from './movementInput';
+import { replacementHash } from './ReplacementFlow';
 
 const SEXES: { value: Sex; text: string }[] = [
   { value: '', text: 'Alle' },
@@ -227,6 +228,9 @@ function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
         <div className="row">
           <a className="button-secondary" href={movementHash('departure', [known.earTag])}>
             Abgang melden
+          </a>
+          <a className="button-secondary" href={replacementHash(known.earTag)}>
+            Ohrmarke nachbestellen
           </a>
         </div>
       )}

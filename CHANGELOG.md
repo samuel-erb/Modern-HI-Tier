@@ -4,6 +4,12 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-31
+
+### Added
+
+- Ohrmarke nachbestellen, direkt von der Seite des Tiers aus
+
 ## [0.7.0] - 2026-12-31
 
 ### Added
@@ -154,7 +160,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.6.4...v0.7.0
 [0.6.4]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.6.2...v0.6.3

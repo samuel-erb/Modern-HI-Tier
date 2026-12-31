@@ -1,0 +1,62 @@
+import { type ReactNode, useState } from 'react';
+import { errorText, HitError } from '../data/errors';
+import type { Outcome } from '../data/reporting';
+
+type Sending = { state: 'sending' | 'done' } | { state: 'failed'; text: string; uncertain: boolean } | Extract<Outcome, { state: 'question' }>;
+
+export function useSending() {
+  const [sending, setSending] = useState<Sending>({ state: 'sending' });
+  async function run(action: () => Promise<Outcome>) {
+    setSending({ state: 'sending' });
+    try {
+      setSending(await action());
+    } catch (error) {
+      setSending({ state: 'failed', text: errorText(error), uncertain: error instanceof HitError && error.kind === 'uncertain' });
+    }
+  }
+  return { sending, run };
+}
+
+type SendResultProps = ReturnType<typeof useSending> & {
+  done: string;
+  onEdit: () => void;
+  /** What was sent */
+  children: ReactNode;
+  /** Shown once HI-Tier has confirmed */
+  next?: ReactNode;
+  /** Shown as soon as there is an answer */
+  links: ReactNode;
+};
+
+/** Last step of a single report: progress, receipt, question or error. */
+export function SendResult({ sending, run, done, onEdit, children, next, links }: SendResultProps) {
+  return (
+    <>
+      <p role="status">
+        {sending.state === 'sending' && 'Wird gesendet … Lass diese Seite offen.'}
+        {sending.state === 'done' && done}
+        {sending.state === 'question' && `HI-Tier fragt nach: ${sending.texts.join(' ')}`}
+      </p>
+      {sending.state === 'failed' && (
+        <p className="error" role="alert">
+          {sending.text}
+        </p>
+      )}
+      {children}
+      <div className="row">
+        {sending.state === 'question' && (
+          <button type="button" className="button" onClick={() => void run(sending.confirm)}>
+            Trotzdem melden
+          </button>
+        )}
+        {(sending.state === 'question' || (sending.state === 'failed' && !sending.uncertain)) && (
+          <button type="button" className="button-secondary" onClick={onEdit}>
+            Angaben bearbeiten
+          </button>
+        )}
+        {sending.state === 'done' && next}
+        {sending.state !== 'sending' && links}
+      </div>
+    </>
+  );
+}
