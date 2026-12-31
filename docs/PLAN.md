@@ -48,6 +48,8 @@
 
 ## 5. Designrichtung
 - **Erkennungsmerkmal:** Jedes Tier erscheint als gelbe Ohrmarke mit großen letzten fünf Ziffern, so wie man es im Stall abliest. Sonst bleibt alles ruhig.
+  - Form wie die deutsche Rindermarke: großer runder Kopf mit Knopf, kurzer Hals, geschwungene Schultern, breite Fläche. In Listen liegt sie quer, damit die Ziffern lesbar bleiben.
+  - Beschriftung in drei Zeilen: ausgebende Stelle (`LKV BAY`), `DE 09 000`, groß `00 417`. Kein Strichcode. Ist die Stelle für ein Bundesland nicht bekannt, entfällt die erste Zeile.
 - **Farben:** Stallweiß `#F3F6F5`, Fläche `#FFFFFF`, Tinte `#16241F`, Weidegrün `#1F6B4A` (Aktionen), Ohrmarkengelb `#FFC91F` (nur Tiere), Warnrot `#B3261E`. Status immer mit Text und Symbol.
 - **Schrift:** Atkinson Hyperlegible Next für Text (Ziffern gut unterscheidbar), Barlow Condensed nur für Ohrmarken.
 - **Aufbau:** linksbündig. Am Desktop Navigation, Liste und Detail nebeneinander, am Handy untere Leiste und eine Spalte. WCAG 2.2 AA, volle Tastaturbedienung.
