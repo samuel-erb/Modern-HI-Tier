@@ -4,7 +4,7 @@ import { type BirthDraft, birthHash, findBirthErrors, findBirthWarnings, readBir
 
 const DRAFT: BirthDraft = {
   calf: 'DE 09 000 00021', mother: 'DE 09 000 00001', date: '30.12.2026', sex: 'W', breed: 'FL',
-  litter: 'Nein', downer: false, umbilicalHernia: false, retainedPlacenta: false,
+  litter: 'Nein', downer: false, umbilicalHernia: false, retainedPlacenta: false, course: '', whereabouts: '', embryoTransfer: false,
 };
 const animal = (earTag: string, sex: string): Animal => ({ earTag, sex, born: '', breed: '', mother: '', arrived: '', left: '' });
 

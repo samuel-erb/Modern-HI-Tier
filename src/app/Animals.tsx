@@ -1,9 +1,9 @@
-import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { type AnimalDetails, type HealthStatus, loadAnimal, loadCalvings } from '../data/animal';
 import { type Code, loadCodes } from '../data/codes';
 import { type Animal, loadHerd } from '../data/herd';
 import { EarTag } from '../design/EarTag';
-import { Choice, Field } from '../design/Field';
+import { Choice, Field, Select } from '../design/Field';
 import { earTagKey } from '../design/parseEarTag';
 import { useBreeds } from './Breeds';
 import { download } from './download';
@@ -178,17 +178,6 @@ function HerdList({ animals, filter, onFilter }: { animals: Animal[]; filter: Fi
         </button>
       )}
     </>
-  );
-}
-
-function Select(props: { label: string; value: string; onChoose: (value: string) => void; children: ReactNode }) {
-  return (
-    <label className="field">
-      <span>{props.label}</span>
-      <select value={props.value} onChange={(event) => props.onChoose(event.target.value)}>
-        {props.children}
-      </select>
-    </label>
   );
 }
 

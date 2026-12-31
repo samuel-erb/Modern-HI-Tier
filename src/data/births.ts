@@ -12,12 +12,16 @@ export interface Birth {
   sex: 'W' | 'M';
   /** Official name, because the V.1 form lists breeds by number and name */
   breedName: string;
-  /** One of the texts from loadLitterChoices */
+  /** One of the litters the form offers */
   litter: string;
   /** Mother could not get up */
   downer: boolean;
   umbilicalHernia: boolean;
   retainedPlacenta: boolean;
+  /** Codes from the extended form, empty if not stated */
+  course: string;
+  whereabouts: string;
+  embryoTransfer: boolean;
 }
 
 /** An ear tag is given once, so it alone identifies the birth. */
@@ -30,30 +34,42 @@ const target = (calf: string): Target => ({
   },
 });
 
-/** Text behind a radio button, up to the next one */
-function textAfter(input: Element): string {
-  let text = '';
-  for (let node = input.nextSibling; node; node = node.nextSibling) {
-    if (node instanceof Element && (node.matches('input') || node.querySelector('input'))) break;
-    text += node.textContent;
-  }
-  return clean(text) || clean(input.closest('label')?.textContent);
-}
-
 /**
- * The form depends on the farm: some are asked for a multiple birth with no or yes,
- * members of a milk recording association for single, twin, triplet or quadruplet.
+ * The form depends on the farm: some are asked for a multiple birth with no or yes, members of a
+ * milk recording association for the size of the litter. Only these can also state the last three.
  */
-export function readLitterChoices(form: Document): { text: string; name: string; value: string }[] {
-  const radios = [...form.querySelectorAll<HTMLInputElement>('input[type=radio]')];
-  const yesNo = radios.filter(({ name }) => name === 'radMehrling');
-  if (yesNo.length > 0) return yesNo.map(({ name, value }) => ({ name, value, text: value === '1' ? 'Ja' : 'Nein' }));
-  const single = radios.find((input) => textAfter(input) === 'Einling');
-  if (!single) throw new HitError('unexpected', [], 'litter choices not found');
-  return radios.filter(({ name }) => name === single.name).map((input) => ({ name: input.name, value: input.value, text: textAfter(input) }));
+const LITTERS: Record<string, Record<string, string>> = {
+  radMehrling: { Nein: '0', Ja: '1' },
+  radMehrladr: { Einling: '1', Zwilling: '2', Drilling: '3', Vierling: '4' },
+};
+
+export interface BirthForm {
+  litters: string[];
+  extended?: { courses: Option[]; whereabouts: Option[] };
+}
+export type Option = { value: string; text: string };
+
+const litterField = (form: Document) => {
+  const name = Object.keys(LITTERS).find((field) => form.querySelector(`input[name=${field}]`));
+  if (!name) throw new HitError('unexpected', [], 'litter choices not found');
+  return { name, values: LITTERS[name]! };
+};
+
+/** Options without the empty first one and without the number HI-Tier puts in front */
+const readOptions = (form: Document, name: string): Option[] =>
+  [...form.querySelectorAll<HTMLOptionElement>(`select[name=${name}] option`)]
+    .map((option) => ({ value: option.value.trim(), text: clean(option.text).replace(/^\d+ /, '') }))
+    .filter(({ value }) => value !== '');
+
+export function readBirthForm(form: Document): BirthForm {
+  const [courses, whereabouts] = [readOptions(form, 'cboVerlauf'), readOptions(form, 'cboVerbleib')];
+  return {
+    litters: Object.keys(litterField(form).values),
+    ...(courses.length > 0 && whereabouts.length > 0 ? { extended: { courses, whereabouts } } : {}),
+  };
 }
 
-export const loadLitterChoices = async () => readLitterChoices(await openFormV1('l_gebu.asp')).map(({ text }) => text);
+export const loadBirthForm = async () => readBirthForm(await openFormV1('l_gebu.asp'));
 
 /**
  * HI-Tier fills the form with the previous attempt, even when coming from the menu.
@@ -71,9 +87,9 @@ function emptied(page: Document): Record<string, string | null> {
 }
 
 function litterValue(form: Document, text: string): Record<string, string> {
-  const choice = readLitterChoices(form).find((other) => other.text === text);
-  if (!choice) throw new HitError('unexpected', [], 'litter not offered');
-  return { [choice.name]: choice.value };
+  const { name, values } = litterField(form);
+  if (!values[text]) throw new HitError('unexpected', [], 'litter not offered');
+  return { [name]: values[text] };
 }
 
 function breedValue(form: Document, name: string): string {
@@ -97,6 +113,9 @@ export const sendBirth = (birth: Birth) =>
     ...(birth.downer ? { radGebFest: '1' } : {}),
     ...(birth.umbilicalHernia ? { radGebNabbr: '1' } : {}),
     ...(birth.retainedPlacenta ? { radGebNagebv: '1' } : {}),
+    ...(birth.course ? { cboVerlauf: birth.course } : {}),
+    ...(birth.whereabouts ? { cboVerbleib: birth.whereabouts } : {}),
+    ...(birth.embryoTransfer ? { radEmbryo: '1' } : {}),
   }));
 
 export const cancelBirth = (calf: string) => cancelReport(target(calf));

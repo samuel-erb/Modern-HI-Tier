@@ -14,6 +14,9 @@ export interface BirthDraft {
   downer: boolean;
   umbilicalHernia: boolean;
   retainedPlacenta: boolean;
+  course: string;
+  whereabouts: string;
+  embryoTransfer: boolean;
 }
 
 /** Problems that would make HI-Tier refuse the report. Both ear tags are already resolved. */

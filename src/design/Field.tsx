@@ -1,4 +1,4 @@
-import { type ComponentProps, useId } from 'react';
+import { type ComponentProps, type ReactNode, useId } from 'react';
 
 type FieldProps = Omit<ComponentProps<'input'>, 'id' | 'className'> & {
   name: string;
@@ -57,5 +57,16 @@ export function Choice<T extends string>({ name, label, options, value, onChoose
         ))}
       </div>
     </fieldset>
+  );
+}
+
+export function Select(props: { label: string; value: string; onChoose: (value: string) => void; children: ReactNode }) {
+  return (
+    <label className="field">
+      <span>{props.label}</span>
+      <select value={props.value} onChange={(event) => props.onChoose(event.target.value)}>
+        {props.children}
+      </select>
+    </label>
   );
 }

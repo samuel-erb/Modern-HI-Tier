@@ -15,7 +15,12 @@ const FORM = `<form action="l_gebu.asp" method="POST"><input name="txtGebLom"><i
   <input type="submit" name="cmdSubmit" value="Einfügen"></form>`;
 const STORED = '<p><strong><a name="FTXZ">Es gibt <font>1 Erfolgsmeldung</font>:</a></strong><br><font>Geburtsmeldung erfolgreich in der Zentrale eingefügt!</font></p>';
 
-async function open(page: Page) {
+/** Form of farms in a milk recording association */
+const EXTENDED = FORM.replace(/<input type="radio" name="radMehrling".*$/m, `<input type="radio" name="radMehrladr" value="1">
+  <select name="cboVerlauf"><option value=" ">Keine</option><option value="1">1 leicht (ohne Hilfe)</option></select>
+  <select name="cboVerbleib"><option value=" ">Keine</option><option value="2">2 z.Mast im eigenen Betrieb</option></select><input type="radio" name="radEmbryo" value="1">`);
+
+async function open(page: Page, form = FORM) {
   const sent: URLSearchParams[] = [];
   await openPage(page, '/HitCom/menue.asp#/melden/geburt/DE0900000001', 'dist/hi-tier.user.js', MENU, (request) => {
     const { pathname } = new URL(request.url());
@@ -24,7 +29,7 @@ async function open(page: Page) {
     if (pathname.endsWith('/bestreg.asp')) return { body: post ? HERD : HERD_FORM };
     if (!pathname.endsWith('/l_gebu.asp')) return undefined;
     if (post) sent.push(new URLSearchParams(request.postDataBuffer()!.toString('latin1').replace('%FC', 'ue')));
-    return { body: MENU + (post ? STORED : '') + FORM };
+    return { body: MENU + (post ? STORED : '') + form };
   });
   await expect(page.getByText('Bestand wird geladen')).toHaveCount(0);
   return sent;
@@ -57,6 +62,19 @@ test('reports a birth, with a breed added on the way', async ({ page }) => {
   expect(sent).toHaveLength(1);
   expect(Object.fromEntries(sent[0]!)).toMatchObject({ txtGebLom: 'DE 09 000 00021', cboRasse: '11', radGeschlecht: '2', radMehrling: '0' });
   await expect(page.getByRole('link', { name: 'Zur Mutter' })).toHaveAttribute('href', '#/tiere/DE0900000001');
+});
+
+test('offers what the extended form asks for', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 1500 });
+  const sent = await open(page, EXTENDED);
+  await page.getByRole('textbox', { name: 'Ohrmarke des Kalbs' }).fill('0900000021');
+  await page.getByRole('radio', { name: 'Weiblich' }).check();
+  await page.getByRole('radio', { name: 'Einling' }).check();
+  await page.getByRole('combobox', { name: 'Geburtsverlauf' }).selectOption('leicht (ohne Hilfe)');
+  await expect(page.getByRole('checkbox', { name: 'Embryotransfer' })).toBeVisible();
+  expect(await page.locator('main').evaluate((main) => main.scrollWidth <= main.clientWidth)).toBe(true);
+  await page.screenshot({ path: 'dist-e2e/birth-extended.png' });
+  expect(sent).toEqual([]);
 });
 
 for (const width of [360, 1280]) {

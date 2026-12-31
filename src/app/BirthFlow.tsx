@@ -1,12 +1,12 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
-import { loadLitterChoices, sendBirth } from '../data/births';
+import { loadBirthForm, type Option, sendBirth } from '../data/births';
 import { loadCodes } from '../data/codes';
 import { germanDate } from '../data/dates';
 import { errorText, HitError } from '../data/errors';
 import { loadHerd } from '../data/herd';
 import type { Outcome } from '../data/reporting';
 import { EarTag } from '../design/EarTag';
-import { Choice, Field } from '../design/Field';
+import { Choice, Field, Select } from '../design/Field';
 import { useSettings } from '../settings/store';
 import { type BirthDraft, birthHash, findBirthErrors, findBirthWarnings } from './birthInput';
 import { BreedPicker, useBreeds } from './Breeds';
@@ -24,16 +24,29 @@ const EXTRAS = [
   ['downer', 'Mutter lag fest'],
   ['umbilicalHernia', 'Nabelbruch'],
   ['retainedPlacenta', 'Nachgeburtsverhaltung'],
+  ['embryoTransfer', 'Embryotransfer'],
 ] as const;
 
 type Errors = Partial<Record<keyof BirthDraft, string>>;
 type Sending = { state: 'sending' | 'done' } | { state: 'failed'; text: string; uncertain: boolean } | Extract<Outcome, { state: 'question' }>;
 
+const Options = ({ options }: { options: Option[] }) => (
+  <>
+    <option value="">Keine Angabe</option>
+    {options.map(({ value, text }) => (
+      <option key={value} value={value}>
+        {text}
+      </option>
+    ))}
+  </>
+);
+
 /** Enter, check, send, receipt, like the other reports. */
 export function BirthFlow({ mother }: { mother: string }) {
   const ownBreeds = useSettings().breeds;
   const herd = useLoaded('herd', async () => present(await loadHerd()));
-  const litters = useLoaded('litter-choices', loadLitterChoices);
+  const form = useLoaded('birth-form', loadBirthForm);
+  const extended = form.value?.extended;
   const { nameOf } = useBreeds();
   const [step, setStep] = useState<'enter' | 'check' | 'send'>('enter');
   const [errors, setErrors] = useState<Errors>({});
@@ -48,6 +61,9 @@ export function BirthFlow({ mother }: { mother: string }) {
     downer: false,
     umbilicalHernia: false,
     retainedPlacenta: false,
+    course: '',
+    whereabouts: '',
+    embryoTransfer: false,
   });
   // The default breed may arrive later than the form.
   const values = { ...draft, breed: draft.breed || ownBreeds?.[0] || '' };
@@ -110,6 +126,18 @@ export function BirthFlow({ mother }: { mother: string }) {
       <dd>{values.litter}</dd>
       <dt>Rasse</dt>
       <dd>{nameOf(values.breed)}</dd>
+      {values.course && (
+        <>
+          <dt>Verlauf</dt>
+          <dd>{extended?.courses.find(({ value }) => value === values.course)?.text}</dd>
+        </>
+      )}
+      {values.whereabouts && (
+        <>
+          <dt>Verbleib</dt>
+          <dd>{extended?.whereabouts.find(({ value }) => value === values.whereabouts)?.text}</dd>
+        </>
+      )}
       {EXTRAS.some(([key]) => values[key]) && (
         <>
           <dt>Außerdem</dt>
@@ -152,13 +180,13 @@ export function BirthFlow({ mother }: { mother: string }) {
               {errors.sex}
             </p>
           )}
-          <Pending loaded={litters}>Geburtsformular wird geladen …</Pending>
-          {litters.value && (
+          <Pending loaded={form}>Geburtsformular wird geladen …</Pending>
+          {form.value && (
             <Choice
               name="litter"
               label="Mehrling"
               value={values.litter}
-              options={litters.value.map((text) => ({ value: text, text }))}
+              options={form.value.litters.map((text) => ({ value: text, text }))}
               onChoose={(litter) => change({ litter })}
             />
           )}
@@ -173,9 +201,19 @@ export function BirthFlow({ mother }: { mother: string }) {
               {errors.breed}
             </p>
           )}
+          {extended && (
+            <>
+              <Select label="Geburtsverlauf (freiwillig)" value={values.course} onChoose={(course) => change({ course })}>
+                <Options options={extended.courses} />
+              </Select>
+              <Select label="Verbleib (freiwillig)" value={values.whereabouts} onChoose={(whereabouts) => change({ whereabouts })}>
+                <Options options={extended.whereabouts} />
+              </Select>
+            </>
+          )}
           <fieldset className="extras">
             <legend>Nur ankreuzen, wenn es zutrifft</legend>
-            {EXTRAS.map(([key, text]) => (
+            {EXTRAS.filter(([key]) => key !== 'embryoTransfer' || extended).map(([key, text]) => (
               <label key={key} className="checkbox">
                 <input type="checkbox" checked={values[key]} onChange={(event) => change({ [key]: event.target.checked })} />
                 {text}
@@ -239,7 +277,8 @@ export function BirthFlow({ mother }: { mother: string }) {
                 type="button"
                 className="button-secondary"
                 onClick={() => {
-                  change({ calf: '', sex: '' });
+                  // What belongs to the mother and the litter stays.
+                  change({ calf: '', sex: '', umbilicalHernia: false, course: '', whereabouts: '' });
                   setStep('enter');
                 }}
               >
