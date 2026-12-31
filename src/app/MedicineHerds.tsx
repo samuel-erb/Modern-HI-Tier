@@ -29,7 +29,7 @@ export function MedicineHerds({ period, periodName }: { period: string; periodNa
     <>
       <h2>Tierbestand</h2>
       <p>HI-Tier berechnet den Bestand aus deinen Meldungen. Gespeichert wird er erst, wenn du den Vorschlag übernimmst.</p>
-      <Pending loaded={loaded}>Tierbestand wird berechnet …</Pending>
+      <Pending loaded={loaded} list>Tierbestand wird berechnet …</Pending>
       {proposal && (
         <>
           <p role="status">

@@ -4,6 +4,20 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-31
+
+### Changed
+
+- Laden ist jetzt deutlich zu sehen: drehender Ring und Platzhalter in Form der Liste, danach blendet der Inhalt ein
+- Handy: „Mehr“ zeigt zuerst Arzneimittel, Gesundheit, Betrieb und Einstellungen, die lange Liste liegt dahinter
+- Die Suche bietet die neuen Meldeformulare und Einstellungen zuerst an und kennzeichnet klassische Seiten
+
+### Fixed
+
+- Eingaben in Meldeformularen bleiben erhalten, wenn man das Formular verlässt, ebenso die Auswahl in der Tierliste
+- Fehlt eine Angabe, springt das Formular zur ersten betroffenen Stelle
+- Gesundheit: Tiere, die zweimal im Betrieb waren, führen nicht mehr zum Abbruch
+
 ## [0.14.0] - 2026-12-31
 
 ### Added
@@ -220,7 +234,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.14.1...HEAD
+[0.14.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.11.1...v0.12.0

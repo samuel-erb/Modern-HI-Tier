@@ -36,7 +36,7 @@ export function Medicines() {
         Wurden in einem Halbjahr keine Antibiotika angewendet, meldest du das hier je Nutzungsart. Anwendungen selbst trägt seit 2023
         der Tierarzt ein.
       </p>
-      <Pending loaded={loaded}>Nutzungsarten werden geladen …</Pending>
+      <Pending loaded={loaded} list>Nutzungsarten werden geladen …</Pending>
       {data && due && data.reports.some(({ state }) => state === 'open') && (
         <p className={late ? 'error' : 'muted'}>{late ? `Die Frist endete am ${due}.` : `Frist bis ${due}`}</p>
       )}

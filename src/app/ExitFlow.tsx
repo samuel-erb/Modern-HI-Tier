@@ -7,6 +7,9 @@ import { Field, Select } from '../design/Field';
 import { earTagKey, parseEarTag } from '../design/parseEarTag';
 import { DateChoice } from './DateChoice';
 import { present } from './herdList';
+import { DraftNote } from './DraftNote';
+import { showFirstError } from './showFirstError';
+import { useDraft } from './useDraft';
 import { Pending, useLoaded } from './Loaded';
 import { displayTag, findErrors, findWarning, resolveTag } from './movementInput';
 import { SendResult, useSending } from './SendResult';
@@ -33,7 +36,7 @@ export function ExitFlow({ kind, earTag }: { kind: ExitKind; earTag: string }) {
   const herd = useLoaded('herd', async () => present(await loadHerd()));
   const choices = useLoaded(kind, () => loadExitChoices(kind));
   const [step, setStep] = useState<'enter' | 'check' | 'send'>('enter');
-  const [draft, setDraft] = useState<Draft>({ earTag, date: germanDate(new Date()), choice: '' });
+  const { draft, setDraft, restored, forget, startOver } = useDraft<Draft>({ earTag, date: germanDate(new Date()), choice: '' });
   const [errors, setErrors] = useState<Partial<Draft>>({});
   const { sending, run } = useSending();
   const change = (part: Partial<Draft>) => setDraft({ ...draft, ...part });
@@ -47,8 +50,9 @@ export function ExitFlow({ kind, earTag }: { kind: ExitKind; earTag: string }) {
   const movement = { direction: 'departure' as const, tags: [draft.earTag], date: draft.date, partner: '' };
   const warning = findWarning(draft.earTag, movement, herd.value);
 
-  function check(event: FormEvent) {
+  function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    showFirstError(event.currentTarget);
     const animal = resolveTag(draft.earTag, herd.value ?? []);
     const { date } = findErrors(movement, germanDate(new Date()));
     const found: Partial<Draft> = {
@@ -81,6 +85,7 @@ export function ExitFlow({ kind, earTag }: { kind: ExitKind; earTag: string }) {
       </h2>
       {step === 'enter' && (
         <form className="settings" onSubmit={check} noValidate>
+          {restored && <DraftNote onStartOver={() => (startOver(), setErrors({}))} />}
           <Field
             name="ear-tag"
             label="Ohrmarke des Tiers"
@@ -126,6 +131,7 @@ export function ExitFlow({ kind, earTag }: { kind: ExitKind; earTag: string }) {
               type="button"
               className="button"
               onClick={() => {
+                forget();
                 setStep('send');
                 void run(() => sendExit({ kind, ...draft }));
               }}

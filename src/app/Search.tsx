@@ -5,6 +5,7 @@ import { parseEarTag } from '../design/parseEarTag';
 import { areaHash } from './address';
 import { FeatureLink } from './FeatureList';
 import { animalHash } from './herdList';
+import { searchActions } from './searchActions';
 import { searchFeatures } from './searchFeatures';
 
 /** Arrow keys move between input and matches, Enter in the input opens the first match. */
@@ -21,7 +22,9 @@ function handleKeys(event: KeyboardEvent<HTMLDivElement>) {
 
 export function Search({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState('');
+  const actions = searchActions(query);
   const matches = searchFeatures(query);
+  const count = actions.length + matches.length;
   const tag = parseEarTag(query);
   return (
     <Dialog title="Suchen" onClose={onClose}>
@@ -38,11 +41,11 @@ export function Search({ onClose }: { onClose: () => void }) {
         <p role="status" className="match-count">
           {query.trim() &&
             !tag &&
-            (matches.length === 0
+            (count === 0
               ? 'Nichts gefunden. Versuche ein anderes Wort oder öffne „Alle Funktionen“.'
-              : matches.length === 1
+              : count === 1
                 ? '1 Treffer'
-                : `${matches.length} Treffer`)}
+                : `${count} Treffer`)}
         </p>
         <ul className="features">
           {tag && (
@@ -53,6 +56,12 @@ export function Search({ onClose }: { onClose: () => void }) {
               <span className="muted">Tiere</span>
             </li>
           )}
+          {actions.map(({ title, area, href }) => (
+            <li key={title}>
+              <a href={href}>{title}</a>
+              <span className="muted">{area}</span>
+            </li>
+          ))}
           {matches.map((feature) => (
             <li key={feature.id}>
               {feature.status === 'new' ? (
@@ -60,7 +69,7 @@ export function Search({ onClose }: { onClose: () => void }) {
               ) : (
                 <FeatureLink feature={feature} />
               )}
-              <span className="muted">{feature.area}</span>
+              <span className="muted">{feature.status === 'new' ? feature.area : `${feature.area}, klassisch`}</span>
             </li>
           ))}
         </ul>

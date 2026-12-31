@@ -14,7 +14,7 @@ export function MedicineUses({ period }: { period: string }) {
   return (
     <>
       <h2>Vom Tierarzt gemeldete Antibiotika</h2>
-      <Pending loaded={uses}>Anwendungen werden geladen …</Pending>
+      <Pending loaded={uses} list>Anwendungen werden geladen …</Pending>
       {uses.value?.length === 0 && <p>Für dieses Halbjahr ist keine Anwendung gemeldet.</p>}
       {uses.value && uses.value.length > 0 && (
         <ul className="breeds">

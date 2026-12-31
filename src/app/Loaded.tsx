@@ -22,7 +22,14 @@ export function useLoaded<T>(key: string, load: () => Promise<T>): Loaded<T> {
   return state.key === key ? state : {};
 }
 
-export function Pending({ loaded, children }: { loaded: Loaded<unknown>; children: string }) {
+type PendingProps = {
+  loaded: Loaded<unknown>;
+  children: string;
+  /** Shows the outline of a list, for places where one will appear */
+  list?: boolean;
+};
+
+export function Pending({ loaded, children, list }: PendingProps) {
   if (loaded.error) {
     return (
       <p className="error" role="alert">
@@ -30,5 +37,20 @@ export function Pending({ loaded, children }: { loaded: Loaded<unknown>; childre
       </p>
     );
   }
-  return loaded.value === undefined ? <p role="status">{children}</p> : null;
+  if (loaded.value !== undefined) return null;
+  return (
+    <div className="pending">
+      <p role="status">{children}</p>
+      {list && (
+        <div className="placeholder" aria-hidden="true">
+          {[1, 2, 3, 4].map((row) => (
+            <div key={row}>
+              <span />
+              <span />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }

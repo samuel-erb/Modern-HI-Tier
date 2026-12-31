@@ -9,6 +9,9 @@ import { EarTag } from '../design/EarTag';
 import { Field } from '../design/Field';
 import { DateChoice } from './DateChoice';
 import { present } from './herdList';
+import { DraftNote } from './DraftNote';
+import { showFirstError } from './showFirstError';
+import { useDraft } from './useDraft';
 import { Pending, useLoaded } from './Loaded';
 import { type Draft, findErrors, findWarning, resolveTag } from './movementInput';
 
@@ -27,7 +30,7 @@ type Result = { tag: string } & (
 
 /** Enter, check, send, receipt. Nothing leaves the browser before the check. */
 export function MovementFlow({ direction, tags }: { direction: Direction; tags: string[] }) {
-  const [draft, setDraft] = useState<Draft>({ direction, tags, date: germanDate(new Date()), partner: '' });
+  const { draft, setDraft, restored, forget, startOver } = useDraft<Draft>({ direction, tags, date: germanDate(new Date()), partner: '' });
   const [step, setStep] = useState<'enter' | 'check' | 'send'>('enter');
   const herd = useLoaded('herd', async () => present(await loadHerd()));
   const title = useRef<HTMLHeadingElement>(null);
@@ -44,11 +47,12 @@ export function MovementFlow({ direction, tags }: { direction: Direction; tags: 
       </h2>
       {step === 'enter' && (
         <>
+          {restored && <DraftNote onStartOver={startOver} />}
           <Pending loaded={herd}>Bestand wird geladen …</Pending>
           <Enter draft={draft} herd={herd.value ?? []} onChange={setDraft} onNext={() => setStep('check')} />
         </>
       )}
-      {step === 'check' && <Check draft={draft} herd={herd.value} onBack={() => setStep('enter')} onSend={() => setStep('send')} />}
+      {step === 'check' && <Check draft={draft} herd={herd.value} onBack={() => setStep('enter')} onSend={() => (forget(), setStep('send'))} />}
       {step === 'send' && (
         <Send
           draft={draft}
@@ -87,8 +91,9 @@ function Enter({ draft, herd, onChange, onNext }: EnterProps) {
     return tags;
   }
 
-  function next(event: FormEvent) {
+  function next(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    showFirstError(event.currentTarget);
     setChecked(true);
     const tags = takeInput();
     if (tags && Object.keys(findErrors({ ...draft, tags }, today)).length === 0) onNext();

@@ -87,6 +87,8 @@ export function readHerdHealth(page: Document): HerdHealth {
     const earTag = clean(row.cells[0]?.textContent);
     // Headings are repeated and footnotes follow.
     if (!/^[A-Z]{2} \d/.test(earTag)) continue;
+    // An animal that came twice has two rows, and the second one lacks the cells both share.
+    if (animals.has(earTag)) continue;
     if (row.cells.length !== headings.length + 2) throw new HitError('unexpected', [], 'health register changed');
     animals.set(earTag, {
       earTag,

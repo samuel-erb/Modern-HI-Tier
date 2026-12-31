@@ -67,7 +67,7 @@ function Herd() {
       <h2>Tiere nach Ergebnis</h2>
       <Choice name="disease" label="Krankheit" value={disease} options={DISEASES} onChoose={(value) => (setDisease(value), setLimit(PAGE_SIZE))} />
       <Choice name="result" label="Ergebnis" value={result} options={RESULTS} onChoose={(value) => (setResult(value), setLimit(PAGE_SIZE))} />
-      <Pending loaded={herd}>Ergebnisse werden geladen …</Pending>
+      <Pending loaded={herd} list>Ergebnisse werden geladen …</Pending>
       {herd.value && (
         <p role="status">
           {animals.length === 0 && result === 'conspicuous'

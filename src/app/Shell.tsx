@@ -48,12 +48,17 @@ const NEW_ACTIONS = (
 /** Areas with a new view. Below it, the classic pages stay reachable. */
 const BUILT: readonly View[] = ['Heute', 'Tiere', 'Melden', 'Arzneimittel', 'Gesundheit', 'Einstellungen'];
 
-type View = Area | 'Alle Funktionen';
+type View = Area | 'Alle Funktionen' | 'Mehr';
 
-const viewHash = (view: View) => (view === 'Alle Funktionen' ? '#/alle' : areaHash(view));
+/** On a phone the bar at the bottom has room for these, "Mehr" leads to the others. */
+const PHONE_AREAS: readonly View[] = AREAS.slice(0, 3);
+const MORE: readonly View[] = [...ALL_AREAS.slice(3), 'Alle Funktionen'];
+
+const viewHash = (view: View) => (view === 'Alle Funktionen' ? '#/alle' : view === 'Mehr' ? '#/mehr' : areaHash(view));
 
 function readView(): View {
   if (location.hash === '#/alle') return 'Alle Funktionen';
+  if (location.hash === '#/mehr') return 'Mehr';
   // Below an area there may be details, for example #/tiere/DE0900000001.
   return ALL_AREAS.find((area) => `${location.hash}/`.startsWith(`${viewHash(area)}/`)) ?? 'Heute';
 }
@@ -84,6 +89,17 @@ function Content({ view }: { view: View }) {
   if (exit) return <ExitFlow key={hash} {...exit} />;
   const replacement = readReplacementHash(hash);
   if (replacement) return <ReplacementFlow key={hash} {...replacement} />;
+  if (view === 'Mehr') {
+    return (
+      <ul className="features more">
+        {MORE.map((target) => (
+          <li key={target}>
+            <a href={viewHash(target)}>{target}</a>
+          </li>
+        ))}
+      </ul>
+    );
+  }
   if (view === 'Alle Funktionen') {
     return (
       <>
@@ -172,7 +188,7 @@ export function Shell({ onClassic }: { onClassic: () => void }) {
           Suchen
         </button>
         {AREAS.map((area, i) => navLink(area, area, i > 2 ? 'wide-only' : undefined))}
-        <a href="#/alle" className="narrow-only" aria-current={ALL_AREAS.indexOf(view as Area) < 3 && view !== 'Alle Funktionen' ? undefined : 'page'}>
+        <a href={viewHash('Mehr')} className="narrow-only" aria-current={PHONE_AREAS.includes(view) ? undefined : 'page'}>
           Mehr
         </a>
         <div className="wide-only">

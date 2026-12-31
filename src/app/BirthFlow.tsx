@@ -12,6 +12,9 @@ import { type BirthDraft, birthHash, findBirthErrors, findBirthWarnings } from '
 import { BreedPicker, useBreeds } from './Breeds';
 import { DateChoice } from './DateChoice';
 import { animalHash, present } from './herdList';
+import { DraftNote } from './DraftNote';
+import { showFirstError } from './showFirstError';
+import { useDraft } from './useDraft';
 import { Pending, useLoaded } from './Loaded';
 import { resolveTag } from './movementInput';
 import { SendResult, useSending } from './SendResult';
@@ -55,7 +58,7 @@ export function BirthFlow({ mother }: { mother: string }) {
   const [step, setStep] = useState<'enter' | 'check' | 'send'>('enter');
   const [errors, setErrors] = useState<Errors>({});
   const { sending, run } = useSending();
-  const [draft, setDraft] = useState<BirthDraft>({
+  const { draft, setDraft, restored, forget, startOver } = useDraft<BirthDraft>({
     calf: '',
     mother,
     date: germanDate(new Date()),
@@ -79,8 +82,9 @@ export function BirthFlow({ mother }: { mother: string }) {
     title.current?.focus();
   }, [step]);
 
-  function check(event: FormEvent) {
+  function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    showFirstError(event.currentTarget);
     const calf = resolveTag(values.calf, (stock.value?.open ?? []).map((earTag) => ({ earTag })), 'openTags');
     const cow = resolveTag(values.mother, herd.value ?? []);
     const resolved = { ...values, ...('tag' in calf ? { calf: calf.tag } : {}), ...('tag' in cow ? { mother: cow.tag } : {}) };
@@ -95,6 +99,7 @@ export function BirthFlow({ mother }: { mother: string }) {
   }
 
   function send() {
+    forget();
     setStep('send');
     void run(async () => {
       const breedName = (await loadCodes('RASSE')).find(({ code }) => code === values.breed)?.name;
@@ -149,6 +154,7 @@ export function BirthFlow({ mother }: { mother: string }) {
       </h2>
       {step === 'enter' && (
         <form className="settings" onSubmit={check} noValidate>
+          {restored && <DraftNote onStartOver={() => (startOver(), setErrors({}))} />}
           <Pending loaded={herd}>Bestand wird geladen …</Pending>
           <Field
             name="calf"

@@ -7,6 +7,9 @@ import { Choice, Field, Select } from '../design/Field';
 import { earTagKey, parseEarTag } from '../design/parseEarTag';
 import { CancelReport } from './CancelReport';
 import { animalHash, present } from './herdList';
+import { DraftNote } from './DraftNote';
+import { showFirstError } from './showFirstError';
+import { useDraft } from './useDraft';
 import { Pending, useLoaded } from './Loaded';
 import { displayTag, resolveTag } from './movementInput';
 import { SendResult, useSending } from './SendResult';
@@ -29,7 +32,7 @@ export function ReplacementFlow({ earTag }: { earTag: string }) {
   const herd = useLoaded('herd', async () => present(await loadHerd()));
   const form = useLoaded('replacement-form', loadReplacementForm);
   const [step, setStep] = useState<'enter' | 'check' | 'send'>('enter');
-  const [draft, setDraft] = useState<Draft>({ earTag, count: '', reason: '', kind: '' });
+  const { draft, setDraft, restored, forget, startOver } = useDraft<Draft>({ earTag, count: '', reason: '', kind: '' });
   const [errors, setErrors] = useState<Partial<Draft>>({});
   const [cancelling, setCancelling] = useState(false);
   const { sending, run } = useSending();
@@ -42,8 +45,9 @@ export function ReplacementFlow({ earTag }: { earTag: string }) {
     title.current?.focus();
   }, [step]);
 
-  function check(event: FormEvent) {
+  function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    showFirstError(event.currentTarget);
     const animal = resolveTag(draft.earTag, herd.value ?? []);
     const found = {
       ...('error' in animal ? { earTag: animal.error } : {}),
@@ -90,6 +94,7 @@ export function ReplacementFlow({ earTag }: { earTag: string }) {
       </h2>
       {step === 'enter' && (
         <form className="settings" onSubmit={check} noValidate>
+          {restored && <DraftNote onStartOver={() => (startOver(), setErrors({}))} />}
           <Field
             name="ear-tag"
             label="Ohrmarke des Tiers"
@@ -140,6 +145,7 @@ export function ReplacementFlow({ earTag }: { earTag: string }) {
               type="button"
               className="button"
               onClick={() => {
+                forget();
                 setStep('send');
                 void run(() => orderReplacement({ ...draft, both: draft.count === 'both' }));
               }}

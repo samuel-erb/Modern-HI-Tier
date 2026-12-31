@@ -87,18 +87,18 @@ export function Today() {
     <>
       <section className="settings">
         <h2>Offene Vorgänge{issues.value ? ` (${issues.value.length})` : ''}</h2>
-        <Pending loaded={issues}>Vorgänge werden geladen …</Pending>
+        <Pending loaded={issues} list>Vorgänge werden geladen …</Pending>
         {issues.value && <Issues issues={issues.value} />}
       </section>
       <section className="settings">
         <h2>Zuletzt gemeldet</h2>
         <Choice name="period" label="Zeitraum" value={period} options={PERIODS} onChoose={setPeriod} />
-        <Pending loaded={reports}>Meldungen werden geladen …</Pending>
+        <Pending loaded={reports} list>Meldungen werden geladen …</Pending>
         {reports.value && <Reports key={period} reports={reports.value} onChanged={() => setChanges(changes + 1)} />}
       </section>
       <section className="settings">
         <h2>Neuigkeiten</h2>
-        <Pending loaded={news}>Neuigkeiten werden geladen …</Pending>
+        <Pending loaded={news} list>Neuigkeiten werden geladen …</Pending>
         {news.value && <News news={news.value} />}
       </section>
     </>

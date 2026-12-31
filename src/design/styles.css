@@ -517,6 +517,12 @@ h2 + .features {
   font-size: 16px;
 }
 
+.more a {
+  flex: 1;
+  min-height: calc(var(--target) + 8px);
+  font-size: 20px;
+}
+
 .quick-actions {
   display: flex;
   flex-wrap: wrap;
@@ -716,6 +722,101 @@ pre {
 .file:has(input:focus-visible) {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
+}
+
+/* Loading: a moving ring next to the text and the outline of the list to come */
+.pending {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pending > p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: var(--target);
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.pending > p::before {
+  content: '';
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 4px solid var(--line);
+  border-top-color: var(--action);
+  border-radius: 50%;
+  animation: turn 0.9s linear infinite;
+}
+
+.placeholder {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.placeholder > div {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 64px;
+  padding: 0 12px;
+}
+
+.placeholder > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.placeholder span {
+  flex: 0 1 164px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--line);
+  animation: breathe 1.4s ease-in-out infinite alternate;
+}
+
+.placeholder span + span {
+  flex: 0 1 200px;
+  height: 18px;
+}
+
+.table,
+.breeds,
+.news {
+  animation: appear 0.25s ease-out;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+  }
+}
+
+.notice {
+  padding: 4px 14px;
+  border-radius: 8px;
+  background: var(--selected);
 }
 
 @media print {

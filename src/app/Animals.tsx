@@ -48,25 +48,33 @@ export function Animals() {
   const [attempt, setAttempt] = useState(1);
   const herd = useLoaded(String(attempt), async () => present(await loadHerd()));
   const [filter, setFilter] = useState<Filter>({ query: '', sex: '', breed: '', order: 'earTag' });
+  const [marked, setMarked] = useState<string[]>([]);
   const tag = useSelectedTag();
   if (tag) return <AnimalView key={tag} tag={tag} herd={herd.value ?? []} />;
   return (
     <section className="settings">
-      <Pending loaded={herd}>Bestand wird geladen …</Pending>
+      <Pending loaded={herd} list>Bestand wird geladen …</Pending>
       {herd.error && (
         <button type="button" className="button-secondary" onClick={() => setAttempt(attempt + 1)}>
           Noch einmal versuchen
         </button>
       )}
-      {herd.value && <HerdList animals={herd.value} filter={filter} onFilter={setFilter} />}
+      {herd.value && <HerdList animals={herd.value} filter={filter} onFilter={setFilter} marked={marked} setMarked={setMarked} />}
     </section>
   );
 }
 
-function HerdList({ animals, filter, onFilter }: { animals: Animal[]; filter: Filter; onFilter: (filter: Filter) => void }) {
+type HerdListProps = {
+  animals: Animal[];
+  filter: Filter;
+  onFilter: (filter: Filter) => void;
+  marked: string[];
+  setMarked: (marked: string[]) => void;
+};
+
+function HerdList({ animals, filter, onFilter, marked, setMarked }: HerdListProps) {
   const { nameOf } = useBreeds();
   const [limit, setLimit] = useState(PAGE_SIZE);
-  const [marked, setMarked] = useState<string[]>([]);
   const change = (part: Partial<Filter>) => {
     onFilter({ ...filter, ...part });
     setLimit(PAGE_SIZE);
@@ -278,7 +286,7 @@ function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
           </a>
         </div>
       )}
-      <Pending loaded={details}>Lebenslauf wird geladen …</Pending>
+      <Pending loaded={details} list>Lebenslauf wird geladen …</Pending>
       {details.value && (
         <>
           <h3>Lebenslauf</h3>
@@ -322,7 +330,7 @@ function Calvings({ calvings }: { calvings: Loaded<Calving[]> }) {
   return (
     <>
       <h3>Kalbungen</h3>
-      <Pending loaded={calvings}>Kalbungen werden geladen …</Pending>
+      <Pending loaded={calvings} list>Kalbungen werden geladen …</Pending>
       {calvings.value?.length === 0 && <p>Keine Kalbung gefunden, die dein Betrieb sehen darf.</p>}
       {calvings.value && calvings.value.length > 0 && (
         <ul className="breeds">

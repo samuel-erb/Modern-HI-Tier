@@ -33,3 +33,12 @@ test('an empty result is fine, a changed page is not', () => {
   expect(() => readHerdHealth(parse(herdHealth.replace('Status-Dat', 'Datum')))).toThrow('health register changed');
   expect(() => readHerdHealth(parse(herdHealth.replace('Tiere im Bereich', 'Rinder')))).toThrow('no number of animals');
 });
+
+test('an animal that came twice is listed once', () => {
+  const page = parse(herdHealth);
+  const row = [...page.querySelectorAll('tr')].find(({ cells }) => cells[0]?.textContent?.startsWith('DE 09 000 00003'))!;
+  const second = row.cloneNode(true) as HTMLTableRowElement;
+  second.querySelector('td[rowspan]')!.remove();
+  row.after(second);
+  expect(readHerdHealth(page).animals).toHaveLength(10);
+});
