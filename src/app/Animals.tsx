@@ -1,0 +1,324 @@
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { type AnimalDetails, type HealthStatus, loadAnimal } from '../data/animal';
+import { type Code, loadCodes } from '../data/codes';
+import { errorText } from '../data/errors';
+import { type Animal, loadHerd } from '../data/herd';
+import { EarTag } from '../design/EarTag';
+import { Choice, Field } from '../design/Field';
+import { useBreeds } from './Breeds';
+import { download } from './download';
+import { animalHash, type Filter, type Order, present, select, type Sex, toCsv } from './herdList';
+
+const SEXES: { value: Sex; text: string }[] = [
+  { value: '', text: 'Alle' },
+  { value: 'W', text: 'Weiblich' },
+  { value: 'M', text: 'Männlich' },
+];
+const ORDERS: { value: Order; text: string }[] = [
+  { value: 'earTag', text: 'Ohrmarke' },
+  { value: 'lastDigits', text: 'Letzte fünf Ziffern' },
+  { value: 'youngest', text: 'Jüngste zuerst' },
+  { value: 'oldest', text: 'Älteste zuerst' },
+];
+/** Large herds stay fast if only the first animals are drawn. */
+const PAGE_SIZE = 100;
+
+const sexName = (sex: string) => ({ W: 'weiblich', M: 'männlich' })[sex] ?? sex;
+
+const useSelectedTag = () =>
+  useSyncExternalStore(
+    (notify) => {
+      addEventListener('hashchange', notify);
+      return () => removeEventListener('hashchange', notify);
+    },
+    () => /^#\/tiere\/([A-Z0-9]+)$/i.exec(location.hash)?.[1],
+  );
+
+interface Loaded<T> {
+  value?: T;
+  error?: string;
+}
+
+/** Loads again whenever the key changes and ignores late answers for earlier keys. */
+function useLoaded<T>(key: string, load: () => Promise<T>): Loaded<T> {
+  const [state, setState] = useState<Loaded<T> & { key: string }>({ key: '' });
+  const latest = useRef(load);
+  latest.current = load;
+  useEffect(() => {
+    let active = true;
+    latest.current().then(
+      (value) => active && setState({ key, value }),
+      (error: unknown) => active && setState({ key, error: errorText(error) }),
+    );
+    return () => void (active = false);
+  }, [key]);
+  return state.key === key ? state : {};
+}
+
+function Pending({ loaded, children }: { loaded: Loaded<unknown>; children: string }) {
+  if (loaded.error) {
+    return (
+      <p className="error" role="alert">
+        {loaded.error}
+      </p>
+    );
+  }
+  return loaded.value === undefined ? <p role="status">{children}</p> : null;
+}
+
+/** The herd stays loaded while an animal is shown, so the way back is immediate. */
+export function Animals() {
+  const [attempt, setAttempt] = useState(1);
+  const herd = useLoaded(String(attempt), async () => present(await loadHerd()));
+  const [filter, setFilter] = useState<Filter>({ query: '', sex: '', breed: '', order: 'earTag' });
+  const tag = useSelectedTag();
+  if (tag) return <AnimalView key={tag} tag={tag} herd={herd.value ?? []} />;
+  return (
+    <section className="settings">
+      <Pending loaded={herd}>Bestand wird geladen …</Pending>
+      {herd.error && (
+        <button type="button" className="button-secondary" onClick={() => setAttempt(attempt + 1)}>
+          Noch einmal versuchen
+        </button>
+      )}
+      {herd.value && <HerdList animals={herd.value} filter={filter} onFilter={setFilter} />}
+    </section>
+  );
+}
+
+function HerdList({ animals, filter, onFilter }: { animals: Animal[]; filter: Filter; onFilter: (filter: Filter) => void }) {
+  const { nameOf } = useBreeds();
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const change = (part: Partial<Filter>) => {
+    onFilter({ ...filter, ...part });
+    setLimit(PAGE_SIZE);
+  };
+  const breeds = [...new Set(animals.map(({ breed }) => breed))].filter(Boolean).sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'de'));
+  const selected = select(animals, filter);
+
+  return (
+    <>
+      <div className="filters">
+        <Field
+          name="animal-search"
+          type="search"
+          label="Tier suchen"
+          hint="Ohrmarke oder ein Teil davon"
+          inputMode="numeric"
+          autoComplete="off"
+          value={filter.query}
+          onChange={(event) => change({ query: event.target.value })}
+        />
+        <Choice name="sex" label="Geschlecht" value={filter.sex} options={SEXES} onChoose={(sex) => change({ sex })} />
+      </div>
+      <div className="filters">
+        <Select label="Rasse" value={filter.breed} onChoose={(breed) => change({ breed })}>
+          <option value="">Alle Rassen</option>
+          {breeds.map((code) => (
+            <option key={code} value={code}>
+              {nameOf(code)}
+            </option>
+          ))}
+        </Select>
+        <Select label="Reihenfolge" value={filter.order} onChoose={(order) => change({ order: order as Order })}>
+          {ORDERS.map(({ value, text }) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
+        </Select>
+        <button
+          type="button"
+          className="button-secondary"
+          disabled={selected.length === 0}
+          onClick={() => download('bestand.csv', 'text/csv;charset=utf-8', toCsv(selected, nameOf))}
+        >
+          Liste als CSV sichern
+        </button>
+      </div>
+      <p role="status">
+        {selected.length === animals.length ? `${animals.length} Tiere im Bestand` : `${selected.length} von ${animals.length} Tieren`}
+      </p>
+      {selected.length > 0 && (
+        <table className="table">
+          <thead>
+            <tr>
+              <th scope="col">Ohrmarke</th>
+              <th scope="col">Geboren</th>
+              <th scope="col" className="wide-only">
+                Geschlecht
+              </th>
+              <th scope="col" className="wide-only">
+                Rasse
+              </th>
+              <th scope="col" className="wide-only">
+                Zugang
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {selected.slice(0, limit).map((animal) => (
+              <tr key={animal.earTag}>
+                <th scope="row">
+                  <a href={animalHash(animal.earTag)}>
+                    <EarTag number={animal.earTag} />
+                  </a>
+                </th>
+                <td>{animal.born}</td>
+                <td className="wide-only">{sexName(animal.sex)}</td>
+                <td className="wide-only">{nameOf(animal.breed)}</td>
+                <td className="wide-only">{animal.arrived}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {selected.length > limit && (
+        <button type="button" className="button-secondary" onClick={() => setLimit(limit + PAGE_SIZE)}>
+          Weitere Tiere zeigen
+        </button>
+      )}
+    </>
+  );
+}
+
+function Select(props: { label: string; value: string; onChoose: (value: string) => void; children: ReactNode }) {
+  return (
+    <label className="field">
+      <span>{props.label}</span>
+      <select value={props.value} onChange={(event) => props.onChoose(event.target.value)}>
+        {props.children}
+      </select>
+    </label>
+  );
+}
+
+const EVENTS: Record<string, string> = { GEBURT: 'Geburt', ZUGANG: 'Zugang', ABGANG: 'Abgang', TOD: 'Tod', EXPORT: 'Export', IMPORT: 'Import' };
+
+function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
+  const details = useLoaded<AnimalDetails>(tag, () => loadAnimal(tag));
+  const { nameOf } = useBreeds();
+  const known = herd.find(({ earTag }) => earTag.replace(/\s/g, '') === tag);
+  const calves = herd.filter(({ mother }) => mother.replace(/\s/g, '') === tag);
+  const animal = known ?? details.value;
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    title.current?.closest('main')?.scrollTo(0, 0);
+    title.current?.focus();
+  }, []);
+
+  return (
+    <article className="settings">
+      <p>
+        <a href="#/tiere">Zurück zum Bestand</a>
+      </p>
+      <h2 ref={title} tabIndex={-1}>
+        Tier {known?.earTag ?? tag}
+      </h2>
+      <div className="animal">
+        <EarTag number={tag} large />
+        {animal && (
+          <dl className="facts">
+            <dt>Geboren</dt>
+            <dd>{animal.born}</dd>
+            <dt>Geschlecht</dt>
+            <dd>{sexName(animal.sex)}</dd>
+            <dt>Rasse</dt>
+            <dd>{nameOf(animal.breed)}</dd>
+            {known?.mother && (
+              <>
+                <dt>Mutter</dt>
+                <dd>
+                  <a href={animalHash(known.mother)}>{known.mother}</a>
+                </dd>
+              </>
+            )}
+          </dl>
+        )}
+      </div>
+      <Pending loaded={details}>Lebenslauf wird geladen …</Pending>
+      {details.value && (
+        <>
+          <h3>Lebenslauf</h3>
+          <div className="scroll" role="region" aria-label="Lebenslauf" tabIndex={0}>
+            <table className="table">
+              <thead>
+                <tr>
+                  <th scope="col">Datum</th>
+                  <th scope="col">Meldung</th>
+                  <th scope="col">Betrieb</th>
+                  <th scope="col">Hinweis</th>
+                </tr>
+              </thead>
+              <tbody>
+                {details.value.life.map((event, i) => (
+                  <tr key={i}>
+                    <td>{event.date}</td>
+                    <th scope="row">{EVENTS[event.kind] ?? event.kind}</th>
+                    <td className="nowrap">{event.farm}</td>
+                    <td className={/^0\b/.test(event.severity) ? undefined : 'error'}>{event.hint || event.severity}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {details.value.health.length > 0 && (
+            <>
+              <h3>Gesundheit</h3>
+              <Health statuses={details.value.health} />
+            </>
+          )}
+        </>
+      )}
+      {calves.length > 0 && (
+        <>
+          <h3>Kälber im Bestand</h3>
+          <ul className="breeds">
+            {calves.map((calf) => (
+              <li key={calf.earTag}>
+                <a href={animalHash(calf.earTag)}>{calf.earTag}</a>
+                <span>geboren {calf.born}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </article>
+  );
+}
+
+function Health({ statuses }: { statuses: HealthStatus[] }) {
+  const [codes, setCodes] = useState<Record<string, Code[]>>({});
+  useEffect(() => {
+    for (const set of new Set(statuses.map(({ codeSet }) => codeSet))) {
+      // Without the list the code itself is shown.
+      if (set) loadCodes(set).then((list) => setCodes((all) => ({ ...all, [set]: list })), () => undefined);
+    }
+  }, [statuses]);
+  return (
+    <div className="scroll" role="region" aria-label="Gesundheit" tabIndex={0}>
+      <table className="table">
+        <thead>
+          <tr>
+            <th scope="col">Krankheit</th>
+            <th scope="col">Status</th>
+            <th scope="col">Seit</th>
+            <th scope="col">Untersucht</th>
+            <th scope="col">Geimpft</th>
+          </tr>
+        </thead>
+        <tbody>
+          {statuses.map((status) => (
+            <tr key={status.disease}>
+              <th scope="row">{status.disease}</th>
+              <td>{codes[status.codeSet ?? '']?.find(({ code }) => code === status.code)?.name ?? status.code}</td>
+              <td>{status.since}</td>
+              <td>{status.tested}</td>
+              <td>{status.vaccinated}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

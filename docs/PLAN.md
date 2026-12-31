@@ -93,6 +93,7 @@
   - Gebaut sind Rassen, Schriftgröße, große Tasten und Sicherung. Gespeichert wird im Script-Speicher, getrennt nach Betrieb und nach Echt- oder Testsystem. Die übrigen Einstellungen aus 4a kommen mit der Funktion, die sie steuern. Der Script-Speicher ist noch nicht in Tampermonkey und Userscripts geprüft.
 ### Kernfunktionen
 - [ ] **12. Tiere:** Bestand, Filter, Einzeltier, Kalbungen, Export. *Fertig, wenn* Anzahl und Daten mit V.1 übereinstimmen.
+  - Stand: Bestand mit Suche, Filter, Reihenfolge und CSV sowie Einzeltier mit Lebenslauf und Gesundheit sind gebaut und mit den Beispieldaten getestet. Offen sind der Vergleich mit der echten Seite, die Liste der Kalbungen (es fehlt eine Beispielantwort mit Treffern; gezeigt werden nur Kälber im Bestand) und Startfilter, Sortierung und Spalten als Einstellung.
 - [ ] **13. Heute und Kontrolle:** Vorgänge, Meldungsübersicht, Fristen, Neuigkeiten. *Fertig, wenn* die Listen V.1 entsprechen.
 - [ ] **14. Meldeablauf mit Zugang/Abgang:** einzeln, mehrere, Umbuchung, Ändern, Storno. *Fertig, wenn* alle Fälle im Testweg aus Schritt 5 bestehen.
 - [ ] **15. Geburt und Ohrmarken.** *Fertig, wenn* alle Felder der erweiterten Form vorhanden und getestet sind.

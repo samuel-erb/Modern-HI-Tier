@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { type Breed, loadBreeds, suggestBreeds } from '../data/breeds';
+import { loadBreeds, suggestBreeds } from '../data/breeds';
+import type { Code } from '../data/codes';
 import { errorText } from '../data/errors';
 import { Dialog } from '../design/Dialog';
 import { Choice, Field } from '../design/Field';
@@ -8,8 +9,8 @@ import { normalize } from './searchFeatures';
 
 const MAX_MATCHES = 8;
 
-function useBreeds() {
-  const [breeds, setBreeds] = useState<Breed[]>([]);
+export function useBreeds() {
+  const [breeds, setBreeds] = useState<Code[]>([]);
   const [error, setError] = useState<string>();
   useEffect(() => {
     loadBreeds().then(setBreeds, (reason: unknown) => setError(errorText(reason)));

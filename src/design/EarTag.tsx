@@ -8,7 +8,7 @@ export function EarTag({ number, large = false }: { number: string; large?: bool
   const tag = parseEarTag(number);
   // Better to show the plain number than a wrongly split tag.
   if (!tag) return <strong>{number}</strong>;
-  const name = `EarTagParts ${tag.prefix} ${tag.number}`;
+  const name = `Ohrmarke ${tag.prefix} ${tag.number}`;
 
   if (large) {
     return (

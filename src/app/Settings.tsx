@@ -4,21 +4,13 @@ import { Choice } from '../design/Field';
 import { exportSettings, importSettings, type Settings as Values, type TextSize } from '../settings/settings';
 import { updateSettings, useSettings } from '../settings/store';
 import { MyBreeds } from './Breeds';
+import { download } from './download';
 
 const TEXT_SIZES: { value: TextSize; text: string }[] = [
   { value: 'normal', text: 'Normal' },
   { value: 'large', text: 'Groß' },
   { value: 'largest', text: 'Sehr groß' },
 ];
-
-function download(settings: Values) {
-  const url = URL.createObjectURL(new Blob([exportSettings(settings)], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'hi-tier-neu-einstellungen.json';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 export function Settings() {
   const settings = useSettings();
@@ -78,7 +70,7 @@ export function Settings() {
         <h2>Sicherung</h2>
         <p className="muted">Damit nimmst du deine Einstellungen auf ein anderes Gerät mit.</p>
         <div className="row">
-          <button type="button" className="button-secondary" onClick={() => download(settings)}>
+          <button type="button" className="button-secondary" onClick={() => download('hi-tier-neu-einstellungen.json', 'application/json', exportSettings(settings))}>
             Als Datei sichern
           </button>
           <label className="button-secondary file">

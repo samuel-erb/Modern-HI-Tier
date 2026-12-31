@@ -6,6 +6,7 @@ import { type Area, catalog } from '../catalog/catalog';
 import { isTestSystem } from './address';
 import { signOut } from '../data/session';
 import { loadSettings } from '../settings/store';
+import { Animals } from './Animals';
 import { FeatureLink, FeatureList } from './FeatureList';
 import { FullScreen } from './FullScreen';
 import { Search } from './Search';
@@ -22,7 +23,8 @@ const viewHash = (view: View) => (view === 'Alle Funktionen' ? '#/alle' : `#/${v
 
 function readView(): View {
   if (location.hash === '#/alle') return 'Alle Funktionen';
-  return ALL_AREAS.find((area) => viewHash(area) === location.hash) ?? 'Heute';
+  // Below an area there may be details, for example #/tiere/DE0900000001.
+  return ALL_AREAS.find((area) => `${location.hash}/`.startsWith(`${viewHash(area)}/`)) ?? 'Heute';
 }
 
 function useView(): View {
@@ -56,7 +58,9 @@ function Content({ view }: { view: View }) {
   }
   return (
     <>
-      {view === 'Einstellungen' ? <Settings /> : CLASSIC_NOTE}
+      {view === 'Einstellungen' && <Settings />}
+      {view === 'Tiere' && <Animals />}
+      {view !== 'Einstellungen' && view !== 'Tiere' && CLASSIC_NOTE}
       {view === 'Heute' && (
         <section>
           <h2>Etwas melden</h2>
@@ -71,9 +75,9 @@ function Content({ view }: { view: View }) {
       )}
       <section>
         {view === 'Heute' && <h2>Nachsehen</h2>}
-        {view === 'Einstellungen' && (
+        {(view === 'Einstellungen' || view === 'Tiere') && (
           <>
-            <h2>Bei HI-Tier gespeichert</h2>
+            <h2>{view === 'Tiere' ? 'Weitere Funktionen' : 'Bei HI-Tier gespeichert'}</h2>
             {CLASSIC_NOTE}
           </>
         )}
