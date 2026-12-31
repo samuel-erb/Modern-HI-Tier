@@ -69,7 +69,9 @@
 ### Grundlage
 - [x] **1. Projekt und Doku:** Git, Vite-Projekt, `docs/`, README, Changelog. *Fertig, wenn* Build und Tests laufen und keine echten Betriebsdaten im Repo liegen.
 - [x] **2. Funktionskatalog:** jede V.1-Seite mit Feldern, Aktionen, neuem Ort und Status. *Fertig, wenn* jeder Menülink genau einen Eintrag hat.
-- [ ] **3. Antworten erfassen:** mit deinem Login lesende Abfragen („Anzeigen“, „Suchen“) ausführen und anonymisiert als Testdaten ablegen. *Fertig, wenn* jede Kernliste ein Beispiel hat.
+- [x] **3. Antworten erfassen:** mit deinem Login lesende Abfragen („Anzeigen“, „Suchen“) ausführen und anonymisiert als Testdaten ablegen. *Fertig, wenn* jede Kernliste ein Beispiel hat.
+  - Ergebnis: 24 Seiten in `src/testdaten/v1/`. Aufbau und Hinweistexte stammen von V.1; Nummern, Namen, Daten und Messwerte sind ersetzt, lange Tabellen gekürzt.
+  - Ohne Treffer, also nur als Leerfall vorhanden: Kalbungen, Meldungen von heute, Vorgänge, Impfungen, Untersuchungsergebnisse, TAM-Nutzungsart, TAM-Bestand, TAM-Kennzahlen. Vollmachten zeigt nur die Fehlermeldung. Beispiele mit Treffern folgen, wenn die jeweilige Ansicht gebaut wird.
 - [ ] **4. Machbarkeit:** Mini-Script in Chrome und Safari: Anzeige, Schriften, REST-Login, V.1-Abruf. *Fertig, wenn* alle vier belegt sind oder der Datenzugriff angepasst ist.
 - [ ] **5. Testumgebung:** Zugang zu `HitTest`/`HitTest3` klären, Nutzung bei hit@hi-tier.de anfragen (Text von mir, Versand durch dich). *Fertig, wenn* der Testweg für Meldungen feststeht.
 ### Gerüst

@@ -8,6 +8,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Funktionskatalog: jede Seite des Meldeprogramms V.1 mit ihrem Platz in der neuen App
 - Verzeichnis aller Formulare und Felder von V.1 in `docs/v1/`
+- Beispielantworten von 24 Abfragen als anonymisierte Testdaten
 - MIT-Lizenz
 
 ## [0.0.1] - 2026-12-31

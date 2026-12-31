@@ -18,4 +18,5 @@ test.each([
 
 test('erlaubt erfundene Nummern und normale Texte', () => {
   expect(findNumbers('DE 09 123 45678, 276000912345678, 09 000 000 0001, 31.12.2026')).toEqual([]);
+  expect(findNumbers('DE 09 000 00042, 276000900000042, 09 000 000 0107')).toEqual([]);
 });

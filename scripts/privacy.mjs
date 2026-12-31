@@ -1,5 +1,7 @@
 // Erfundene Nummern, die in Tests und Doku erlaubt sind (nur Ziffern, ohne 276).
-const ALLOWED = new Set(['0912345678', '000912345678', '090000000001']);
+const ALLOWED = new Set(['0912345678', '000912345678']);
+// Nummernkreis der Testdaten: Ohrmarken DE 09 000 00001 ff., Betriebe 09 000 000 0001 ff.
+const TESTKREIS = /^(?:(?:00)?0900000\d{3}|090000000\d{3})$/;
 
 const PATTERNS = [
   // Ohrmarke alphanumerisch: DE 09 123 45678
@@ -17,7 +19,8 @@ export function findNumbers(text) {
     const hit = PATTERNS.some((pattern) =>
       [...line.matchAll(pattern)].some(([match]) => {
         const digits = match.replace(/\D/g, '');
-        return !ALLOWED.has(digits.length === 15 ? digits.slice(3) : digits);
+        const nummer = digits.length === 15 ? digits.slice(3) : digits;
+        return !ALLOWED.has(nummer) && !TESTKREIS.test(nummer);
       }),
     );
     if (hit) lines.push(index + 1);
