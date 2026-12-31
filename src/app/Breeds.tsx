@@ -106,6 +106,8 @@ export function MyBreeds({ onAdded }: { onAdded?: (code: string) => void }) {
         autoComplete="off"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
+        // The search may be open within a form, which Enter would submit.
+        onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
       />
       <p role="status" className="muted">
         {words && breeds.length > 0 && (matches.length === 0 ? 'Keine weitere Rasse gefunden.' : `${matches.length} gefunden`)}

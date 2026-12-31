@@ -97,12 +97,13 @@
 - [x] **13. Heute und Kontrolle:** Vorgänge, Meldungsübersicht, Fristen, Neuigkeiten. *Fertig, wenn* die Listen V.1 entsprechen.
   - Stand: Offene Vorgänge, letzte Meldungen mit Zeitraum und Kennzeichnung ab dem achten Tag sowie Neuigkeiten sind gebaut und mit der Testdatenbank verglichen: 60 Vorgänge und 118 Meldungen aus zwölf Monaten stimmen überein. Vorgänge bearbeiten, Friststatistik und erweiterte Übersichten öffnen die klassische Ansicht.
 - [ ] **14. Meldeablauf mit Zugang/Abgang:** einzeln, mehrere, Umbuchung, Ändern, Storno. *Fertig, wenn* alle Fälle im Testweg aus Schritt 5 bestehen.
-  - Stand: Zugang und Abgang für ein oder mehrere Tiere sowie Stornieren sind gebaut und gegen ein nachgebautes HI-Tier getestet. Offen sind der Durchlauf der App in der Testdatenbank, eine echte Nachfrage von HI-Tier, Umbuchen zwischen Betrieben (bis dahin klassische Ansicht) und Entwürfe, die eine abgelaufene Sitzung überstehen.
+  - Stand: Zugang und Abgang für ein oder mehrere Tiere sowie Stornieren sind gebaut. Ein Abgang wurde am 31.12.2026 über die App in der Testdatenbank gemeldet und storniert, der Bestand war danach unverändert. Offen sind ein Zugang, eine echte Nachfrage von HI-Tier, Umbuchen zwischen Betrieben (bis dahin klassische Ansicht) und Entwürfe, die eine abgelaufene Sitzung überstehen.
   - „Ändern“ ist für Landwirte gesperrt, HI-Tier meldet das nur als Hinweis. Korrigieren heißt stornieren und neu melden. Als gesendet gilt nur eine ausdrückliche Erfolgsmeldung.
   - HI-Tier nimmt einen zweiten Abgang mit anderem Datum ohne Warnung an. Die App warnt deshalb selbst, wenn ein Tier nicht im Bestand steht.
   - Geht die Antwort verloren, sucht die App die Meldung, statt sie erneut zu senden.
 - [ ] **15. Geburt und Ohrmarken.** *Fertig, wenn* alle Felder der erweiterten Form vorhanden und getestet sind.
   - Vorbereiten für 21a: Das Formular muss sich mit einer vorgegebenen Mutter öffnen lassen und danach zu ihrer Tierseite zurückführen. Das Feld für die Ohrmarke des Kalbs nimmt jede Schreibweise an und lässt sich von außen füllen, damit später ein Scan die Nummer eintragen kann.
+  - Stand: Geburt in der Grundform (Mehrling, Festliegen, Nabelbruch, Nachgeburtsverhaltung) und Stornieren sind gebaut, gegen ein nachgebautes HI-Tier getestet und mit vorgegebener Mutter aufrufbar. Offen sind eine Testmeldung in der Testdatenbank, die erweiterte Form (Verlauf, Verbleib, Embryotransfer und weitere), Ohrmarken-Vorrat mit Vorschlag der nächsten Marke, Nachbestellen und Sperren.
 - [ ] **16. Tod, Export, Transit.** *Fertig, wenn* alle Todesarten und Ländercodes getestet sind.
 - [ ] **17. Version 0.1 im Alltag:** *Fertig, wenn* du eine echte Meldung selbst geprüft und gesendet hast.
 ### Volle Abdeckung

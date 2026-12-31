@@ -1,11 +1,13 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
-import { daysAgo, germanDate } from '../data/dates';
+import { germanDate } from '../data/dates';
 import { errorText, HitError } from '../data/errors';
 import { type Animal, loadHerd } from '../data/herd';
-import { type Direction, type Outcome, sendMovement } from '../data/movements';
+import { type Direction, sendMovement } from '../data/movements';
+import type { Outcome } from '../data/reporting';
 import { parseFarm } from '../data/session';
 import { EarTag } from '../design/EarTag';
-import { Choice, Field } from '../design/Field';
+import { Field } from '../design/Field';
+import { DateChoice } from './DateChoice';
 import { present } from './herdList';
 import { Pending, useLoaded } from './Loaded';
 import { type Draft, findErrors, findWarning, resolveTag } from './movementInput';
@@ -66,8 +68,7 @@ function Enter({ draft, herd, onChange, onNext }: EnterProps) {
   const [input, setInput] = useState('');
   const [inputError, setInputError] = useState<string>();
   const [checked, setChecked] = useState(false);
-  const [today, yesterday] = [germanDate(new Date()), germanDate(daysAgo(1))];
-  const [otherDay, setOtherDay] = useState(draft.date !== today && draft.date !== yesterday);
+  const today = germanDate(new Date());
   const errors = findErrors(draft, today);
   const names = NAMES[draft.direction];
 
@@ -92,11 +93,6 @@ function Enter({ draft, herd, onChange, onNext }: EnterProps) {
     const tags = takeInput();
     if (tags && Object.keys(findErrors({ ...draft, tags }, today)).length === 0) onNext();
   }
-
-  const chooseDay = (day: string) => {
-    setOtherDay(day === 'other');
-    onChange({ ...draft, date: day === 'other' ? '' : day });
-  };
 
   return (
     <form className="settings" onSubmit={next} noValidate>
@@ -141,28 +137,7 @@ function Enter({ draft, herd, onChange, onNext }: EnterProps) {
           Tier hinzufügen
         </button>
       </div>
-      <Choice
-        name="day"
-        label="Datum"
-        value={otherDay ? 'other' : draft.date}
-        onChoose={chooseDay}
-        options={[
-          { value: today, text: 'Heute' },
-          { value: yesterday, text: 'Gestern' },
-          { value: 'other', text: 'Anderer Tag' },
-        ]}
-      />
-      {otherDay && (
-        <Field
-          name="date"
-          type="date"
-          label="Anderer Tag"
-          error={checked ? errors.date : undefined}
-          max={today.split('.').reverse().join('-')}
-          value={draft.date.split('.').reverse().join('-')}
-          onChange={(event) => onChange({ ...draft, date: event.target.value.split('-').reverse().join('.') })}
-        />
-      )}
+      <DateChoice label="Datum" value={draft.date} error={checked ? errors.date : undefined} onChange={(date) => onChange({ ...draft, date })} />
       <Field
         name="partner"
         label={`${names.partner} (freiwillig)`}

@@ -1,0 +1,71 @@
+import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
+import { openPage } from './openPage';
+
+const MENU = '<a href="logoff.asp">Abmelden</a>';
+const HERD_FORM = `${MENU}<form action="bestreg.asp" method="POST"><input name="txtAnzeigeBnr12" value="09 000 000 0001">
+  <input name="txtAnzeigeVon"><input name="txtAnzeigeBis"><input type="radio" name="radBRForm" value="0"><input type="radio" name="radBRComp" value="0">
+  <input type="submit" name="cmdSubmit" value="Anzeigen"></form>`;
+const HERD = readFileSync('src/fixtures/v1/herd.html', 'utf8');
+const BREEDS = JSON.stringify([{ CODE: 'FL', CODETEXT: 'Fleckvieh' }, { CODE: 'XFF', CODETEXT: 'Kreuzung Fleischrind x Fleischrind' }]);
+const FORM = `<form action="l_gebu.asp" method="POST"><input name="txtGebLom"><input type="hidden" name="txtKeyL"><input name="txtGebdat"><input name="txtMutterLom">
+  <select name="cboRasse"><option value="">Rasse</option><option value="11">11 Fleckvieh</option></select>
+  <input type="radio" name="radGeschlecht" value="2"><input type="radio" name="radGeschlecht" value="1"><input type="radio" name="radMehrling" value="1">
+  <input type="submit" name="cmdSubmit" value="Einfügen"></form>`;
+const STORED = '<p><strong><a name="FTXZ">Es gibt <font>1 Erfolgsmeldung</font>:</a></strong><br><font>Geburtsmeldung erfolgreich in der Zentrale eingefügt!</font></p>';
+
+async function open(page: Page) {
+  const sent: URLSearchParams[] = [];
+  await openPage(page, '/HitCom/menue.asp#/melden/geburt/DE0900000001', 'dist/hi-tier.user.js', MENU, (request) => {
+    const { pathname } = new URL(request.url());
+    const post = request.method() === 'POST';
+    if (pathname.endsWith('/Codes/RASSE')) return { status: 200, contentType: 'application/json', body: BREEDS };
+    if (pathname.endsWith('/bestreg.asp')) return { body: post ? HERD : HERD_FORM };
+    if (!pathname.endsWith('/l_gebu.asp')) return undefined;
+    if (post) sent.push(new URLSearchParams(request.postDataBuffer()!.toString('latin1').replace('%FC', 'ue')));
+    return { body: MENU + (post ? STORED : '') + FORM };
+  });
+  await expect(page.getByText('Bestand wird geladen')).toHaveCount(0);
+  return sent;
+}
+
+test('reports a birth, with a breed added on the way', async ({ page }) => {
+  const sent = await open(page);
+  await expect(page.getByRole('textbox', { name: 'Ohrmarke der Mutter' })).toHaveValue('DE 09 000 00001');
+  await page.getByRole('button', { name: 'Weiter zur Prüfung' }).click();
+  await expect(page.getByText('Wähle das Geschlecht.')).toBeVisible();
+
+  await page.getByRole('textbox', { name: 'Ohrmarke des Kalbs' }).fill('0900000021');
+  await page.getByRole('radio', { name: 'Weiblich' }).check();
+  const twin = page.getByRole('checkbox', { name: 'Mehrling' });
+  expect((await twin.boundingBox())!.width).toBeGreaterThan(20);
+  await expect(twin).toHaveCSS('opacity', '1');
+  await twin.check();
+  await page.getByRole('button', { name: 'Rasse auswählen' }).click();
+  await page.getByRole('searchbox', { name: 'Rasse hinzufügen' }).fill('Fleckvieh');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Meine Rassen' })).toBeVisible();
+  await page.getByRole('button', { name: 'Fleckvieh hinzufügen' }).click();
+  await page.getByRole('button', { name: 'Weiter zur Prüfung' }).click();
+  await expect(page.getByRole('heading', { name: 'Geburt prüfen' })).toBeFocused();
+  expect(sent).toEqual([]);
+
+  await page.getByRole('button', { name: 'Geburt an HI-Tier senden' }).click();
+  await expect(page.getByText('Geschafft. HI-Tier hat die Geburt bestätigt.')).toBeVisible();
+  expect(sent).toHaveLength(1);
+  expect(Object.fromEntries(sent[0]!)).toMatchObject({ txtGebLom: 'DE 09 000 00021', cboRasse: '11', radGeschlecht: '2', radMehrling: '1' });
+  await expect(page.getByRole('link', { name: 'Zur Mutter' })).toHaveAttribute('href', '#/tiere/DE0900000001');
+});
+
+for (const width of [360, 1280]) {
+  test(`form is accessible at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1250 });
+    await open(page);
+    await page.getByRole('button', { name: 'Weiter zur Prüfung' }).click();
+    expect(await page.locator('main').evaluate((main) => main.scrollWidth <= main.clientWidth)).toBe(true);
+    await page.screenshot({ path: `dist-e2e/birth-${width}.png` });
+    const { violations } = await new AxeBuilder({ page }).include('#hi-tier-neu').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html])).toEqual([]);
+  });
+}

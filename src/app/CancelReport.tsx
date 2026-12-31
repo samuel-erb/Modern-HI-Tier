@@ -1,15 +1,23 @@
 import { useState } from 'react';
 import { errorText } from '../data/errors';
-import { cancelMovement, type Movement, type Outcome } from '../data/movements';
+import type { Outcome } from '../data/reporting';
 import { Dialog } from '../design/Dialog';
-import { movementHash } from './movementInput';
+
+export interface Cancellable {
+  name: string;
+  earTag: string;
+  date: string;
+  cancel: () => Promise<Outcome>;
+  /** Address of the form for reporting it again */
+  again: string;
+}
 
 /** Cancelling is also the only way to correct a report: HI-Tier lets farmers not change them. */
-export function CancelMovement({ movement, onClose }: { movement: Movement; onClose: (cancelled: boolean) => void }) {
+export function CancelReport({ report, onClose }: { report: Cancellable; onClose: (cancelled: boolean) => void }) {
+  const { name, earTag, date, cancel, again } = report;
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<Outcome>();
   const [error, setError] = useState<string>();
-  const name = movement.direction === 'arrival' ? 'Zugang' : 'Abgang';
   const done = outcome?.state === 'done';
 
   async function run(action: () => Promise<Outcome>) {
@@ -27,7 +35,7 @@ export function CancelMovement({ movement, onClose }: { movement: Movement; onCl
     <Dialog title={done ? `${name} storniert` : `${name} stornieren?`} onClose={() => !busy && onClose(done)}>
       <div className="settings">
         <p>
-          {name} von <strong>{movement.earTag}</strong> am <strong>{movement.date}</strong>
+          {name} von <strong>{earTag}</strong> am <strong>{date}</strong>
         </p>
         {error && (
           <p className="error" role="alert">
@@ -36,7 +44,7 @@ export function CancelMovement({ movement, onClose }: { movement: Movement; onCl
         )}
         {done ? (
           <div className="row">
-            <a className="button" href={movementHash(movement.direction, [movement.earTag])}>
+            <a className="button" href={again}>
               Neu melden
             </a>
             <button type="button" className="button-secondary" onClick={() => onClose(true)}>
@@ -54,7 +62,7 @@ export function CancelMovement({ movement, onClose }: { movement: Movement; onCl
               type="button"
               className="button"
               disabled={busy}
-              onClick={() => void run(outcome?.state === 'question' ? outcome.confirm : () => cancelMovement(movement))}
+              onClick={() => void run(outcome?.state === 'question' ? outcome.confirm : cancel)}
             >
               {busy ? 'Wird storniert …' : 'Ja, stornieren'}
             </button>

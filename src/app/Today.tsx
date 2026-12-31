@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import type { Cell } from '../data/v1Page';
-import type { Direction, Movement } from '../data/movements';
+import { cancelBirth } from '../data/births';
+import { cancelMovement, type Direction } from '../data/movements';
 import { isLate, type Issue, loadIssues, loadNews, loadReports, type NewsItem, type Report } from '../data/today';
 import { Choice } from '../design/Field';
 import { linkFromV1 } from './address';
-import { CancelMovement } from './CancelMovement';
+import { birthHash } from './birthInput';
+import { type Cancellable, CancelReport } from './CancelReport';
 import { animalHash } from './herdList';
 import { Pending, useLoaded } from './Loaded';
+import { movementHash } from './movementInput';
 
 const SHORT = 5;
 const STEP = 50;
@@ -32,6 +35,20 @@ const KINDS: Record<string, string> = {
 const REPORTS: Record<string, string> = { GEBURT: 'Geburt', ZUGANG: 'Zugang', ABGANG: 'Abgang', TOD: 'Tod', EXPORT: 'Export', IMPORT: 'Import' };
 
 const DIRECTIONS: Record<string, Direction> = { Zugänge: 'arrival', Abgänge: 'departure' };
+
+/** What is needed to cancel a report, undefined for kinds the app cannot cancel yet */
+function cancellable({ kind, earTag, date }: Report): Cancellable | undefined {
+  const name = KINDS[kind] ?? kind;
+  if (kind === 'Geburten') return { name, earTag, date, cancel: () => cancelBirth(earTag), again: birthHash() };
+  const direction = DIRECTIONS[kind];
+  return direction && {
+    name,
+    earTag,
+    date,
+    cancel: () => cancelMovement({ direction, earTag, date, partner: '' }),
+    again: movementHash(direction, [earTag]),
+  };
+}
 
 /** Shows a few entries first and more on request. */
 function useMore<T>(items: T[]) {
@@ -113,7 +130,7 @@ function Issues({ issues }: { issues: Issue[] }) {
 }
 
 function Reports({ reports, onChanged }: { reports: Report[]; onChanged: () => void }) {
-  const [cancelling, setCancelling] = useState<Movement>();
+  const [cancelling, setCancelling] = useState<Cancellable>();
   const [onlyLate, setOnlyLate] = useState(false);
   const late = reports.filter(isLate);
   const { visible, button, reset } = useMore(onlyLate ? late : reports);
@@ -150,12 +167,12 @@ function Reports({ reports, onChanged }: { reports: Report[]; onChanged: () => v
               gemeldet am {report.reported}
               {isLate(report) && `, nach ${report.delay} Tagen`}
             </span>
-            {DIRECTIONS[report.kind] && (
+            {cancellable(report) && (
               <button
                 type="button"
                 className="button-text"
                 aria-label={`${KINDS[report.kind]} von ${report.earTag} am ${report.date} stornieren`}
-                onClick={() => setCancelling({ direction: DIRECTIONS[report.kind]!, earTag: report.earTag, date: report.date, partner: '' })}
+                onClick={() => setCancelling(cancellable(report))}
               >
                 Stornieren
               </button>
@@ -165,8 +182,8 @@ function Reports({ reports, onChanged }: { reports: Report[]; onChanged: () => v
       </ul>
       {button}
       {cancelling && (
-        <CancelMovement
-          movement={cancelling}
+        <CancelReport
+          report={cancelling}
           onClose={(cancelled) => {
             setCancelling(undefined);
             if (cancelled) onChanged();

@@ -7,7 +7,7 @@ import { earTagKey, parseEarTag } from '../design/parseEarTag';
 const digits = (text: string) => text.replace(/\D/g, '');
 
 /** Written like in the reports of HI-Tier, for example "DE 09 000 00417" */
-function displayTag(text: string): string {
+export function displayTag(text: string): string {
   const tag = parseEarTag(text)!;
   return `${tag.prefix} ${tag.number.replace(' ', '')}`;
 }

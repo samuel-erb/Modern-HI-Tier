@@ -7,6 +7,8 @@ import { areaHash, isTestSystem } from './address';
 import { signOut } from '../data/session';
 import { loadSettings } from '../settings/store';
 import { Animals } from './Animals';
+import { BirthFlow } from './BirthFlow';
+import { birthHash, readBirthHash } from './birthInput';
 import { MovementFlow } from './MovementFlow';
 import { movementHash, readMovementHash } from './movementInput';
 import { FeatureLink, FeatureList } from './FeatureList';
@@ -18,10 +20,13 @@ import { Today } from './Today';
 const AREAS: readonly Area[] = ['Heute', 'Tiere', 'Melden', 'Arzneimittel', 'Gesundheit', 'Betrieb'];
 const SECONDARY_AREAS: readonly Area[] = ['Einstellungen', 'Hilfe'];
 const ALL_AREAS = [...AREAS, ...SECONDARY_AREAS];
-const QUICK_ACTIONS = ['birth', 'death', 'export'];
+const QUICK_ACTIONS = ['death', 'export'];
 
-const MOVEMENTS = (
+const NEW_ACTIONS = (
   <>
+    <li>
+      <a href={birthHash()}>Geburt</a>
+    </li>
     <li>
       <a href={movementHash('departure')}>Abgang</a>
     </li>
@@ -64,6 +69,8 @@ function Content({ view }: { view: View }) {
   const hash = useHash();
   const movement = readMovementHash(hash);
   if (movement) return <MovementFlow key={hash} {...movement} />;
+  const birth = readBirthHash(hash);
+  if (birth) return <BirthFlow key={hash} {...birth} />;
   if (view === 'Alle Funktionen') {
     return (
       <>
@@ -86,7 +93,7 @@ function Content({ view }: { view: View }) {
         <section>
           <h2>Etwas melden</h2>
           <ul className="quick-actions">
-            {MOVEMENTS}
+            {NEW_ACTIONS}
             {QUICK_ACTIONS.map((id) => (
               <li key={id}>
                 <FeatureLink feature={catalog.find((feature) => feature.id === id)!} />

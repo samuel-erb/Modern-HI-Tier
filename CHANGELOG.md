@@ -4,6 +4,13 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-31
+
+### Added
+
+- Geburt melden, mit eigenen Rassen, Prüfung vor dem Senden und Warnung bei unpassender Mutter
+- Geburten unter „Zuletzt gemeldet“ stornieren
+
 ## [0.5.0] - 2026-12-31
 
 ### Added
@@ -108,7 +115,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.2.0...v0.3.0
