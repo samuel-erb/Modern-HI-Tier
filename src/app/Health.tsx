@@ -1,6 +1,6 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { loadCodes } from '../data/codes';
-import { DISEASES, loadFarmStatus, loadHerdHealth, type Result } from '../data/health';
+import { DISEASES, loadFarmStatus, loadHerdHealth, type HerdHealth, type Result } from '../data/health';
 import { EarTag } from '../design/EarTag';
 import { Choice } from '../design/Field';
 import { animalHash } from './herdList';
@@ -54,7 +54,14 @@ function Herd() {
   const [disease, setDisease] = useState(DISEASES[0]!.value);
   const [result, setResult] = useState<Result>('conspicuous');
   const [limit, setLimit] = useState(PAGE_SIZE);
-  const herd = useLoaded(`${disease}-${result}`, () => loadHerdHealth(disease, result));
+  // Going back to an earlier choice is immediate.
+  const seen = useRef(new Map<string, HerdHealth>());
+  const key = `${disease}-${result}`;
+  const herd = useLoaded(key, async () => {
+    const value = seen.current.get(key) ?? (await loadHerdHealth(disease, result));
+    seen.current.set(key, value);
+    return value;
+  });
   const codeSet = herd.value?.codeSet;
   // Without the list the code itself is shown.
   const codes = useLoaded(codeSet ?? '', async () => (codeSet ? loadCodes(codeSet) : []));

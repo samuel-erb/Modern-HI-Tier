@@ -1,6 +1,6 @@
 {
   "name": "hi-tier-neu",
-  "version": "0.14.1",
+  "version": "0.15.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -12,7 +12,7 @@
     "test": "vitest run",
     "check:privacy": "node scripts/check-privacy.mjs",
     "test:e2e": "vite build --logLevel warn && vite build --logLevel warn --config e2e/samples/vite.config.ts && playwright test",
-    "check": "npm run typecheck && npm run test && npm run check:privacy && npm run test:e2e"
+    "check": "node scripts/check.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

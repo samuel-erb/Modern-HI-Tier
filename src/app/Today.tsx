@@ -3,6 +3,7 @@ import type { Cell } from '../data/v1Page';
 import { cancelBirth } from '../data/births';
 import { cancelExit, type ExitKind } from '../data/exits';
 import { cancelMovement, type Direction } from '../data/movements';
+import { loadRules } from '../data/rules';
 import { isLate, type Issue, loadIssues, loadNews, loadReports, type NewsItem, type Report } from '../data/today';
 import { Choice } from '../design/Field';
 import { linkFromV1 } from './address';
@@ -107,6 +108,8 @@ export function Today() {
 
 function Issues({ issues }: { issues: Issue[] }) {
   const { visible, button } = useMore(issues);
+  // Without the explanation the number stays, which is a link.
+  const rules = useLoaded('rules', () => loadRules([...new Set(issues.map(({ rule }) => rule.text))].filter((rule) => /^\d+$/.test(rule))));
   if (issues.length === 0) return <p>Keine offenen Vorgänge.</p>;
   return (
     <>
@@ -122,6 +125,7 @@ function Issues({ issues }: { issues: Issue[] }) {
                 </strong>
                 <br />
                 <a href={animalHash(issue.earTag)}>{issue.earTag}</a>
+                {rules.value?.get(issue.rule.text)}
               </span>
               <span className="muted">{issue.severity}</span>
               <ClassicLink cell={issue.rule} fallback={`Regel ${issue.rule.text}`}>{`Regel ${issue.rule.text}`}</ClassicLink>
@@ -176,7 +180,7 @@ function Reports({ reports, onChanged }: { reports: Report[]; onChanged: () => v
             {cancellable(report) && (
               <button
                 type="button"
-                className="button-text"
+                className="button-text quiet"
                 aria-label={`${KINDS[report.kind]} von ${report.earTag} am ${report.date} stornieren`}
                 onClick={() => setCancelling(cancellable(report))}
               >

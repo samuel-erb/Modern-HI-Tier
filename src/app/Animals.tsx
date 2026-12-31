@@ -2,14 +2,14 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { type AnimalDetails, type Calving, type HealthStatus, loadAnimal, loadCalvings } from '../data/animal';
 import { type Code, loadCodes } from '../data/codes';
 import { timeSpan } from '../data/dates';
-import { type Animal, loadHerd } from '../data/herd';
+import { type Animal, loadPresentHerd } from '../data/herd';
 import { EarTag } from '../design/EarTag';
 import { Choice, Field, Select } from '../design/Field';
 import { earTagKey } from '../design/parseEarTag';
 import { useBreeds } from './Breeds';
 import { calvingFacts } from './calvingFacts';
 import { download } from './download';
-import { animalHash, type Filter, type Order, present, select, type Sex, toCsv } from './herdList';
+import { animalHash, type Filter, type Order, select, type Sex, toCsv } from './herdList';
 import { exitHash } from './ExitFlow';
 import { type Loaded, Pending, useLoaded } from './Loaded';
 import { movementHash } from './movementInput';
@@ -46,7 +46,7 @@ const useSelectedTag = () =>
 /** The herd stays loaded while an animal is shown, so the way back is immediate. */
 export function Animals() {
   const [attempt, setAttempt] = useState(1);
-  const herd = useLoaded(String(attempt), async () => present(await loadHerd()));
+  const herd = useLoaded(String(attempt), loadPresentHerd);
   const [filter, setFilter] = useState<Filter>({ query: '', sex: '', breed: '', order: 'earTag' });
   const [marked, setMarked] = useState<string[]>([]);
   const tag = useSelectedTag();
@@ -75,6 +75,8 @@ type HerdListProps = {
 function HerdList({ animals, filter, onFilter, marked, setMarked }: HerdListProps) {
   const { nameOf } = useBreeds();
   const [limit, setLimit] = useState(PAGE_SIZE);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const active = [filter.sex, filter.breed, filter.order !== 'earTag'].filter(Boolean).length;
   const change = (part: Partial<Filter>) => {
     onFilter({ ...filter, ...part });
     setLimit(PAGE_SIZE);
@@ -95,9 +97,12 @@ function HerdList({ animals, filter, onFilter, marked, setMarked }: HerdListProp
           value={filter.query}
           onChange={(event) => change({ query: event.target.value })}
         />
-        <Choice name="sex" label="Geschlecht" value={filter.sex} options={SEXES} onChoose={(sex) => change({ sex })} />
+        <button type="button" className="button-secondary narrow-only" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+          Filtern und sortieren{active > 0 && ` (${active} aktiv)`}
+        </button>
       </div>
-      <div className="filters">
+      <div className={filtersOpen ? 'filters' : 'filters wide-only'}>
+        <Choice name="sex" label="Geschlecht" value={filter.sex} options={SEXES} onChoose={(sex) => change({ sex })} />
         <Select label="Rasse" value={filter.breed} onChoose={(breed) => change({ breed })}>
           <option value="">Alle Rassen</option>
           {breeds.map((code) => (

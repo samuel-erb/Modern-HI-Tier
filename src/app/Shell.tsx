@@ -103,7 +103,9 @@ function Content({ view }: { view: View }) {
   if (view === 'Alle Funktionen') {
     return (
       <>
-        {CLASSIC_NOTE}
+        <p className="muted">
+          Alle Seiten der klassischen Ansicht, auch die schon neu gebauten. Dort bringt dich „Zur neuen Ansicht“ unten rechts hierher zurück.
+        </p>
         {ALL_AREAS.map((area) => (
           <section key={area}>
             <h2>{area}</h2>
@@ -136,7 +138,12 @@ function Content({ view }: { view: View }) {
             {CLASSIC_NOTE}
           </>
         )}
-        <FeatureList features={inArea(view)} />
+        <FeatureList features={inArea(view)} onlyClassic={BUILT.includes(view)} />
+        {BUILT.includes(view) && view !== 'Einstellungen' && (
+          <p>
+            <a href="#/alle">Alle Seiten der klassischen Ansicht</a>
+          </p>
+        )}
       </section>
       {view === 'Hilfe' && (
         <details>

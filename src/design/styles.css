@@ -225,8 +225,12 @@ label.field > span {
   gap: 16px 24px;
 }
 
-.filters > :first-child {
+.filters > .field:first-child {
   flex: 1 1 260px;
+}
+
+.filters select {
+  max-width: 240px;
 }
 
 .animal {
@@ -722,6 +726,78 @@ pre {
 .file:has(input:focus-visible) {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
+}
+
+/* Links that stand alone are targets like buttons. */
+:is(.breeds li, .row, .settings > p, .features + p, .news li) > a,
+.breeds li > span > a,
+.facts a {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+}
+
+/* A heading belongs to what follows. */
+.settings > :is(h2, h3):not(:first-child) {
+  margin-top: 28px;
+}
+
+.settings > .steps + h2 {
+  margin-top: 0;
+}
+
+.button.danger {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+
+.button-text.quiet {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.steps > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  max-width: 400px;
+  margin-top: 6px;
+}
+
+.steps span {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.steps .reached {
+  background: var(--action);
+}
+
+.receipt {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  border-radius: 10px;
+  background: var(--selected);
+}
+
+.receipt svg {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--action);
+  color: var(--surface);
+}
+
+.receipt strong {
+  display: block;
+  font-size: 26px;
+  line-height: 1.2;
 }
 
 /* Loading: a moving ring next to the text and the outline of the list to come */

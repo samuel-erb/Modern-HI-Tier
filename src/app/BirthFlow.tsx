@@ -4,15 +4,16 @@ import { loadCodes } from '../data/codes';
 import { germanDate } from '../data/dates';
 import { loadEarTagStock } from '../data/earTags';
 import { HitError } from '../data/errors';
-import { loadHerd } from '../data/herd';
+import { loadPresentHerd } from '../data/herd';
 import { EarTag } from '../design/EarTag';
 import { Choice, Field, Select } from '../design/Field';
 import { useSettings } from '../settings/store';
 import { type BirthDraft, birthHash, findBirthErrors, findBirthWarnings } from './birthInput';
 import { BreedPicker, useBreeds } from './Breeds';
 import { DateChoice } from './DateChoice';
-import { animalHash, present } from './herdList';
+import { animalHash } from './herdList';
 import { DraftNote } from './DraftNote';
+import { type Step, Steps } from './Steps';
 import { showFirstError } from './showFirstError';
 import { useDraft } from './useDraft';
 import { Pending, useLoaded } from './Loaded';
@@ -47,7 +48,7 @@ const Options = ({ options }: { options: Option[] }) => (
 /** Enter, check, send, receipt, like the other reports. */
 export function BirthFlow({ mother }: { mother: string }) {
   const ownBreeds = useSettings().breeds;
-  const herd = useLoaded('herd', async () => present(await loadHerd()));
+  const herd = useLoaded('herd', loadPresentHerd);
   const form = useLoaded('birth-form', loadBirthForm);
   const extended = form.value?.extended;
   // Each birth uses up a tag, so the stock is loaded again afterwards.
@@ -55,7 +56,7 @@ export function BirthFlow({ mother }: { mother: string }) {
   const stock = useLoaded(`ear-tags-${sent}`, loadEarTagStock);
   const nextTag = stock.value?.next;
   const { nameOf } = useBreeds();
-  const [step, setStep] = useState<'enter' | 'check' | 'send'>('enter');
+  const [step, setStep] = useState<Step>('enter');
   const [errors, setErrors] = useState<Errors>({});
   const { sending, run } = useSending();
   const { draft, setDraft, restored, forget, startOver } = useDraft<BirthDraft>({
@@ -149,6 +150,7 @@ export function BirthFlow({ mother }: { mother: string }) {
 
   return (
     <section className="settings">
+      <Steps step={step} />
       <h2 ref={title} tabIndex={-1}>
         {step === 'enter' ? 'Geburt melden' : step === 'check' ? 'Geburt prüfen' : 'Ergebnis'}
       </h2>
@@ -259,7 +261,7 @@ export function BirthFlow({ mother }: { mother: string }) {
         <SendResult
           sending={sending}
           run={run}
-          done="Geschafft. HI-Tier hat die Geburt bestätigt."
+          done="HI-Tier hat die Geburt bestätigt."
           onEdit={() => setStep('enter')}
           next={
             <button

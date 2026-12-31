@@ -37,12 +37,21 @@ export function FeatureLink({ feature }: { feature: Feature }) {
   );
 }
 
-export function FeatureList({ features }: { features: Feature[] }) {
+type FeatureListProps = {
+  features: Feature[];
+  /** Leaves out what the app does itself */
+  onlyClassic?: boolean;
+};
+
+export function FeatureList({ features, onlyClassic }: FeatureListProps) {
+  const shown = onlyClassic
+    ? features.filter(({ status, pages }) => status === 'classic' || (status === 'partial' && pages.length > 1))
+    : features;
   return (
     <ul className="features">
-      {features.map((feature) => (
+      {shown.map((feature) => (
         <li key={feature.id}>
-          <FeatureLink feature={feature} />
+          {onlyClassic && feature.status === 'partial' ? <strong>{feature.title}</strong> : <FeatureLink feature={feature} />}
           {feature.id !== 'menus' && feature.pages.length > 1 && (
             <ul>
               {feature.pages.slice(1).map((page) => (

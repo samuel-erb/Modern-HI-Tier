@@ -21,13 +21,6 @@ const compare: Record<Order, (a: Animal, b: Animal) => number> = {
   oldest: (a, b) => sortableDate(a.born).localeCompare(sortableDate(b.born)),
 };
 
-/** Animals on the farm now. The register also lists those that left today, and animals can appear twice. */
-export function present(herd: Animal[]): Animal[] {
-  const animals = new Map<string, Animal>();
-  for (const animal of herd) if (!animal.left) animals.set(animal.earTag, animal);
-  return [...animals.values()];
-}
-
 /** The number may be typed in any notation, whole or in part. */
 export function select(animals: Animal[], { query, sex, breed, order }: Filter): Animal[] {
   // The numeric notation starts with the country code 276 and two filling zeros.

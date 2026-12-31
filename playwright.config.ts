@@ -5,5 +5,6 @@ export default defineConfig({
   outputDir: 'dist-e2e/results',
   fullyParallel: true,
   reporter: 'line',
-  use: { channel: 'chrome', actionTimeout: 5_000 },
+  // Without animations, otherwise contrast is measured while content fades in.
+  use: { channel: 'chrome', actionTimeout: 5_000, contextOptions: { reducedMotion: 'reduce' } },
 });

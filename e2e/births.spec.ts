@@ -65,7 +65,7 @@ test('reports a birth, with a breed added on the way', async ({ page }) => {
   expect(sent).toEqual([]);
 
   await page.getByRole('button', { name: 'Geburt an HI-Tier senden' }).click();
-  await expect(page.getByText('Geschafft. HI-Tier hat die Geburt bestätigt.')).toBeVisible();
+  await expect(page.getByText('HI-Tier hat die Geburt bestätigt.')).toBeVisible();
   expect(sent).toHaveLength(1);
   expect(Object.fromEntries(sent[0]!)).toMatchObject({ txtGebLom: 'DE 09 000 00021', cboRasse: '11', radGeschlecht: '2', radMehrling: '0' });
   await expect(page.getByRole('link', { name: 'Zur Mutter' })).toHaveAttribute('href', '#/tiere/DE0900000001');

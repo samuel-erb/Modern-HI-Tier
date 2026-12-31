@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from 'react';
+import { Receipt } from './Receipt';
 import { errorText, HitError } from '../data/errors';
 import type { Outcome } from '../data/reporting';
 
@@ -32,11 +33,11 @@ type SendResultProps = ReturnType<typeof useSending> & {
 export function SendResult({ sending, run, done, onEdit, children, next, links }: SendResultProps) {
   return (
     <>
-      <p role="status">
+      <div role="status">
         {sending.state === 'sending' && 'Wird gesendet … Lass diese Seite offen.'}
-        {sending.state === 'done' && done}
+        {sending.state === 'done' && <Receipt>{done}</Receipt>}
         {sending.state === 'question' && `HI-Tier fragt nach: ${sending.texts.join(' ')}`}
-      </p>
+      </div>
       {sending.state === 'failed' && (
         <p className="error" role="alert">
           {sending.text}

@@ -117,6 +117,8 @@
   - Speichern und Stornieren wurden am 31.12.2026 im klassischen Formular der Testdatenbank geprüft, das Übernehmen auch über die App. Zeilen mit Bestandsveränderungen hat der Testbetrieb nicht, ihr Aufbau folgt den Überschriften. Weicht eine Zeile ab, bricht die App ab.
 - [ ] **19. Gesundheit.** *Fertig, wenn* Status, Anträge, Impfungen und PDFs funktionieren.
   - Stand: Tiere nach Ergebnis (`bestreg_ges.asp`) und Status des Betriebs (`xxxbsta.asp`) sind gebaut. Ob ein Ergebnis positiv, unklar oder negativ ist, entscheidet immer der Filter von HI-Tier, nie die App. Blauzunge hat je Serotyp einen eigenen Status und bleibt klassisch.
+  - Prüfung aller Ansichten gegen die Laws of UX am 31.12.2026: 13 Verstöße, behoben in 0.14.1 und 0.15.0. `e2e/laws-of-ux.spec.ts` sichert die wichtigsten ab.
+  - Berechneter BVD-Status des Betriebs (Tabelle in `xxxbsta.asp`) wird noch in die klassische Ansicht verwiesen.
   - Als Nächstes: Untersuchungsergebnisse und Impfungen ansehen, danach Untersuchungsantrag als PDF. BVD-Verfahren, Veterinärverfahren, Impfaufträge und Mortalität bleiben vorerst klassisch.
 - [ ] **20. Betrieb und Profil.** *Fertig, wenn* alle Angaben und Vollmachten bearbeitet werden können.
 - [ ] **21. Werkzeuge:** Dateien, Kollektionen, Listen. *Fertig, wenn* Up- und Downloads V.1 entsprechen.

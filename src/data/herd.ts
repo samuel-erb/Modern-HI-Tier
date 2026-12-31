@@ -1,5 +1,6 @@
 import { germanDate } from './dates';
 import { HitError } from './errors';
+import { keepHerd } from './herdCache';
 import { currentFarm } from './session';
 import { queryV1 } from './v1';
 import { readRows } from './v1Page';
@@ -43,6 +44,16 @@ export const readHerd = (page: Document): Animal[] =>
     ...(/^\d+$/.test(row['Anzahl Kalbungen'].text) ? { calvings: Number(row['Anzahl Kalbungen'].text) } : {}),
     ...(row['Letztes Kalbedatum'].text ? { lastCalving: row['Letztes Kalbedatum'].text } : {}),
   }));
+
+/** Animals on the farm now, loaded once for all views until something is reported */
+export const loadPresentHerd = (): Promise<Animal[]> => keepHerd(async () => present(await loadHerd()));
+
+/** The register also lists animals that left today, and animals can appear twice. */
+export function present(herd: Animal[]): Animal[] {
+  const animals = new Map<string, Animal>();
+  for (const animal of herd) if (!animal.left) animals.set(animal.earTag, animal);
+  return [...animals.values()];
+}
 
 /** Today's herd. Sets every choice itself, because HI-Tier remembers what the user picked last. */
 export async function loadHerd(): Promise<Animal[]> {

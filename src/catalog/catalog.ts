@@ -9,7 +9,8 @@ export type Area =
   | 'Hilfe';
 
 /** classic: opens the V.1 page. new: built in the app. */
-export type Status = 'classic' | 'new';
+/** "partial": the main page is rebuilt, the further pages are not */
+export type Status = 'classic' | 'partial' | 'new';
 
 export interface Feature {
   id: string;
@@ -63,17 +64,17 @@ export const catalog: Feature[] = [
 
   // Reporting
   ...group('Melden', 14, [
-    ['movement', 'Zugang und Abgang', ['l_beweg.asp', 'l_zuab.asp', 'bestreg_abzu.asp', 'l_uploadabzu.asp'], ['Tierbewegungen', 'Zugang', 'Abgang', 'Zu/Abgang kombiniert', 'Umbuchen', 'Verkauf', 'Zukauf']],
+    ['movement', 'Zugang und Abgang', ['l_beweg.asp', 'l_zuab.asp', 'bestreg_abzu.asp', 'l_uploadabzu.asp'], ['Tierbewegungen', 'Zugang', 'Abgang', 'Zu/Abgang kombiniert', 'Umbuchen', 'Verkauf', 'Zukauf'], 'partial'],
   ]),
   ...group('Melden', 15, [
-    ['birth', 'Geburt', ['l_gebu.asp', 'l_gebut.asp', 'geburtsmeld.asp', 'bestreg_geb.asp'], ['Geburtsmeldung', 'Kalbung', 'Kalb']],
-    ['ear-tag-replacement', 'Ohrmarke nachbestellen', ['l_nachb.asp', 'l_nachbt.asp'], ['Ohrmarke nachprägen', 'Nachprägung', 'verloren']],
+    ['birth', 'Geburt', ['l_gebu.asp', 'l_gebut.asp', 'geburtsmeld.asp', 'bestreg_geb.asp'], ['Geburtsmeldung', 'Kalbung', 'Kalb'], 'partial'],
+    ['ear-tag-replacement', 'Ohrmarke nachbestellen', ['l_nachb.asp', 'l_nachbt.asp'], ['Ohrmarke nachprägen', 'Nachprägung', 'verloren'], 'partial'],
     ['ear-tags', 'Ohrmarken-Vorrat', ['lomseriev.asp', 'lomserie.asp'], ['offene Ohrmarken', 'zugeteilte Ohrmarken-Serien', 'Verbrauch']],
     ['ear-tag-blocking', 'Ohrmarken sperren', ['lomsneg.asp'], ['Sperrung von Ohrmarken-Serien']],
   ]),
   ...group('Melden', 16, [
-    ['death', 'Tod oder Verlust', ['l_tod.asp'], ['Verendung', 'Hausschlachtung', 'Diebstahl', 'Tötung']],
-    ['export', 'Export', ['l_export.asp', 'l_expo.asp', 'l_zuexpo.asp'], ['Versendung', 'Ausfuhr', 'Zugang und Export/Versendung kombiniert']],
+    ['death', 'Tod oder Verlust', ['l_tod.asp'], ['Verendung', 'Hausschlachtung', 'Diebstahl', 'Tötung'], 'partial'],
+    ['export', 'Export', ['l_export.asp', 'l_expo.asp', 'l_zuexpo.asp'], ['Versendung', 'Ausfuhr', 'Zugang und Export/Versendung kombiniert'], 'partial'],
     ['transit', 'Transit', ['l_transit.asp', 'l_transitt.asp', 'meldungt.asp'], ['Einfuhr mit sofortiger Wiederausfuhr', 'Import', 'Meldungsübersicht für Transittiere']],
   ]),
   ...group('Melden', 21, [

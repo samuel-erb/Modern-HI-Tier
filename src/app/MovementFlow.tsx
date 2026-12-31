@@ -1,15 +1,16 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { germanDate } from '../data/dates';
 import { errorText, HitError } from '../data/errors';
-import { type Animal, loadHerd } from '../data/herd';
+import { type Animal, loadPresentHerd } from '../data/herd';
 import { type Direction, sendMovement } from '../data/movements';
 import type { Outcome } from '../data/reporting';
 import { parseFarm } from '../data/session';
 import { EarTag } from '../design/EarTag';
 import { Field } from '../design/Field';
 import { DateChoice } from './DateChoice';
-import { present } from './herdList';
+import { Receipt } from './Receipt';
 import { DraftNote } from './DraftNote';
+import { type Step, Steps } from './Steps';
 import { showFirstError } from './showFirstError';
 import { useDraft } from './useDraft';
 import { Pending, useLoaded } from './Loaded';
@@ -31,8 +32,8 @@ type Result = { tag: string } & (
 /** Enter, check, send, receipt. Nothing leaves the browser before the check. */
 export function MovementFlow({ direction, tags }: { direction: Direction; tags: string[] }) {
   const { draft, setDraft, restored, forget, startOver } = useDraft<Draft>({ direction, tags, date: germanDate(new Date()), partner: '' });
-  const [step, setStep] = useState<'enter' | 'check' | 'send'>('enter');
-  const herd = useLoaded('herd', async () => present(await loadHerd()));
+  const [step, setStep] = useState<Step>('enter');
+  const herd = useLoaded('herd', loadPresentHerd);
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     title.current?.closest('main')?.scrollTo(0, 0);
@@ -42,6 +43,7 @@ export function MovementFlow({ direction, tags }: { direction: Direction; tags: 
 
   return (
     <section className="settings">
+      <Steps step={step} />
       <h2 ref={title} tabIndex={-1}>
         {step === 'enter' ? `${name} melden` : step === 'check' ? `${name} prüfen` : 'Ergebnis'}
       </h2>
@@ -56,6 +58,10 @@ export function MovementFlow({ direction, tags }: { direction: Direction; tags: 
       {step === 'send' && (
         <Send
           draft={draft}
+          onNext={() => {
+            startOver({ ...draft, tags: [], partner: '' });
+            setStep('enter');
+          }}
           onAgain={(remaining) => {
             setDraft({ ...draft, tags: remaining });
             setStep('enter');
@@ -197,7 +203,9 @@ function Check({ draft, herd, onBack, onSend }: CheckProps) {
   );
 }
 
-function Send({ draft, onAgain }: { draft: Draft; onAgain: (tags: string[]) => void }) {
+type SendProps = { draft: Draft; onAgain: (tags: string[]) => void; onNext: () => void };
+
+function Send({ draft, onAgain, onNext }: SendProps) {
   const [results, setResults] = useState<Result[]>([]);
   const started = useRef(false);
 
@@ -238,13 +246,15 @@ function Send({ draft, onAgain }: { draft: Draft; onAgain: (tags: string[]) => v
 
   return (
     <>
-      <p role="status">
-        {busy
-          ? `Wird gesendet … ${sent} von ${results.length} bestätigt. Lass diese Seite offen.`
-          : sent === results.length
-            ? `Geschafft. HI-Tier hat ${count(draft.direction, sent)} zum ${draft.date} bestätigt.`
-            : `HI-Tier hat ${sent} von ${results.length} Meldungen bestätigt.`}
-      </p>
+      <div role="status">
+        {busy ? (
+          `Wird gesendet … ${sent} von ${results.length} bestätigt. Lass diese Seite offen.`
+        ) : results.length > 0 && sent === results.length ? (
+          <Receipt>{`HI-Tier hat ${count(draft.direction, sent)} zum ${draft.date} bestätigt.`}</Receipt>
+        ) : (
+          `HI-Tier hat ${sent} von ${results.length} Meldungen bestätigt.`
+        )}
+      </div>
       <ul className="breeds" aria-label="Ergebnis je Tier">
         {results.map((result) => (
           <li key={result.tag}>
@@ -271,6 +281,11 @@ function Send({ draft, onAgain }: { draft: Draft; onAgain: (tags: string[]) => v
           {open.length > 0 && (
             <button type="button" className="button" onClick={() => onAgain(open)}>
               Nicht gesendete bearbeiten
+            </button>
+          )}
+          {open.length === 0 && (
+            <button type="button" className="button-secondary" onClick={onNext}>
+              {`Weiteren ${NAMES[draft.direction].one} melden`}
             </button>
           )}
           <a href="#/heute">Zu den letzten Meldungen</a>

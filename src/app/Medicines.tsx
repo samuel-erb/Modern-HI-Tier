@@ -58,7 +58,7 @@ export function Medicines() {
               {report.state !== 'blocked' && (
                 <button
                   type="button"
-                  className="button-text"
+                  className={report.state === 'open' ? 'button-text' : 'button-text quiet'}
                   aria-label={`Nullmeldung für ${report.usageType} ${report.state === 'open' ? 'melden' : 'stornieren'}`}
                   onClick={() => setSelected(report)}
                 >
@@ -74,6 +74,7 @@ export function Medicines() {
           question={reporting ? 'Nullmeldung senden?' : 'Nullmeldung stornieren?'}
           done={reporting ? 'Nullmeldung gespeichert' : 'Nullmeldung storniert'}
           action={reporting ? 'Ja, Nullmeldung senden' : 'Ja, stornieren'}
+          danger={!reporting}
           subject={
             <>
               <strong>{selected.usageType}</strong>, Halbjahr <strong>{name}</strong>

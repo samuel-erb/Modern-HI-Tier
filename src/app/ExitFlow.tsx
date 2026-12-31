@@ -1,13 +1,13 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { germanDate } from '../data/dates';
 import { type ExitKind, loadExitChoices, sendExit } from '../data/exits';
-import { loadHerd } from '../data/herd';
+import { loadPresentHerd } from '../data/herd';
 import { EarTag } from '../design/EarTag';
 import { Field, Select } from '../design/Field';
 import { earTagKey, parseEarTag } from '../design/parseEarTag';
 import { DateChoice } from './DateChoice';
-import { present } from './herdList';
 import { DraftNote } from './DraftNote';
+import { type Step, Steps } from './Steps';
 import { showFirstError } from './showFirstError';
 import { useDraft } from './useDraft';
 import { Pending, useLoaded } from './Loaded';
@@ -33,9 +33,9 @@ type Draft = { earTag: string; date: string; choice: string };
 /** Reports that an animal died, got lost or was exported. */
 export function ExitFlow({ kind, earTag }: { kind: ExitKind; earTag: string }) {
   const texts = TEXTS[kind];
-  const herd = useLoaded('herd', async () => present(await loadHerd()));
+  const herd = useLoaded('herd', loadPresentHerd);
   const choices = useLoaded(kind, () => loadExitChoices(kind));
-  const [step, setStep] = useState<'enter' | 'check' | 'send'>('enter');
+  const [step, setStep] = useState<Step>('enter');
   const { draft, setDraft, restored, forget, startOver } = useDraft<Draft>({ earTag, date: germanDate(new Date()), choice: '' });
   const [errors, setErrors] = useState<Partial<Draft>>({});
   const { sending, run } = useSending();
@@ -80,6 +80,7 @@ export function ExitFlow({ kind, earTag }: { kind: ExitKind; earTag: string }) {
 
   return (
     <section className="settings">
+      <Steps step={step} />
       <h2 ref={title} tabIndex={-1}>
         {step === 'enter' ? `${texts.name} melden` : step === 'check' ? `${texts.name} prüfen` : 'Ergebnis'}
       </h2>
@@ -148,8 +149,20 @@ export function ExitFlow({ kind, earTag }: { kind: ExitKind; earTag: string }) {
         <SendResult
           sending={sending}
           run={run}
-          done="Geschafft. HI-Tier hat die Meldung bestätigt."
+          done="HI-Tier hat die Meldung bestätigt."
           onEdit={() => setStep('enter')}
+          next={
+            <button
+              type="button"
+              className="button-secondary"
+              onClick={() => {
+                startOver({ earTag: '', date: draft.date, choice: kind === 'export' ? draft.choice : '' });
+                setStep('enter');
+              }}
+            >
+              Weiteres Tier melden
+            </button>
+          }
           links={
             <>
               <a href="#/heute">Zu den letzten Meldungen</a>

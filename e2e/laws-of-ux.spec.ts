@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { openPage } from './openPage';
 
@@ -67,4 +68,39 @@ test('loading is hard to miss', async ({ page }) => {
   await expect(page.getByText('Ergebnisse werden geladen …')).toBeVisible();
   await expect(page.locator('.placeholder').first()).toBeVisible();
   await page.screenshot({ path: 'dist-e2e/loading-390.png' });
+});
+
+test('an area does not list again what it already shows', async ({ page }) => {
+  await openPage(page, '/HitCom/menue.asp#/gesundheit', SCRIPT, MENU);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('link', { name: 'Untersuchungsergebnisse' })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'Status des Betriebs' })).toHaveCount(0);
+  await page.goto('https://www3.hi-tier.de/HitCom/menue.asp#/melden');
+  await expect(main.getByRole('link', { name: 'Geburt', exact: true })).toHaveCount(1);
+  await main.getByRole('link', { name: 'Alle Seiten der klassischen Ansicht' }).click();
+  await expect(main.getByRole('link', { name: 'Status des Betriebs' })).toHaveCount(1);
+});
+
+test('the search finds an animal by its last digits', async ({ page }) => {
+  const herd = readFileSync('src/fixtures/v1/herd.html', 'utf8');
+  let queries = 0;
+  const form = `${MENU}<form action="bestreg.asp" method="POST"><input type="text" name="txtAnzeigeBnr12" value="09 000 000 0001"><input type="text" name="txtAnzeigeVon"><input type="text" name="txtAnzeigeBis">
+    <input type="radio" name="radBRForm" value="5"><input type="radio" name="radBRComp" value="0"><input type="submit" name="cmdSubmit" value="Anzeigen"></form>`;
+  await openPage(page, '/HitCom/menue.asp#/heute', SCRIPT, `${MENU}Betrieb 09 000 000 0001`, (request) => {
+    if (!new URL(request.url()).pathname.endsWith('/bestreg.asp')) return undefined;
+    if (!request.postData()) return { body: form };
+    queries += 1;
+    return { body: herd };
+  });
+  await page.getByRole('button', { name: 'Suchen' }).click();
+  await page.getByRole('searchbox').fill('00003');
+  await expect(page.locator('.dialog .features a').first()).toHaveText('Tier DE 09 000 00003');
+  await page.locator('.dialog .features a').first().click();
+  await expect(page.getByRole('heading', { name: 'Tier DE 09 000 00003' })).toBeVisible();
+  // The herd is kept, so the list needs no further query.
+  await page.getByRole('link', { name: 'Zurück zum Bestand' }).click();
+  await expect(page.getByText('Tiere im Bestand')).toBeVisible();
+  await expect(page.locator('tbody a').first()).toBeInViewport();
+  await page.screenshot({ path: 'dist-e2e/herd-390.png' });
+  expect(queries).toBe(1);
 });

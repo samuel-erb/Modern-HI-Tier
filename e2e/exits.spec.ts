@@ -45,7 +45,7 @@ test('reports a death', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Tod oder Verlust prüfen' })).toBeFocused();
   expect(sent).toEqual([]);
   await page.getByRole('button', { name: 'Meldung an HI-Tier senden' }).click();
-  await expect(page.getByText('Geschafft. HI-Tier hat die Meldung bestätigt.')).toBeVisible();
+  await expect(page.getByText('HI-Tier hat die Meldung bestätigt.')).toBeVisible();
   expect(sent).toHaveLength(1);
   expect(Object.fromEntries(sent[0]!)).toMatchObject({ txtTodLom: 'DE 09 000 00001', radTodesart: '1' });
 });
@@ -56,6 +56,6 @@ test('reports an export', async ({ page }) => {
   await page.getByRole('combobox', { name: 'Zielland' }).selectOption('Österreich (AT)');
   await page.getByRole('button', { name: 'Weiter zur Prüfung' }).click();
   await page.getByRole('button', { name: 'Meldung an HI-Tier senden' }).click();
-  await expect(page.getByText('Geschafft.')).toBeVisible();
+  await expect(page.getByText('Geschafft')).toBeVisible();
   expect(Object.fromEntries(sent[0]!)).toMatchObject({ txtExpLom: 'DE 09 000 00001', cboExpLand: '040' });
 });

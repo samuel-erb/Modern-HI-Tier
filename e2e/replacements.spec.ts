@@ -41,7 +41,7 @@ test('orders a lost ear tag again', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Bestellung prüfen' })).toBeFocused();
   expect(sent).toEqual([]);
   await page.getByRole('button', { name: 'Bestellung an HI-Tier senden' }).click();
-  await expect(page.getByText('Geschafft. HI-Tier hat die Bestellung bestätigt.')).toBeVisible();
+  await expect(page.getByText('HI-Tier hat die Bestellung bestätigt.')).toBeVisible();
   expect(sent).toHaveLength(1);
   expect(Object.fromEntries(sent[0]!)).toMatchObject({ radBestzahl: '1', cboBestgrnd: '1', cboLomArtKe: '0' });
 });

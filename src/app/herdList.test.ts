@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Animal } from '../data/herd';
-import { type Filter, present, select, toCsv } from './herdList';
+import { present } from '../data/herd';
+import { type Filter, select, toCsv } from './herdList';
 
 const animal = (earTag: string, born: string, sex: string, left = ''): Animal => ({ earTag, born, sex, breed: 'FL', mother: '', arrived: born, left });
 const HERD = [

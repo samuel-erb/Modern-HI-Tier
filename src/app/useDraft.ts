@@ -21,9 +21,9 @@ export function useDraft<T>(initial: T) {
       setState(value);
     },
     forget,
-    startOver: () => {
+    startOver: (value: T = initial) => {
       forget();
-      setState(initial);
+      setState(value);
     },
   };
 }

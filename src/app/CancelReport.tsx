@@ -58,14 +58,19 @@ export function CancelReport({ report, onClose }: { report: Cancellable; onClose
             ) : (
               <p>Die Meldung wird in der amtlichen Datenbank gelöscht. Zum Korrigieren meldest du danach neu.</p>
             )}
-            <button
-              type="button"
-              className="button"
-              disabled={busy}
-              onClick={() => void run(outcome?.state === 'question' ? outcome.confirm : cancel)}
-            >
-              {busy ? 'Wird storniert …' : 'Ja, stornieren'}
-            </button>
+            <div className="row">
+              <button
+                type="button"
+                className="button danger"
+                disabled={busy}
+                onClick={() => void run(outcome?.state === 'question' ? outcome.confirm : cancel)}
+              >
+                {busy ? 'Wird storniert …' : 'Ja, stornieren'}
+              </button>
+              <button type="button" className="button-secondary" disabled={busy} onClick={() => onClose(false)}>
+                Nicht stornieren
+              </button>
+            </div>
           </>
         )}
       </div>

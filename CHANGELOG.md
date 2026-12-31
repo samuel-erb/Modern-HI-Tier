@@ -4,6 +4,22 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-31
+
+### Added
+
+- Suche: findet Tiere über die letzten Ziffern der Ohrmarke
+- Offene Vorgänge: Erklärung von HI-Tier zu jeder Regel statt nur der Nummer
+- Meldungen: Anzeige „Schritt 2 von 3“, deutlicher Abschluss und „Weiteres Tier melden“
+
+### Changed
+
+- Stornieren ist rot und lässt sich mit „Nicht stornieren“ abbrechen
+- Handy: Filter und Sortierung der Tierliste sind eingeklappt, die Tiere stehen weiter oben
+- Der Bestand wird einmal geladen und bis zur nächsten Meldung, höchstens fünf Minuten, weiterverwendet
+- „Weitere Funktionen“ zeigt nur noch, was nicht neu gebaut ist. Alle klassischen Seiten stehen unter „Alle Funktionen“
+- Einzeln stehende Links sind mindestens 44 px hoch, Überschriften stehen näher an ihrem Abschnitt
+
 ## [0.14.1] - 2026-12-31
 
 ### Changed
@@ -234,7 +250,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.14.1...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.12.0...v0.13.0

@@ -7,6 +7,8 @@ interface Props {
   /** Title once it is done */
   done: string;
   action: string;
+  /** Deletes something at HI-Tier */
+  danger?: boolean;
   /** What it is about, stays visible all the time */
   subject: ReactNode;
   /** What the action means */
@@ -16,7 +18,7 @@ interface Props {
 }
 
 /** Asks before something is changed at HI-Tier and shows the result. */
-export function ConfirmDialog({ question, done, action, subject, children, send, onClose }: Props) {
+export function ConfirmDialog({ question, done, action, danger, subject, children, send, onClose }: Props) {
   const [state, setState] = useState<'ask' | 'busy' | 'done'>('ask');
   const [error, setError] = useState<string>();
 
@@ -52,9 +54,16 @@ export function ConfirmDialog({ question, done, action, subject, children, send,
         ) : (
           <>
             <p>{children}</p>
-            <button type="button" className="button" disabled={state === 'busy'} onClick={() => void start()}>
-              {state === 'busy' ? 'Wird gesendet …' : action}
-            </button>
+            <div className="row">
+              <button type="button" className={danger ? 'button danger' : 'button'} disabled={state === 'busy'} onClick={() => void start()}>
+                {state === 'busy' ? 'Wird gesendet …' : action}
+              </button>
+              {danger && (
+                <button type="button" className="button-secondary" disabled={state === 'busy'} onClick={() => onClose(error !== undefined)}>
+                  Nicht stornieren
+                </button>
+              )}
+            </div>
           </>
         )}
       </div>

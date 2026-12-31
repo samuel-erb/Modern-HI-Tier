@@ -1,13 +1,14 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { germanDate } from '../data/dates';
-import { loadHerd } from '../data/herd';
+import { loadPresentHerd } from '../data/herd';
 import { cancelReplacement, loadReplacementForm, orderReplacement } from '../data/replacements';
 import { EarTag } from '../design/EarTag';
 import { Choice, Field, Select } from '../design/Field';
 import { earTagKey, parseEarTag } from '../design/parseEarTag';
 import { CancelReport } from './CancelReport';
-import { animalHash, present } from './herdList';
+import { animalHash } from './herdList';
 import { DraftNote } from './DraftNote';
+import { type Step, Steps } from './Steps';
 import { showFirstError } from './showFirstError';
 import { useDraft } from './useDraft';
 import { Pending, useLoaded } from './Loaded';
@@ -29,9 +30,9 @@ export function readReplacementHash(hash: string): { earTag: string } | undefine
 type Draft = { earTag: string; count: '' | 'one' | 'both'; reason: string; kind: string };
 
 export function ReplacementFlow({ earTag }: { earTag: string }) {
-  const herd = useLoaded('herd', async () => present(await loadHerd()));
+  const herd = useLoaded('herd', loadPresentHerd);
   const form = useLoaded('replacement-form', loadReplacementForm);
-  const [step, setStep] = useState<'enter' | 'check' | 'send'>('enter');
+  const [step, setStep] = useState<Step>('enter');
   const { draft, setDraft, restored, forget, startOver } = useDraft<Draft>({ earTag, count: '', reason: '', kind: '' });
   const [errors, setErrors] = useState<Partial<Draft>>({});
   const [cancelling, setCancelling] = useState(false);
@@ -89,6 +90,7 @@ export function ReplacementFlow({ earTag }: { earTag: string }) {
 
   return (
     <section className="settings">
+      <Steps step={step} />
       <h2 ref={title} tabIndex={-1}>
         {step === 'enter' ? 'Ohrmarke nachbestellen' : step === 'check' ? 'Bestellung prüfen' : 'Ergebnis'}
       </h2>
@@ -162,7 +164,7 @@ export function ReplacementFlow({ earTag }: { earTag: string }) {
         <SendResult
           sending={sending}
           run={run}
-          done="Geschafft. HI-Tier hat die Bestellung bestätigt."
+          done="HI-Tier hat die Bestellung bestätigt."
           onEdit={() => setStep('enter')}
           next={
             <button type="button" className="button-secondary" onClick={() => setCancelling(true)}>

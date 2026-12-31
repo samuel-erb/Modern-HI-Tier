@@ -1,5 +1,6 @@
 import { basePath } from '../app/address';
 import { assertAccepted, HitError } from './errors';
+import { forgetHerd } from './herdCache';
 import { readBytes, request } from './request';
 import { markActivity } from './session';
 import { isSignInPage, readNotices } from './v1Page';
@@ -107,11 +108,15 @@ export async function pressV1(
   )?.form;
   if (!form) throw new HitError('unexpected', [], `button not found: ${button}`);
   const { url, body } = readForm(form, page, button, values);
+  const writes = WRITE_BUTTONS.some((write) => write === button);
   try {
     return await load(url, body);
   } catch (error) {
     const lost = error instanceof HitError && (error.kind === 'network' || error.kind === 'unexpected');
-    throw lost && WRITE_BUTTONS.some((write) => write === button) ? new HitError('uncertain', [], error.message) : error;
+    throw lost && writes ? new HitError('uncertain', [], error.message) : error;
+  } finally {
+    // Also after a failure, because the report may have arrived.
+    if (writes) forgetHerd();
   }
 }
 
