@@ -19,7 +19,7 @@ Voraussetzung ist Node.js 24.
 | Befehl | Zweck |
 | --- | --- |
 | `npm install` | Abhängigkeiten installieren |
-| `npm run check` | Typen, Tests, Datenschutzprüfung und Build |
+| `npm run check` | Typen, Tests, Datenschutzprüfung, Build und Browsertests (braucht Google Chrome) |
 | `npm run build` | `dist/hi-tier.user.js` erzeugen |
 | `npm run build:probe` | Machbarkeitsprobe `dist/hi-tier-probe.user.js` erzeugen |
 

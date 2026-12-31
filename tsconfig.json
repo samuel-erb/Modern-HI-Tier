@@ -10,7 +10,7 @@
     "noEmit": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
-    "types": ["vite/client"]
+    "types": ["vite/client", "node"]
   },
-  "include": ["src", "probe", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "probe", "e2e", "playwright.config.ts", "vite.config.ts", "vitest.config.ts"]
 }

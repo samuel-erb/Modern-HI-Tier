@@ -8,3 +8,4 @@ coverage/
 # Rohdaten aus HI-Tier duerfen nie ins Repo
 /raw/
 AGENTS.md
+dist-e2e/

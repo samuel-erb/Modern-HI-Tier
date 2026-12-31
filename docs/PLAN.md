@@ -79,8 +79,9 @@
 - [ ] **5. Testumgebung:** Zugang zu `HitTest`/`HitTest3` klären, Nutzung bei hit@hi-tier.de anfragen (Text von mir, Versand durch dich). *Fertig, wenn* der Testweg für Meldungen feststeht.
   - Gefunden: `HitTest` und `HitTest3` (mit REST) stehen laut [Hilfe zum Testzugang](https://www3.hi-tier.de/HitTest/hilfe/testzug.asp) jedem offen, mit veröffentlichten Testbetrieben. Echte Meldungen sind dort nicht möglich. Eine Anfrage ist für das Testen nicht nötig. Offen ist, ob eine Testmeldung dort durchläuft.
 ### Gerüst
-- [ ] **6. Klickbarer Entwurf:** Login, Heute, Tiere, Abgang melden. *Fertig, wenn* du das Design freigibst.
-- [ ] **7. Designsystem:** Farben, Schrift, Ohrmarke, Felder, Tabelle, Dialog. *Fertig, wenn* Tastatur- und Kontrastprüfung bestehen.
+- [x] **6. Klickbarer Entwurf:** Login, Heute, Tiere, Abgang melden. *Fertig, wenn* du das Design freigibst.
+  - Freigegeben am 31.12.2026.
+- [x] **7. Designsystem:** Farben, Schrift, Ohrmarke, Felder, Tabelle, Dialog. *Fertig, wenn* Tastatur- und Kontrastprüfung bestehen.
 - [ ] **8. App-Hülle:** Navigation, Suche, „Alle Funktionen“, klassische Ansicht. *Fertig, wenn* jede Funktion aus dem Katalog erreichbar ist.
 - [ ] **9. Datenzugriff:** beide Adapter, Zeichensatz, Fehlertexte. *Fertig, wenn* Tests mit den Daten aus Schritt 3 bestehen.
 - [ ] **10. Login und Sitzung:** auch Mitbenutzer, PIN vergessen, Ablaufwarnung. *Fertig, wenn* An-/Abmelden klappt und keine PIN gespeichert ist.
