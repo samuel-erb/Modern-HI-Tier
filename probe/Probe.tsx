@@ -91,7 +91,8 @@ export function Probe() {
     );
   }
 
-  const system = endpoints(location.pathname).system === 'HitTest' ? 'Testdatenbank' : 'Echtbetrieb';
+  const isTest = endpoints(location.pathname).system === 'HitTest';
+  const system = `${isTest ? 'Testdatenbank' : 'Echtbetrieb'} auf ${location.host}`;
   const report = [
     system,
     navigator.userAgent,
@@ -123,7 +124,12 @@ export function Probe() {
           );
         })}
       </ul>
-      <button type="button" disabled={busy} onClick={() => void run('v1', checkV1(fetch.bind(window)))}>
+      {!isTest && (
+        <p>
+          Hier wird nichts geprüft. <a href="/HitTest/login.asp">Zur Testdatenbank wechseln</a>
+        </p>
+      )}
+      <button type="button" disabled={busy || !isTest} onClick={() => void run('v1', checkV1(fetch.bind(window)))}>
         V.1-Abruf prüfen
       </button>
       <button type="button" onClick={() => setOpen(false)}>
@@ -144,7 +150,7 @@ export function Probe() {
           PIN
           <input name="pin" type="password" autoComplete="off" required />
         </label>
-        <button type="submit" disabled={busy}>
+        <button type="submit" disabled={busy || !isTest}>
           REST-Login prüfen
         </button>
       </form>
