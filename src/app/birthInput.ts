@@ -9,7 +9,7 @@ export interface BirthDraft {
   date: string;
   sex: '' | 'W' | 'M';
   breed: string;
-  twin: boolean;
+  twin: '' | 'no' | 'yes';
   downer: boolean;
   umbilicalHernia: boolean;
   retainedPlacenta: boolean;
@@ -23,6 +23,7 @@ export const findBirthErrors = (draft: BirthDraft, today: string): Partial<Recor
       ? { date: 'Das Datum darf nicht in der Zukunft liegen.' }
       : {}),
   ...(draft.sex ? {} : { sex: 'Wähle das Geschlecht.' }),
+  ...(draft.twin ? {} : { twin: 'Wähle, ob es ein Mehrling ist.' }),
   ...(draft.breed ? {} : { breed: 'Wähle eine Rasse.' }),
   ...(earTagKey(draft.calf) === earTagKey(draft.mother) ? { calf: 'Kalb und Mutter haben dieselbe Ohrmarke.' } : {}),
 });

@@ -19,7 +19,8 @@ const page = (key = '', text = '') => `<a href="logoff.asp">Abmelden</a>
   <form action="l_gebu.asp"><input name="txtGebLom"><input type="hidden" name="txtKeyL" value="${key}"><input name="txtGebdat"><input name="txtMutterLom">
   <select name="cboRasse"><option value="">Rasse</option><option value="11">11 Fleckvieh</option><option value="66">66 Fleckvieh-Simmental</option></select>
   <input type="radio" name="radGeschlecht" value="2"><input type="radio" name="radGeschlecht" value="1">
-  ${radio('radMehrling', '0')}${radio('radGebFest', '4')}${radio('radGebNabbr', '0')}${radio('radGebNagebv', '0')}
+  <input type="radio" name="radMehrling" value="0"><input type="radio" name="radMehrling" value="1">
+  ${radio('radGebFest', '4')}${radio('radGebNabbr', '0')}${radio('radGebNagebv', '0')}
   ${['Einfügen', 'Stornieren', 'Suchen'].map((value) => `<input type="submit" name="cmdSubmit" value="${value}">`).join('')}</form>`;
 
 let bodies: string[] = [];
@@ -51,6 +52,12 @@ test('fills in the birth form and leaves what was not stated', async () => {
     radMehrling: '1',
     radGebFest: '4',
   });
+});
+
+test('states a single calf explicitly, because HI-Tier demands it', async () => {
+  hitier({ Einf: page('', 'Geburtsmeldung erfolgreich in der Zentrale eingefügt!') });
+  await sendBirth({ ...BIRTH, twin: false });
+  expect(bodies[0]).toContain('radMehrling=0');
 });
 
 test('sends nothing if the breed is not offered', async () => {

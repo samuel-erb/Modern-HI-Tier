@@ -4,13 +4,13 @@ import { type BirthDraft, birthHash, findBirthErrors, findBirthWarnings, readBir
 
 const DRAFT: BirthDraft = {
   calf: 'DE 09 000 00021', mother: 'DE 09 000 00001', date: '30.12.2026', sex: 'W', breed: 'FL',
-  twin: false, downer: false, umbilicalHernia: false, retainedPlacenta: false,
+  twin: 'no', downer: false, umbilicalHernia: false, retainedPlacenta: false,
 };
 const animal = (earTag: string, sex: string): Animal => ({ earTag, sex, born: '', breed: '', mother: '', arrived: '', left: '' });
 
 test('finds what is missing or contradictory', () => {
   expect(findBirthErrors(DRAFT, '31.12.2026')).toEqual({});
-  expect(Object.keys(findBirthErrors({ ...DRAFT, sex: '', breed: '', date: '01.01.2027', calf: '276000900000001' }, '31.12.2026')).sort()).toEqual(['breed', 'calf', 'date', 'sex']);
+  expect(Object.keys(findBirthErrors({ ...DRAFT, sex: '', twin: '', breed: '', date: '01.01.2027', calf: '276000900000001' }, '31.12.2026')).sort()).toEqual(['breed', 'calf', 'date', 'sex', 'twin']);
 });
 
 test('warns about mother and calf', () => {

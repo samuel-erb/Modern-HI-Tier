@@ -41,8 +41,9 @@ export const sendBirth = (birth: Birth) =>
     txtMutterLom: birth.mother,
     cboRasse: breedValue(form, birth.breedName),
     radGeschlecht: birth.sex === 'W' ? '2' : '1',
+    // HI-Tier refuses a birth without this, even for a single calf.
+    radMehrling: birth.twin ? '1' : '0',
     // Not ticked means not stated, so the form keeps its own default.
-    ...(birth.twin ? { radMehrling: '1' } : {}),
     ...(birth.downer ? { radGebFest: '1' } : {}),
     ...(birth.umbilicalHernia ? { radGebNabbr: '1' } : {}),
     ...(birth.retainedPlacenta ? { radGebNagebv: '1' } : {}),

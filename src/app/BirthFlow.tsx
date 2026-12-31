@@ -20,8 +20,12 @@ const SEXES: { value: 'W' | 'M'; text: string }[] = [
   { value: 'M', text: 'Männlich' },
 ];
 
+const TWIN: { value: 'no' | 'yes'; text: string }[] = [
+  { value: 'no', text: 'Nein' },
+  { value: 'yes', text: 'Ja' },
+];
+
 const EXTRAS = [
-  ['twin', 'Mehrling'],
   ['downer', 'Mutter lag fest'],
   ['umbilicalHernia', 'Nabelbruch'],
   ['retainedPlacenta', 'Nachgeburtsverhaltung'],
@@ -44,7 +48,7 @@ export function BirthFlow({ mother }: { mother: string }) {
     date: germanDate(new Date()),
     sex: '',
     breed: '',
-    twin: false,
+    twin: '',
     downer: false,
     umbilicalHernia: false,
     retainedPlacenta: false,
@@ -88,7 +92,7 @@ export function BirthFlow({ mother }: { mother: string }) {
     void run(async () => {
       const breedName = (await loadCodes('RASSE')).find(({ code }) => code === values.breed)?.name;
       if (!breedName || !values.sex) throw new HitError('unexpected', [], 'breed or sex missing');
-      return sendBirth({ ...values, sex: values.sex, breedName });
+      return sendBirth({ ...values, sex: values.sex, twin: values.twin === 'yes', breedName });
     });
   }
 
@@ -106,6 +110,8 @@ export function BirthFlow({ mother }: { mother: string }) {
       <dd>{values.date}</dd>
       <dt>Geschlecht</dt>
       <dd>{SEXES.find(({ value }) => value === values.sex)?.text}</dd>
+      <dt>Mehrling</dt>
+      <dd>{TWIN.find(({ value }) => value === values.twin)?.text}</dd>
       <dt>Rasse</dt>
       <dd>{nameOf(values.breed)}</dd>
       {EXTRAS.some(([key]) => values[key]) && (
@@ -148,6 +154,12 @@ export function BirthFlow({ mother }: { mother: string }) {
           {errors.sex && !values.sex && (
             <p className="error" role="alert">
               {errors.sex}
+            </p>
+          )}
+          <Choice name="twin" label="Mehrling" value={values.twin} options={TWIN} onChoose={(twin) => change({ twin })} />
+          {errors.twin && !values.twin && (
+            <p className="error" role="alert">
+              {errors.twin}
             </p>
           )}
           <BreedPicker value={values.breed} onChoose={(breed) => change({ breed })} />

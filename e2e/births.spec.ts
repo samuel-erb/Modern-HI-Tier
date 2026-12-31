@@ -11,7 +11,7 @@ const HERD = readFileSync('src/fixtures/v1/herd.html', 'utf8');
 const BREEDS = JSON.stringify([{ CODE: 'FL', CODETEXT: 'Fleckvieh' }, { CODE: 'XFF', CODETEXT: 'Kreuzung Fleischrind x Fleischrind' }]);
 const FORM = `<form action="l_gebu.asp" method="POST"><input name="txtGebLom"><input type="hidden" name="txtKeyL"><input name="txtGebdat"><input name="txtMutterLom">
   <select name="cboRasse"><option value="">Rasse</option><option value="11">11 Fleckvieh</option></select>
-  <input type="radio" name="radGeschlecht" value="2"><input type="radio" name="radGeschlecht" value="1"><input type="radio" name="radMehrling" value="1">
+  <input type="radio" name="radGeschlecht" value="2"><input type="radio" name="radGeschlecht" value="1"><input type="radio" name="radMehrling" value="0"><input type="radio" name="radMehrling" value="1">
   <input type="submit" name="cmdSubmit" value="Einfügen"></form>`;
 const STORED = '<p><strong><a name="FTXZ">Es gibt <font>1 Erfolgsmeldung</font>:</a></strong><br><font>Geburtsmeldung erfolgreich in der Zentrale eingefügt!</font></p>';
 
@@ -35,13 +35,14 @@ test('reports a birth, with a breed added on the way', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Ohrmarke der Mutter' })).toHaveValue('DE 09 000 00001');
   await page.getByRole('button', { name: 'Weiter zur Prüfung' }).click();
   await expect(page.getByText('Wähle das Geschlecht.')).toBeVisible();
+  await expect(page.getByText('Wähle, ob es ein Mehrling ist.')).toBeVisible();
 
   await page.getByRole('textbox', { name: 'Ohrmarke des Kalbs' }).fill('0900000021');
   await page.getByRole('radio', { name: 'Weiblich' }).check();
-  const twin = page.getByRole('checkbox', { name: 'Mehrling' });
-  expect((await twin.boundingBox())!.width).toBeGreaterThan(20);
-  await expect(twin).toHaveCSS('opacity', '1');
-  await twin.check();
+  await page.getByRole('group', { name: 'Mehrling' }).getByRole('radio', { name: 'Nein' }).check();
+  const hernia = page.getByRole('checkbox', { name: 'Nabelbruch' });
+  expect((await hernia.boundingBox())!.width).toBeGreaterThan(20);
+  await expect(hernia).toHaveCSS('opacity', '1');
   await page.getByRole('button', { name: 'Rasse auswählen' }).click();
   await page.getByRole('searchbox', { name: 'Rasse hinzufügen' }).fill('Fleckvieh');
   await page.keyboard.press('Enter');
@@ -54,7 +55,7 @@ test('reports a birth, with a breed added on the way', async ({ page }) => {
   await page.getByRole('button', { name: 'Geburt an HI-Tier senden' }).click();
   await expect(page.getByText('Geschafft. HI-Tier hat die Geburt bestätigt.')).toBeVisible();
   expect(sent).toHaveLength(1);
-  expect(Object.fromEntries(sent[0]!)).toMatchObject({ txtGebLom: 'DE 09 000 00021', cboRasse: '11', radGeschlecht: '2', radMehrling: '1' });
+  expect(Object.fromEntries(sent[0]!)).toMatchObject({ txtGebLom: 'DE 09 000 00021', cboRasse: '11', radGeschlecht: '2', radMehrling: '0' });
   await expect(page.getByRole('link', { name: 'Zur Mutter' })).toHaveAttribute('href', '#/tiere/DE0900000001');
 });
 
