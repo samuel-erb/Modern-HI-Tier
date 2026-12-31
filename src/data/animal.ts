@@ -66,3 +66,27 @@ export function readAnimal(page: Document): AnimalDetails {
 
 export const loadAnimal = async (earTag: string): Promise<AnimalDetails> =>
   readAnimal(await queryV1('einztier.asp', 'Anzeigen', { txtAnzeigeLom: earTag }));
+
+export interface Calving {
+  calf: string;
+  born: string;
+  breed: string;
+  sex: string;
+}
+
+const CALVINGS = ['Ohrmarke Kalb', 'Geburtsdatum', 'Rasse', 'Geschlecht'] as const;
+
+/** V.1 writes "98 (XFM)" here, elsewhere only "XFM". */
+const shortCode = (text: string) => /\(([^)]+)\)/.exec(text)?.[1] ?? text;
+
+/** Birth reports for a mother, as far as this farm may see them */
+export const readCalvings = (page: Document): Calving[] =>
+  readRows(page, CALVINGS).map((row) => ({
+    calf: row['Ohrmarke Kalb'].text,
+    born: row.Geburtsdatum.text,
+    breed: shortCode(row.Rasse.text),
+    sex: shortCode(row.Geschlecht.text),
+  }));
+
+export const loadCalvings = async (earTag: string): Promise<Calving[]> =>
+  readCalvings(await queryV1('l_kalbun.asp', 'Daten anzeigen', { txtAnzeigeLom: earTag, radAnzeigeUmf: '0' }));

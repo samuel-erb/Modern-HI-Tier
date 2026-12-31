@@ -422,7 +422,7 @@ label.field > span {
   margin-top: -20px;
 }
 
-.shell h1:focus {
+.shell :is(h1, h2):focus {
   outline: none;
 }
 

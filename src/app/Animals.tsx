@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { type AnimalDetails, type HealthStatus, loadAnimal } from '../data/animal';
+import { type AnimalDetails, type HealthStatus, loadAnimal, loadCalvings } from '../data/animal';
 import { type Code, loadCodes } from '../data/codes';
 import { errorText } from '../data/errors';
 import { type Animal, loadHerd } from '../data/herd';
@@ -168,7 +168,7 @@ function HerdList({ animals, filter, onFilter }: { animals: Animal[]; filter: Fi
                     <EarTag number={animal.earTag} />
                   </a>
                 </th>
-                <td>{animal.born}</td>
+                <td>{animal.born || <span className="muted">unbekannt</span>}</td>
                 <td className="wide-only">{sexName(animal.sex)}</td>
                 <td className="wide-only">{nameOf(animal.breed)}</td>
                 <td className="wide-only">{animal.arrived}</td>
@@ -203,7 +203,6 @@ function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
   const details = useLoaded<AnimalDetails>(tag, () => loadAnimal(tag));
   const { nameOf } = useBreeds();
   const known = herd.find(({ earTag }) => earTagKey(earTag) === tag);
-  const calves = herd.filter(({ mother }) => earTagKey(mother) === tag);
   const animal = known ?? details.value;
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -224,11 +223,11 @@ function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
         {animal && (
           <dl className="facts">
             <dt>Geboren</dt>
-            <dd>{animal.born}</dd>
+            <dd>{animal.born || 'unbekannt'}</dd>
             <dt>Geschlecht</dt>
-            <dd>{sexName(animal.sex)}</dd>
+            <dd>{sexName(animal.sex) || 'unbekannt'}</dd>
             <dt>Rasse</dt>
-            <dd>{nameOf(animal.breed)}</dd>
+            <dd>{nameOf(animal.breed) || 'unbekannt'}</dd>
             {known?.mother && (
               <>
                 <dt>Mutter</dt>
@@ -274,20 +273,32 @@ function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
           )}
         </>
       )}
-      {calves.length > 0 && (
-        <>
-          <h3>Kälber im Bestand</h3>
-          <ul className="breeds">
-            {calves.map((calf) => (
-              <li key={calf.earTag}>
-                <a href={animalHash(calf.earTag)}>{calf.earTag}</a>
-                <span>geboren {calf.born}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      {animal?.sex === 'W' && <Calvings tag={tag} />}
     </article>
+  );
+}
+
+function Calvings({ tag }: { tag: string }) {
+  const calvings = useLoaded(tag, () => loadCalvings(tag));
+  const { nameOf } = useBreeds();
+  return (
+    <>
+      <h3>Kalbungen</h3>
+      <Pending loaded={calvings}>Kalbungen werden geladen …</Pending>
+      {calvings.value?.length === 0 && <p>Keine Kalbung gefunden, die dein Betrieb sehen darf.</p>}
+      {calvings.value && calvings.value.length > 0 && (
+        <ul className="breeds">
+          {calvings.value.map(({ calf, born, breed, sex }) => (
+            <li key={calf}>
+              <a href={animalHash(calf)}>{calf}</a>
+              <span>
+                {born}, {sexName(sex)}, {nameOf(breed)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 

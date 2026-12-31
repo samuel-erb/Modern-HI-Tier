@@ -4,6 +4,17 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
+### Added
+
+- Kalbungen auf der Seite weiblicher Tiere, mit Sprung zum Kalb
+
+### Changed
+
+- Fehlende Angaben zum Tier erscheinen als „unbekannt“ statt leer
+- Adressen von Tierseiten verstehen jede Schreibweise der Ohrmarke
+
 ## [0.2.0] - 2026-12-31
 
 ### Added
@@ -77,7 +88,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.0.5...v0.1.0
 [0.0.5]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.0.4...v0.0.5

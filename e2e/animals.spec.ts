@@ -9,6 +9,7 @@ const FORM = `${MENU}<form action="bestreg.asp" method="POST"><input name="txtAn
   <input type="submit" name="cmdSubmit" value="Anzeigen"></form>`;
 const HERD = readFileSync('src/fixtures/v1/herd.html', 'utf8');
 const ANIMAL = readFileSync('src/fixtures/v1/animal.html', 'utf8');
+const CALVINGS = readFileSync('src/fixtures/v1/calvings-found.html', 'utf8');
 const CODES: Record<string, object[]> = {
   RASSE: [{ CODE: 'XFF', CODETEXT: 'Kreuzung Fleischrind x Fleischrind' }, { CODE: 'BV', CODETEXT: 'Braunvieh' }],
   BHV1_EMI: [{ CODE: 'N', CODETEXT: 'negativ, ohne Impfung' }],
@@ -21,6 +22,7 @@ const open = (page: Page, hash = '#/tiere') =>
     if (codes) return { status: 200, contentType: 'application/json', body: JSON.stringify(codes) };
     if (pathname === '/HitCom/bestreg.asp') return { body: request.method() === 'POST' ? HERD : FORM };
     if (pathname === '/HitCom/einztier.asp') return { body: ANIMAL };
+    if (pathname === '/HitCom/l_kalbun.asp') return { body: CALVINGS };
     return undefined;
   });
 
@@ -38,6 +40,7 @@ test('finds an animal, shows its life and keeps the filter on the way back', asy
   await expect(page.getByRole('heading', { name: 'Tier DE 09 000 00001' })).toBeFocused();
   await expect(page.getByText('Korrekte Ab- und Zugangsfolge.')).toBeVisible();
   await expect(page.getByRole('cell', { name: 'negativ, ohne Impfung' })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'DE 09 000 00021' })).toContainText('12.09.2023, männlich, Braunvieh');
   await page.goBack();
   await expect(rows(page)).toHaveCount(1);
 });
