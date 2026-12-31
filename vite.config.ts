@@ -4,6 +4,8 @@ import monkey from 'vite-plugin-monkey';
 import { matches } from './matches.ts';
 
 export default defineConfig({
+  // Keeps the separately built probe next to the app.
+  build: { emptyOutDir: false },
   plugins: [
     react(),
     monkey({

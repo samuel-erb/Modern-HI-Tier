@@ -83,8 +83,11 @@
   - Freigegeben am 31.12.2026.
 - [x] **7. Designsystem:** Farben, Schrift, Ohrmarke, Felder, Tabelle, Dialog. *Fertig, wenn* Tastatur- und Kontrastprüfung bestehen.
 - [x] **8. App-Hülle:** Navigation, Suche, „Alle Funktionen“, klassische Ansicht. *Fertig, wenn* jede Funktion aus dem Katalog erreichbar ist.
-- [ ] **9. Datenzugriff:** beide Adapter, Zeichensatz, Fehlertexte. *Fertig, wenn* Tests mit den Daten aus Schritt 3 bestehen.
+- [x] **9. Datenzugriff:** beide Adapter, Zeichensatz, Fehlertexte. *Fertig, wenn* Tests mit den Daten aus Schritt 3 bestehen.
+  - Liegt in `src/data/`. Der V.1-Adapter drückt nur Anzeige-Knöpfe, schreibende Abläufe kommen in Schritt 14 dazu. Noch nicht gegen die echte Seite gelaufen, das hängt an Schritt 4.
+  - Der Aufbau erfolgreicher REST-Antworten ist öffentlich nicht beschrieben. Er wird mit der ersten echten Antwort festgelegt.
 - [ ] **10. Login und Sitzung:** auch Mitbenutzer, PIN vergessen, Ablaufwarnung. *Fertig, wenn* An-/Abmelden klappt und keine PIN gespeichert ist.
+  - Beachten: HI-Tier kann beim Login auf einen anderen Server (`www1` bis `www4`) leiten. Eine Anmeldung im Hintergrund kann daran scheitern, und Browserspeicher gilt je Server. Einstellungen gehören deshalb in den Speicher des Userscripts.
 - [ ] **11. Einstellungen:** Bereich, Rassenverwaltung, „Weitere hinzufügen“ mit Rückweg, Sicherung. *Fertig, wenn* eine neue Rasse aus einem Formular heraus angelegt werden kann, danach dort ausgewählt ist und keine Eingabe verloren geht.
 ### Kernfunktionen
 - [ ] **12. Tiere:** Bestand, Filter, Einzeltier, Kalbungen, Export. *Fertig, wenn* Anzahl und Daten mit V.1 übereinstimmen.

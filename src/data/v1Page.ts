@@ -1,0 +1,62 @@
+import { HitError, type Notice, type Severity } from './errors';
+
+const clean = (text: string | null | undefined): string => (text ?? '').replace(/\s+/g, ' ').trim();
+
+export const isSignInPage = (doc: Document): boolean => doc.querySelector('[name=txtLogonPasswort]') !== null;
+
+const SEVERITIES: [RegExp, Severity][] = [
+  [/fehler/i, 'error'],
+  [/nachfrage/i, 'question'],
+  [/hinweis/i, 'hint'],
+  [/erfolgsmeldung/i, 'success'],
+];
+
+/** Reads the blocks V.1 introduces with "Es gibt 1 Hinweis:". The worst severity named counts. */
+export function readNotices(doc: Document): Notice[] {
+  return [...doc.querySelectorAll('a[name=FTXZ]')].map((anchor) => {
+    const heading = clean(anchor.textContent);
+    const severity = SEVERITIES.find(([pattern]) => pattern.test(heading))?.[1];
+    // An unknown kind of notice must not pass as success.
+    if (!severity) throw new HitError('unexpected', [], 'unknown notice');
+    const texts = [...(anchor.closest('p')?.querySelectorAll('font') ?? [])]
+      .filter((font) => !font.closest('strong') && !font.parentElement?.closest('font'))
+      .map((font) => clean(font.textContent))
+      .filter(Boolean);
+    return { severity, texts };
+  });
+}
+
+export interface Cell {
+  text: string;
+  /** Address of the first link, as written by V.1 */
+  href?: string;
+}
+
+const isEmptyResult = (notices: Notice[]) => notices.some(({ texts }) => texts.some((text) => /^Keine /.test(text)));
+
+/**
+ * Reads the list whose header contains the given columns, in any order, and returns one record per row.
+ * A missing list is only accepted as empty if HI-Tier says so, otherwise the page has changed.
+ */
+export function readRows<Column extends string>(doc: Document, columns: readonly Column[]): Record<Column, Cell>[] {
+  for (const header of doc.querySelectorAll('tr')) {
+    const names = [...header.cells].map((cell) => clean(cell.textContent));
+    const positions = columns.map((column) => names.indexOf(column));
+    if (positions.includes(-1)) continue;
+
+    const rows = [...(header.closest('table')?.rows ?? [])];
+    return rows
+      .slice(rows.indexOf(header) + 1)
+      .filter((row) => row.cells.length === names.length && clean(row.textContent) !== '')
+      .map((row) => {
+        const cells = positions.map((position): Cell => {
+          const cell = row.cells[position]!;
+          const href = cell.querySelector('a[href]')?.getAttribute('href');
+          return { text: clean(cell.textContent), ...(href ? { href } : {}) };
+        });
+        return Object.fromEntries(columns.map((column, i) => [column, cells[i]])) as Record<Column, Cell>;
+      });
+  }
+  if (isEmptyResult(readNotices(doc))) return [];
+  throw new HitError('unexpected', [], `list not found: ${columns.join(', ')}`);
+}

@@ -4,6 +4,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Datenzugriff auf V.1-Seiten und REST mit deutschen Fehlertexten, noch ohne Anzeige in der App
+
 ## [0.0.3] - 2026-12-31
 
 ### Fixed

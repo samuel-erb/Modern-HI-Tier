@@ -4,7 +4,7 @@ type Place = Pick<Location, 'origin' | 'pathname'>;
 
 /** The live system is at /HitCom/, the public test database at /HitTest/. */
 export const isTestSystem = (place: Place) => /^\/HitTest\//i.test(place.pathname);
-const basePath = (place: Place) => (isTestSystem(place) ? '/HitTest/' : '/HitCom/');
+export const basePath = (place: Place) => (isTestSystem(place) ? '/HitTest/' : '/HitCom/');
 
 /** V.1 pages from submenus expect to be told which menu they were opened from. */
 function menuParams(page: string, feature: Feature): string {
