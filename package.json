@@ -7,6 +7,7 @@
   "description": "Neue Oberfläche für das HI-Tier-Meldeprogramm als Userscript",
   "scripts": {
     "build": "vite build",
+    "build:probe": "vite build --config probe/vite.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:privacy": "node scripts/check-privacy.mjs",
@@ -17,6 +18,8 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.2",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",

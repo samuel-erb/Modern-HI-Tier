@@ -73,7 +73,9 @@
   - Ergebnis: 24 Seiten in `src/testdaten/v1/`. Aufbau und Hinweistexte stammen von V.1; Nummern, Namen, Daten und Messwerte sind ersetzt, lange Tabellen gekürzt.
   - Ohne Treffer, also nur als Leerfall vorhanden: Kalbungen, Meldungen von heute, Vorgänge, Impfungen, Untersuchungsergebnisse, TAM-Nutzungsart, TAM-Bestand, TAM-Kennzahlen. Vollmachten zeigt nur die Fehlermeldung. Beispiele mit Treffern folgen, wenn die jeweilige Ansicht gebaut wird.
 - [ ] **4. Machbarkeit:** Mini-Script in Chrome und Safari: Anzeige, Schriften, REST-Login, V.1-Abruf. *Fertig, wenn* alle vier belegt sind oder der Datenzugriff angepasst ist.
+  - Stand: Probe-Script in `probe/` gebaut (`npm run build:probe`). Auf einem lokalen Nachbau mit der CSP von HI-Tier funktionieren Anzeige und Schriften in Chrome und Safari, V.1-Abruf und REST-Login gegen nachgestellte Antworten in Safari. Offen ist der Lauf auf der echten Seite in beiden Browsern.
 - [ ] **5. Testumgebung:** Zugang zu `HitTest`/`HitTest3` klären, Nutzung bei hit@hi-tier.de anfragen (Text von mir, Versand durch dich). *Fertig, wenn* der Testweg für Meldungen feststeht.
+  - Gefunden: `HitTest` und `HitTest3` (mit REST) stehen laut [Hilfe zum Testzugang](https://www3.hi-tier.de/HitTest/hilfe/testzug.asp) jedem offen, mit veröffentlichten Testbetrieben. Echte Meldungen sind dort nicht möglich. Eine Anfrage ist für das Testen nicht nötig. Offen ist, ob eine Testmeldung dort durchläuft.
 ### Gerüst
 - [ ] **6. Klickbarer Entwurf:** Login, Heute, Tiere, Abgang melden. *Fertig, wenn* du das Design freigibst.
 - [ ] **7. Designsystem:** Farben, Schrift, Ohrmarke, Felder, Tabelle, Dialog. *Fertig, wenn* Tastatur- und Kontrastprüfung bestehen.
