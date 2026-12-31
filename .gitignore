@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.idea/
+.DS_Store
+*.local
+.env*
+# Rohdaten aus HI-Tier duerfen nie ins Repo
+/raw/

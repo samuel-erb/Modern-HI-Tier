@@ -1,0 +1,28 @@
+{
+  "name": "hi-tier-neu",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Neue Oberfläche für das HI-Tier-Meldeprogramm als Userscript",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check:privacy": "node scripts/check-privacy.mjs",
+    "check": "npm run typecheck && npm run test && npm run check:privacy && npm run build"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-monkey": "^9.0.1",
+    "vitest": "^5.1.2"
+  }
+}

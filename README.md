@@ -1,0 +1,38 @@
+# HI-Tier neu
+
+Version 0.0.1
+
+Eine neue Oberfläche für das HI-Tier-Meldeprogramm V.1 (`https://www3.hi-tier.de/HitCom/`). Sie läuft als Userscript im
+Browser und verändert das Original-HTML nicht. Es gibt keinen eigenen Server.
+
+Inoffizielles Projekt, nicht mit HI-Tier oder dem Bay. StMELF verbunden.
+
+## Stand
+
+Im Aufbau. Das Script zeigt bisher nur einen Hinweis, dass es geladen ist. Die nächsten Schritte stehen in
+[docs/PLAN.md](docs/PLAN.md).
+
+## Entwickeln
+
+Voraussetzung ist Node.js 24.
+
+| Befehl | Zweck |
+| --- | --- |
+| `npm install` | Abhängigkeiten installieren |
+| `npm run check` | Typen, Tests, Datenschutzprüfung und Build |
+| `npm run build` | `dist/hi-tier.user.js` erzeugen |
+
+Zum Ausprobieren `dist/hi-tier.user.js` in Tampermonkey oder Userscripts (Safari) einfügen.
+
+## Datenschutz
+
+Echte Ohrmarken, Betriebsnummern, Namen und Adressen gehören nicht ins Repo. `npm run check:privacy` erkennt Ohrmarken und
+Betriebsnummern, aber keine Namen oder Adressen. Erlaubte Testnummern stehen in `scripts/privacy.mjs`.
+
+## Tech Stack
+
+TypeScript, React, Vite mit `vite-plugin-monkey`, Vitest.
+
+## Changelog
+
+Siehe [CHANGELOG.md](CHANGELOG.md).

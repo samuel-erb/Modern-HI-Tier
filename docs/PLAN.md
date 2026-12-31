@@ -1,0 +1,99 @@
+# HI-Tier neu gedacht: Anforderungen, Systemdesign und Arbeitsplan
+
+## 1. Ziel und Grenzen
+- Eine eigenständige React-App ersetzt Login und alles dahinter in **V.1** (`www3.hi-tier.de/HitCom/`). V.1 bestimmt, was die App können muss.
+- Altes HTML/CSS wird weder umgebaut noch umgestylt. Die App liegt als eigene Oberfläche darüber und holt oder sendet Daten im Hintergrund.
+- Öffentliche Seiten bleiben unberührt. Es gibt keinen eigenen Server, kein Tracking und keine gespeicherte PIN.
+- Zielgruppe zuerst: Rinderhalter (dein Zugang). Schweine, Schafe/Ziegen und Behördenrollen sind in deinem Zugang nicht sichtbar und deshalb nicht Teil des Plans.
+- **Keine Funktion geht verloren:** Was noch nicht neu gebaut ist, öffnet die App in der klassischen Ansicht.
+
+## 2. Was ich gefunden habe
+- Rund 100 Seiten sind erfasst: Hauptmenü, vier Untermenüs, alle Formulare mit Feldern und Buttons, dazu zehn Varianten, die nicht im Menü stehen.
+- V.1 besteht aus klassischen Formularen (`POST`, meist Knopf `cmdSubmit`: Einfügen, Ändern, Stornieren, Suchen). Viele enthalten ein verstecktes Feld `txtIDcatcher`, das vermutlich frisch geladen werden muss.
+- Eine offizielle REST-Schnittstelle (`/HitCom3/api`) kann lesen, melden, ändern und stornieren. Felder, Pflichtangaben und Codes sind ohne Login abrufbar (getestet mit GEBURT und ZUGANG).
+- Die Sicherheitsregeln (CSP) erlauben nur Inhalte der eigenen Domain. Code, Icons und Schriften müssen also ins Script.
+- **Noch nicht gesehen:** Ergebnislisten, Fehlermeldungen und Tabellen, die erst nach „Anzeigen“ erscheinen. Das klärt Schritt 3.
+
+## 3. Funktionsumfang (Anforderungen)
+- **Zugang:** Anmelden (auch Mitbenutzer), Abmelden, Benutzer wechseln, PIN vergessen/ändern, Timeout, Profil, bestätigte Mailadresse.
+- **Rinder melden:** Geburt, Zugang, Abgang, Zu-/Abgang kombiniert, Tod, Export, Zugang+Export, Transit, Umbuchen zwischen Betrieben. Jeweils mit Ändern und Stornieren, soweit V.1 es anbietet.
+- **Ohrmarken:** nachprägen, offene Marken, Serien mit Verbrauch, Serien sperren.
+- **Tiere und Bestand:** Bestandsregister (alle Formen, GVE, Anforderung per E-Mail, Betriebsstätten), Einzeltier, Kalbungen, eigene Tierdaten, Ersterfassung, Lebensmittelketteninfo.
+- **Kontrolle:** Meldungsübersichten, heutiges Protokoll, VVVO-Vorgänge, Fristüberschreitungen.
+- **Arzneimittel (TAM):** Nutzungsart, Erklärung, Versicherung, Bestand (auch aus Rinder- und Schweinemeldungen), Verwendung, Nullmeldung, Therapiehäufigkeit, TAM-Profil, alle Übersichten.
+- **Gesundheit:** Gesundheitsregister, Status (BVD, BHV1, BTV-8 u. a.), Untersuchungsanträge samt PDF, Ergebnisse, Impfliste/-blatt/-aufträge, Veterinärverfahren, Mortalität.
+- **Betrieb:** Stammdaten, Produktionsrichtung, HIT-Register-Einverständnis, Datenfreigabe, Vollmachten, Vordrucke.
+- **Werkzeuge:** Massenmeldung und -abfrage per Datei, Kollektionen, Schlüssel- und Plausilisten, Amtsadressen, Befehlsprotokoll, Neuigkeiten, Hilfe, Suche.
+- **Altfälle:** Milchbeihilfen 2016/17, Prämienanträge bis 2005, Molkerei-Menü. Sie bleiben über „Alle Funktionen“ in der klassischen Ansicht erreichbar.
+
+## 4. Neuer Ablauf (UX)
+- **Vom Tier aus denken:** Tiere auswählen, dann „Abgang melden“. Heute wählt man erst ein Formular und tippt dann Ohrmarken ab.
+- **Navigation mit sechs Bereichen:** Heute, Tiere, Melden, Arzneimittel, Gesundheit, Betrieb. Dazu eine Suche (⌘K) für Tiere und jede Funktion, auch mit den alten Namen.
+- **Heute:** offene Vorgänge, Entwürfe, Fristen und Neuigkeiten statt einer Linkliste.
+- **Melden:** Angaben machen, prüfen, senden, Beleg erhalten. Ein oder viele Tiere nutzen denselben Ablauf, er ersetzt Einzel- und Tabellenformular.
+- **Laws of UX als Regeln:** Ohrmarken in jeder Schreibweise annehmen (Postel), Rasse und Betrieb vorschlagen (Tesler), höchstens eine Hauptaktion pro Ansicht (Hick, Von Restorff), Rückmeldung unter 400 ms (Doherty), Entwürfe sichtbar halten (Zeigarnik), klarer Abschluss mit Beleg (Peak-End), Ziele ab 44 px (Fitts), gewohnte Muster und Rückweg zur klassischen Ansicht (Jakob).
+
+## 4a. Einstellungen
+- **Meine Rassen:** Auswahlfelder zeigen nur die Rassen des Betriebs, die Standardrasse steht oben und ist vorausgewählt. V.1 zeigt heute jedes Mal rund 100 Einträge.
+- **Erster Start:** Die App schlägt die Rassen aus dem aktuellen Bestand vor, du bestätigst nur noch.
+- **„Weitere hinzufügen“** steht am Ende jeder Rassenauswahl und öffnet „Meine Rassen“ mit Suche über die amtliche Liste. Danach geht es zurück ins Formular: Eingaben bleiben erhalten, die neue Rasse ist gewählt.
+- **Entfernen** blendet eine Rasse nur aus der Auswahl aus. Vorhandene Tiere und Meldungen ändern sich nicht.
+- **Gleiches Muster für andere lange Listen:** Handelspartner (Händler, Schlachthof, Viehhalter mit eigenem Namen statt Nummer), Exportländer, Tierarzt, Labor, Arzneimittel und Impfstoffe.
+- **Melden:** Standarddatum (heute, gestern, leer), erweiterte Geburtsangaben ein- oder ausblenden, nächste freie Ohrmarke vorschlagen.
+- **Tiere:** Startfilter, Sortierung, sichtbare Spalten, Anzeige als letzte fünf Ziffern oder ganze Ohrmarke, Stallnummer und Tiername.
+- **Heute:** Welche Bereiche erscheinen und wie viele Tage vorher an Fristen erinnert wird (nur sichtbar, solange die App offen ist).
+- **Darstellung:** Schriftgröße, hell/dunkel/automatisch, große Tasten für den Stall, bevorzugtes Downloadformat.
+- **HI-Tier-Profil:** Timeout, PIN, Mailadresse und TAM-Profil stehen getrennt darunter, weil sie bei HI-Tier selbst gespeichert werden.
+- **Nicht abschaltbar:** die Prüfung vor dem Senden und die Bestätigung beim Stornieren.
+
+## 5. Designrichtung
+- **Erkennungsmerkmal:** Jedes Tier erscheint als gelbe Ohrmarke mit großen letzten fünf Ziffern, so wie man es im Stall abliest. Sonst bleibt alles ruhig.
+- **Farben:** Stallweiß `#F3F6F5`, Fläche `#FFFFFF`, Tinte `#16241F`, Weidegrün `#1F6B4A` (Aktionen), Ohrmarkengelb `#FFC91F` (nur Tiere), Warnrot `#B3261E`. Status immer mit Text und Symbol.
+- **Schrift:** Atkinson Hyperlegible Next für Text (Ziffern gut unterscheidbar), Barlow Condensed nur für Ohrmarken.
+- **Aufbau:** linksbündig. Am Desktop Navigation, Liste und Detail nebeneinander, am Handy untere Leiste und eine Spalte. WCAG 2.2 AA, volle Tastaturbedienung.
+
+## 6. Systemdesign
+- **Technik:** TypeScript, React, Vite mit `vite-plugin-monkey`, TanStack Query/Table, Zod, Vitest, Playwright. Ergebnis ist eine einzige `hi-tier.user.js` für Tampermonkey und Userscripts (Safari).
+- **Einbindung:** aktiv nur auf `/HitCom/`, eigener Shadow-DOM-Bereich über der inaktiven Originalseite, eigene Navigation ohne Neuladen.
+- **Schichten:** Oberfläche → Fachlogik (Geburt, Abgang …) → Datenzugriff mit zwei austauschbaren Adaptern.
+- **Datenzugriff, drei Wege geprüft:**
+  - Nur V.1-Formulare: deckt alles ab, hängt aber komplett am alten HTML.
+  - Nur REST: saubere Daten, aber PDFs, Anträge und Teile von TAM sind darin nicht belegt.
+  - **Empfehlung, beides:** REST für Tiere und Kernmeldungen, V.1-Formulare für den Rest. Preis: Beim Login werden zwei Sitzungen geöffnet.
+- **Sitzung:** Die PIN geht einmal direkt an HI-Tier und wird danach verworfen. Der REST-Sitzungsschlüssel liegt nur im Tab und wird beim Abmelden gelöscht.
+- **Einstellungen speichern:** im Speicher des Userscripts auf diesem Gerät, getrennt je Betrieb. Umzug auf ein anderes Gerät per Export/Import-Datei, kein automatischer Abgleich.
+- **Sicher melden:** Vor dem Senden immer eine Zusammenfassung, Stornieren nur mit Bestätigung. Bei unklarer Antwort nie automatisch wiederholen, sondern in der Meldungsübersicht nachsehen.
+- **Wenn HI-Tier sich ändert:** Unerwartete Seiten führen zu einem klaren Hinweis und zur klassischen Ansicht, nie zu geratenen Daten.
+
+## 7. Arbeitsschritte (je Schritt testen, abhaken, committen)
+### Grundlage
+- [x] **1. Projekt und Doku:** Git, Vite-Projekt, `docs/`, README, Changelog. *Fertig, wenn* Build und Tests laufen und keine echten Betriebsdaten im Repo liegen.
+- [ ] **2. Funktionskatalog:** jede V.1-Seite mit Feldern, Aktionen, neuem Ort und Status. *Fertig, wenn* jeder Menülink genau einen Eintrag hat.
+- [ ] **3. Antworten erfassen:** mit deinem Login lesende Abfragen („Anzeigen“, „Suchen“) ausführen und anonymisiert als Testdaten ablegen. *Fertig, wenn* jede Kernliste ein Beispiel hat.
+- [ ] **4. Machbarkeit:** Mini-Script in Chrome und Safari: Anzeige, Schriften, REST-Login, V.1-Abruf. *Fertig, wenn* alle vier belegt sind oder der Datenzugriff angepasst ist.
+- [ ] **5. Testumgebung:** Zugang zu `HitTest`/`HitTest3` klären, Nutzung bei hit@hi-tier.de anfragen (Text von mir, Versand durch dich). *Fertig, wenn* der Testweg für Meldungen feststeht.
+### Gerüst
+- [ ] **6. Klickbarer Entwurf:** Login, Heute, Tiere, Abgang melden. *Fertig, wenn* du das Design freigibst.
+- [ ] **7. Designsystem:** Farben, Schrift, Ohrmarke, Felder, Tabelle, Dialog. *Fertig, wenn* Tastatur- und Kontrastprüfung bestehen.
+- [ ] **8. App-Hülle:** Navigation, Suche, „Alle Funktionen“, klassische Ansicht. *Fertig, wenn* jede Funktion aus dem Katalog erreichbar ist.
+- [ ] **9. Datenzugriff:** beide Adapter, Zeichensatz, Fehlertexte. *Fertig, wenn* Tests mit den Daten aus Schritt 3 bestehen.
+- [ ] **10. Login und Sitzung:** auch Mitbenutzer, PIN vergessen, Ablaufwarnung. *Fertig, wenn* An-/Abmelden klappt und keine PIN gespeichert ist.
+- [ ] **11. Einstellungen:** Bereich, Rassenverwaltung, „Weitere hinzufügen“ mit Rückweg, Sicherung. *Fertig, wenn* eine neue Rasse aus einem Formular heraus angelegt werden kann, danach dort ausgewählt ist und keine Eingabe verloren geht.
+### Kernfunktionen
+- [ ] **12. Tiere:** Bestand, Filter, Einzeltier, Kalbungen, Export. *Fertig, wenn* Anzahl und Daten mit V.1 übereinstimmen.
+- [ ] **13. Heute und Kontrolle:** Vorgänge, Meldungsübersicht, Fristen, Neuigkeiten. *Fertig, wenn* die Listen V.1 entsprechen.
+- [ ] **14. Meldeablauf mit Zugang/Abgang:** einzeln, mehrere, Umbuchung, Ändern, Storno. *Fertig, wenn* alle Fälle im Testweg aus Schritt 5 bestehen.
+- [ ] **15. Geburt und Ohrmarken.** *Fertig, wenn* alle Felder der erweiterten Form vorhanden und getestet sind.
+- [ ] **16. Tod, Export, Transit.** *Fertig, wenn* alle Todesarten und Ländercodes getestet sind.
+- [ ] **17. Version 0.1 im Alltag:** *Fertig, wenn* du eine echte Meldung selbst geprüft und gesendet hast.
+### Volle Abdeckung
+- [ ] **18. Arzneimittel.** *Fertig, wenn* ein Halbjahr samt Nullmeldung vollständig bearbeitet werden kann.
+- [ ] **19. Gesundheit.** *Fertig, wenn* Status, Anträge, Impfungen und PDFs funktionieren.
+- [ ] **20. Betrieb und Profil.** *Fertig, wenn* alle Angaben und Vollmachten bearbeitet werden können.
+- [ ] **21. Werkzeuge:** Dateien, Kollektionen, Listen. *Fertig, wenn* Up- und Downloads V.1 entsprechen.
+- [ ] **22. Abschluss 1.0:** Katalog, Barrierefreiheit, Handy, Installation. *Fertig, wenn* keine Funktion ohne neuen oder klassischen Weg bleibt.
+
+## 8. Entscheidungen
+- **Datenzugriff:** REST für Tiere und Kernmeldungen, V.1-Formulare für den Rest (mit dem Start am 31.12.2026 freigegeben).
+- **Lesende Abfragen:** für Schritt 3 freigegeben. Meldungen, Änderungen und Stornos bleiben ausgeschlossen.
+- **Offen:** Darf der Next.js-Abschnitt aus `AGENTS.md` entfernt werden?
