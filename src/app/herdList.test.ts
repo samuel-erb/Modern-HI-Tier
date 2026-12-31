@@ -26,5 +26,5 @@ test.each([
 
 test('exports a CSV file', () => {
   const csv = toCsv([HERD[0]!], () => 'Fleck"vieh');
-  expect(csv.split('\r\n')[1]).toBe('"DE 09 000 00002";"01.12.2024";"W";"FL";"Fleck""vieh";"";"01.12.2024"');
+  expect(csv.split('\r\n')[1]).toBe('"DE 09 000 00002";"01.12.2024";"W";"FL";"Fleck""vieh";"";"01.12.2024";"";""');
 });

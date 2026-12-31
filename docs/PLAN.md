@@ -114,6 +114,8 @@
 - [ ] **19. Gesundheit.** *Fertig, wenn* Status, Anträge, Impfungen und PDFs funktionieren.
 - [ ] **20. Betrieb und Profil.** *Fertig, wenn* alle Angaben und Vollmachten bearbeitet werden können.
 - [ ] **21. Werkzeuge:** Dateien, Kollektionen, Listen. *Fertig, wenn* Up- und Downloads V.1 entsprechen.
+- [x] **18a. Alter und Kalbungen (Wunsch vom 31.12.2026).** *Fertig, wenn* Tierliste und Tierseite Alter, Zahl der Kälber und letzte Kalbung zeigen.
+  - Die Daten der Liste kommen aus dem Bestandsregister „Kurzform mit Kalbedaten“, also ohne Abfrage je Tier. Es zählt Kalbungen, Zwillinge also einmal. Die Zahl der Kälber stammt aus den Geburtsmeldungen zur Mutter. Kennt das Register mehr Kalbungen, als der Betrieb dort sehen darf, steht „mindestens“ davor.
 - [ ] **21a. Ohrmarke scannen und Geburt vom Tier aus melden:** *Fertig, wenn* ein Scan am Handy die Seite des Tiers öffnet und sich von der Seite einer Kuh aus eine Geburt mit ihr als Mutter vorbereiten lässt, bei der ein Scan die Ohrmarke des Kalbs einträgt.
   - **Scannen (nur am Handy):** „Ohrmarke scannen“ öffnet die Kamera. Erkannt wird die Nummer, danach erscheint die Tierseite. Bei unsicherer Erkennung zeigt die App die Nummer zur Bestätigung, von Hand eintippen geht immer. Bilder bleiben auf dem Gerät.
   - **Kalbsmarke scannen:** Im Geburtsformular füllt ein Scan das Feld für die Ohrmarke des Kalbs. Die übrigen Eingaben bleiben erhalten, und die Nummer lässt sich vor dem Senden prüfen und ändern.

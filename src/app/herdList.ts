@@ -41,8 +41,8 @@ export function select(animals: Animal[], { query, sex, breed, order }: Filter):
 export const toCsv = (animals: Animal[], breedName: (code: string) => string): string =>
   '\uFEFF' +
   [
-    ['Ohrmarke', 'Geburtsdatum', 'Geschlecht', 'Rasse', 'Rassename', 'Mutter', 'Zugang'],
-    ...animals.map((a) => [a.earTag, a.born, a.sex, a.breed, breedName(a.breed), a.mother, a.arrived]),
+    ['Ohrmarke', 'Geburtsdatum', 'Geschlecht', 'Rasse', 'Rassename', 'Mutter', 'Zugang', 'Kalbungen', 'Letzte Kalbung'],
+    ...animals.map((a) => [a.earTag, a.born, a.sex, a.breed, breedName(a.breed), a.mother, a.arrived, String(a.calvings ?? ''), a.lastCalving ?? '']),
   ]
     .map((row) => row.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(';'))
     .join('\r\n');

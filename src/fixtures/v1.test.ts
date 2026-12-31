@@ -21,7 +21,7 @@ const animalRows = (name: string) =>
   );
 
 test.each([
-  ['herd', 14],
+  ['herd', 16],
   ['herd-health', 16],
   ['reports', 6],
   ['ear-tags-open', 5],

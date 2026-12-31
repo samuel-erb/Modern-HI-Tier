@@ -5,7 +5,7 @@ import { openPage } from './openPage';
 
 const MENU = '<a href="logoff.asp">Abmelden</a>';
 const FORM = `${MENU}<form action="bestreg.asp" method="POST"><input name="txtAnzeigeBnr12" value="09 000 000 0001">
-  <input name="txtAnzeigeVon"><input name="txtAnzeigeBis"><input type="radio" name="radBRForm" value="0"><input type="radio" name="radBRComp" value="0">
+  <input name="txtAnzeigeVon"><input name="txtAnzeigeBis"><input type="radio" name="radBRForm" value="5"><input type="radio" name="radBRComp" value="0">
   <input type="submit" name="cmdSubmit" value="Anzeigen"></form>`;
 const HERD = readFileSync('src/fixtures/v1/herd.html', 'utf8');
 const ANIMAL = readFileSync('src/fixtures/v1/animal.html', 'utf8');
@@ -43,6 +43,24 @@ test('finds an animal, shows its life and keeps the filter on the way back', asy
   await expect(page.getByRole('listitem').filter({ hasText: 'DE 09 000 00021' })).toContainText('12.09.2023, männlich, Braunvieh');
   await page.goBack();
   await expect(rows(page)).toHaveCount(1);
+});
+
+test('shows the age and the calvings', async ({ page }) => {
+  await page.clock.setFixedTime('2026-12-31T12:00:00');
+  await open(page);
+  const cow = rows(page).filter({ has: page.getByRole('checkbox', { name: 'DE 09 000 00007 auswählen' }) });
+  await expect(cow).toContainText('2 Jahre, 8 Monate');
+  await expect(cow).toContainText('2zuletzt 20.04.2026');
+  await cow.getByRole('link').click();
+  const fact = (name: string) => page.locator('dt').filter({ hasText: name }).locator('+ dd');
+  await expect(fact('Alter')).toHaveText('2 Jahre, 8 Monate');
+  await expect(fact('Kälber')).toHaveText('2');
+  await expect(fact('Letzte Kalbung')).toHaveText('20.04.2026vor 8 Monaten');
+  await page.goBack();
+  await page.getByRole('radio', { name: 'Männlich' }).check();
+  await rows(page).getByRole('link').first().click();
+  await expect(fact('Alter')).toBeVisible();
+  await expect(fact('Kälber')).toHaveCount(0);
 });
 
 test('an address with the numeric notation finds the animal in the herd', async ({ page }) => {

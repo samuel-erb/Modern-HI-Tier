@@ -5,7 +5,7 @@ import { openPage } from './openPage';
 
 const MENU = '<a href="logoff.asp">Abmelden</a>';
 const HERD_FORM = `${MENU}<form action="bestreg.asp" method="POST"><input name="txtAnzeigeBnr12" value="09 000 000 0001">
-  <input name="txtAnzeigeVon"><input name="txtAnzeigeBis"><input type="radio" name="radBRForm" value="0"><input type="radio" name="radBRComp" value="0">
+  <input name="txtAnzeigeVon"><input name="txtAnzeigeBis"><input type="radio" name="radBRForm" value="5"><input type="radio" name="radBRComp" value="0">
   <input type="submit" name="cmdSubmit" value="Anzeigen"></form>`;
 const HERD = readFileSync('src/fixtures/v1/herd.html', 'utf8');
 const FORM = `${MENU}<form action="l_nachb.asp" method="POST"><input name="txtNachbLom"><input type="hidden" name="txtKeyL">

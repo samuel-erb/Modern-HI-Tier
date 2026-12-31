@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { type AnimalDetails, type HealthStatus, loadAnimal, loadCalvings } from '../data/animal';
+import { type AnimalDetails, type Calving, type HealthStatus, loadAnimal, loadCalvings } from '../data/animal';
 import { type Code, loadCodes } from '../data/codes';
+import { timeSpan } from '../data/dates';
 import { type Animal, loadHerd } from '../data/herd';
 import { EarTag } from '../design/EarTag';
 import { Choice, Field, Select } from '../design/Field';
 import { earTagKey } from '../design/parseEarTag';
 import { useBreeds } from './Breeds';
+import { calvingFacts } from './calvingFacts';
 import { download } from './download';
 import { animalHash, type Filter, type Order, present, select, type Sex, toCsv } from './herdList';
 import { exitHash } from './ExitFlow';
-import { Pending, useLoaded } from './Loaded';
+import { type Loaded, Pending, useLoaded } from './Loaded';
 import { movementHash } from './movementInput';
 import { replacementHash } from './ReplacementFlow';
 
@@ -141,6 +143,9 @@ function HerdList({ animals, filter, onFilter }: { animals: Animal[]; filter: Fi
                 Rasse
               </th>
               <th scope="col" className="wide-only">
+                Kalbungen
+              </th>
+              <th scope="col" className="wide-only">
                 Zugang
               </th>
             </tr>
@@ -165,9 +170,16 @@ function HerdList({ animals, filter, onFilter }: { animals: Animal[]; filter: Fi
                     <EarTag number={animal.earTag} />
                   </a>
                 </th>
-                <td>{animal.born || <span className="muted">unbekannt</span>}</td>
+                <td>
+                  {animal.born || <span className="muted">unbekannt</span>}
+                  <span className="second-line">{timeSpan(animal.born)}</span>
+                </td>
                 <td className="wide-only">{sexName(animal.sex)}</td>
                 <td className="wide-only">{nameOf(animal.breed)}</td>
+                <td className="wide-only">
+                  {animal.calvings}
+                  {animal.lastCalving && <span className="second-line">zuletzt {animal.lastCalving}</span>}
+                </td>
                 <td className="wide-only">{animal.arrived}</td>
               </tr>
             ))}
@@ -190,6 +202,13 @@ function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
   const { nameOf } = useBreeds();
   const known = herd.find(({ earTag }) => earTagKey(earTag) === tag);
   const animal = known ?? details.value;
+  const hasCalvings = animal !== undefined && (animal.sex === 'W' || (known?.calvings ?? 0) > 0);
+  const calvings = useLoaded<Calving[]>(`${tag}-${hasCalvings}`, async () => (hasCalvings ? loadCalvings(tag) : []));
+  const facts = calvings.value && calvingFacts(known, calvings.value);
+  const last = facts?.last ?? known?.lastCalving;
+  // An animal that died does not get any older.
+  const died = known ? undefined : details.value?.life.find(({ kind }) => /^(TOD|SCHLACHT)/.test(kind))?.date;
+  const age = animal && timeSpan(animal.born, died);
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     title.current?.closest('main')?.scrollTo(0, 0);
@@ -210,10 +229,31 @@ function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
           <dl className="facts">
             <dt>Geboren</dt>
             <dd>{animal.born || 'unbekannt'}</dd>
+            {age && (
+              <>
+                <dt>{died ? 'Alter beim Tod' : 'Alter'}</dt>
+                <dd>{age}</dd>
+              </>
+            )}
             <dt>Geschlecht</dt>
             <dd>{sexName(animal.sex) || 'unbekannt'}</dd>
             <dt>Rasse</dt>
             <dd>{nameOf(animal.breed) || 'unbekannt'}</dd>
+            {hasCalvings && (
+              <>
+                <dt>Kälber</dt>
+                <dd>{facts?.calves ?? (calvings.error ? 'unbekannt' : 'wird geladen …')}</dd>
+              </>
+            )}
+            {last && (
+              <>
+                <dt>Letzte Kalbung</dt>
+                <dd>
+                  {last}
+                  {timeSpan(last) && <span className="second-line">vor {timeSpan(last)?.replace(/(Tag|Monat|Jahr)e\b/g, '$1en')}</span>}
+                </dd>
+              </>
+            )}
             {known?.mother && (
               <>
                 <dt>Mutter</dt>
@@ -272,13 +312,12 @@ function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
           )}
         </>
       )}
-      {animal?.sex === 'W' && <Calvings tag={tag} />}
+      {hasCalvings && <Calvings calvings={calvings} />}
     </article>
   );
 }
 
-function Calvings({ tag }: { tag: string }) {
-  const calvings = useLoaded(tag, () => loadCalvings(tag));
+function Calvings({ calvings }: { calvings: Loaded<Calving[]> }) {
   const { nameOf } = useBreeds();
   return (
     <>
