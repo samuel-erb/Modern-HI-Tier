@@ -163,7 +163,13 @@ export function ReplacementFlow({ earTag }: { earTag: string }) {
               Bestellung stornieren
             </button>
           }
-          links={<a href={animalHash(draft.earTag)}>Zum Tier</a>}
+          links={
+            <>
+              <a href={animalHash(draft.earTag)}>Zum Tier</a>
+              {/* Some regional offices only accept orders by mail, which only the classic form can prepare. */}
+              {sending.state === 'failed' && <a href="l_nachb.asp">Klassisches Formular öffnen</a>}
+            </>
+          }
         >
           {summary}
         </SendResult>

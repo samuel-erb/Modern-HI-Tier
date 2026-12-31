@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Cell } from '../data/v1Page';
 import { cancelBirth } from '../data/births';
+import { cancelExit, type ExitKind } from '../data/exits';
 import { cancelMovement, type Direction } from '../data/movements';
 import { isLate, type Issue, loadIssues, loadNews, loadReports, type NewsItem, type Report } from '../data/today';
 import { Choice } from '../design/Field';
@@ -8,6 +9,7 @@ import { linkFromV1 } from './address';
 import { birthHash } from './birthInput';
 import { type Cancellable, CancelReport } from './CancelReport';
 import { animalHash } from './herdList';
+import { exitHash } from './ExitFlow';
 import { Pending, useLoaded } from './Loaded';
 import { movementHash } from './movementInput';
 
@@ -36,10 +38,14 @@ const REPORTS: Record<string, string> = { GEBURT: 'Geburt', ZUGANG: 'Zugang', AB
 
 const DIRECTIONS: Record<string, Direction> = { Zugänge: 'arrival', Abgänge: 'departure' };
 
+const EXITS: Record<string, ExitKind> = { Todesmeldungen: 'death', 'Export/Versendungsmeldungen': 'export' };
+
 /** What is needed to cancel a report, undefined for kinds the app cannot cancel yet */
 function cancellable({ kind, earTag, date }: Report): Cancellable | undefined {
   const name = KINDS[kind] ?? kind;
   if (kind === 'Geburten') return { name, earTag, date, cancel: () => cancelBirth(earTag), again: birthHash() };
+  const exit = EXITS[kind];
+  if (exit) return { name, earTag, date, cancel: () => cancelExit({ kind: exit, earTag, date }), again: exitHash(exit, earTag) };
   const direction = DIRECTIONS[kind];
   return direction && {
     name,

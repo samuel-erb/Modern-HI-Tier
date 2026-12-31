@@ -8,6 +8,7 @@ import { earTagKey } from '../design/parseEarTag';
 import { useBreeds } from './Breeds';
 import { download } from './download';
 import { animalHash, type Filter, type Order, present, select, type Sex, toCsv } from './herdList';
+import { exitHash } from './ExitFlow';
 import { Pending, useLoaded } from './Loaded';
 import { movementHash } from './movementInput';
 import { replacementHash } from './ReplacementFlow';
@@ -228,6 +229,9 @@ function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
         <div className="row">
           <a className="button-secondary" href={movementHash('departure', [known.earTag])}>
             Abgang melden
+          </a>
+          <a className="button-secondary" href={exitHash('death', known.earTag)}>
+            Tod oder Verlust melden
           </a>
           <a className="button-secondary" href={replacementHash(known.earTag)}>
             Ohrmarke nachbestellen

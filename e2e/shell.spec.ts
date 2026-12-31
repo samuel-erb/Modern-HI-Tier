@@ -108,7 +108,7 @@ test('test system is labelled and links stay inside it', async ({ page }) => {
   await expect(label).toHaveCount(1);
   await page.setViewportSize({ width: 360, height: 740 });
   await expect(label).toHaveCount(1);
-  await expect(page.getByRole('link', { name: 'Tod oder Verlust', exact: true })).toHaveAttribute('href', '/HitTest/l_tod.asp');
+  await expect(page.getByRole('link', { name: 'Offene Vorgänge', exact: true })).toHaveAttribute('href', /^\/HitTest\//);
 });
 
 test('everything fits the width of a phone', async ({ page }) => {

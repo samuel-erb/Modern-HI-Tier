@@ -10,9 +10,10 @@ import { Animals } from './Animals';
 import { BirthFlow } from './BirthFlow';
 import { birthHash, readBirthHash } from './birthInput';
 import { ReplacementFlow, readReplacementHash } from './ReplacementFlow';
+import { ExitFlow, exitHash, readExitHash } from './ExitFlow';
 import { MovementFlow } from './MovementFlow';
 import { movementHash, readMovementHash } from './movementInput';
-import { FeatureLink, FeatureList } from './FeatureList';
+import { FeatureList } from './FeatureList';
 import { FullScreen } from './FullScreen';
 import { Search } from './Search';
 import { Settings } from './Settings';
@@ -21,7 +22,6 @@ import { Today } from './Today';
 const AREAS: readonly Area[] = ['Heute', 'Tiere', 'Melden', 'Arzneimittel', 'Gesundheit', 'Betrieb'];
 const SECONDARY_AREAS: readonly Area[] = ['Einstellungen', 'Hilfe'];
 const ALL_AREAS = [...AREAS, ...SECONDARY_AREAS];
-const QUICK_ACTIONS = ['death', 'export'];
 
 const NEW_ACTIONS = (
   <>
@@ -33,6 +33,12 @@ const NEW_ACTIONS = (
     </li>
     <li>
       <a href={movementHash('arrival')}>Zugang</a>
+    </li>
+    <li>
+      <a href={exitHash('death')}>Tod oder Verlust</a>
+    </li>
+    <li>
+      <a href={exitHash('export')}>Export</a>
     </li>
   </>
 );
@@ -72,6 +78,8 @@ function Content({ view }: { view: View }) {
   if (movement) return <MovementFlow key={hash} {...movement} />;
   const birth = readBirthHash(hash);
   if (birth) return <BirthFlow key={hash} {...birth} />;
+  const exit = readExitHash(hash);
+  if (exit) return <ExitFlow key={hash} {...exit} />;
   const replacement = readReplacementHash(hash);
   if (replacement) return <ReplacementFlow key={hash} {...replacement} />;
   if (view === 'Alle Funktionen') {
@@ -97,11 +105,6 @@ function Content({ view }: { view: View }) {
           <h2>Etwas melden</h2>
           <ul className="quick-actions">
             {NEW_ACTIONS}
-            {QUICK_ACTIONS.map((id) => (
-              <li key={id}>
-                <FeatureLink feature={catalog.find((feature) => feature.id === id)!} />
-              </li>
-            ))}
           </ul>
         </section>
       )}
