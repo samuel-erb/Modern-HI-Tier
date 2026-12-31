@@ -96,4 +96,3 @@
 ## 8. Entscheidungen
 - **Datenzugriff:** REST für Tiere und Kernmeldungen, V.1-Formulare für den Rest (mit dem Start am 31.12.2026 freigegeben).
 - **Lesende Abfragen:** für Schritt 3 freigegeben. Meldungen, Änderungen und Stornos bleiben ausgeschlossen.
-- **Offen:** Darf der Next.js-Abschnitt aus `AGENTS.md` entfernt werden?

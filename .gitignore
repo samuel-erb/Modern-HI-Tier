@@ -7,3 +7,4 @@ coverage/
 .env*
 # Rohdaten aus HI-Tier duerfen nie ins Repo
 /raw/
+AGENTS.md
