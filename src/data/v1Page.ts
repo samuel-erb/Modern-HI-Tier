@@ -65,3 +65,19 @@ export function readRows<Column extends string>(doc: Document, columns: readonly
   if (isEmptyResult(readNotices(doc))) return [];
   throw new HitError('unexpected', [], `list not found: ${columns.join(', ')}`);
 }
+
+/**
+ * HI-Tier fills forms with earlier input, even when coming from the menu.
+ * Everything visible is emptied, so nothing is sent that the user did not see. Fields in "keep" stay.
+ */
+export function emptied(form: HTMLFormElement | null | undefined, keep: string[] = []): Record<string, string | null> {
+  const values: Record<string, string | null> = {};
+  for (const field of form?.elements ?? []) {
+    if (field instanceof HTMLSelectElement) values[field.name] = field.options[0]?.value ?? '';
+    else if (field instanceof HTMLTextAreaElement) values[field.name] = '';
+    else if (field instanceof HTMLInputElement && field.type === 'text') values[field.name] = '';
+    else if (field instanceof HTMLInputElement && (field.type === 'radio' || field.type === 'checkbox')) values[field.name] = null;
+  }
+  for (const name of keep) delete values[name];
+  return values;
+}

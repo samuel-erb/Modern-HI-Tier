@@ -5,6 +5,8 @@ import { markActivity } from './session';
 import { isSignInPage, readNotices } from './v1Page';
 import { decode, encodeForm } from './windows1252';
 
+type Values = Record<string, string | null>;
+
 /** Buttons that only display data. Everything else is refused, so a query can never change anything. */
 const READ_BUTTONS = ['Anzeigen', 'Daten anzeigen', 'Suchen', 'Zählen'] as const;
 export type ReadButton = (typeof READ_BUTTONS)[number];
@@ -78,7 +80,7 @@ export function enqueue<T>(task: () => Promise<T>): Promise<T> {
  * HI-Tier remembers the page opened last and returns an empty form if it is opened again directly.
  * So each query comes from the menu, and queries run one after the other.
  */
-export const queryV1 = (page: string, button: ReadButton, values: Record<string, string | null> = {}): Promise<Document> =>
+export const queryV1 = (page: string, button: ReadButton, values: Values | ((page: Document) => Values) = {}): Promise<Document> =>
   enqueue(() => runQuery(page, button, values));
 
 /** Opens a page with the values HI-Tier fills in for the signed-in farm. */
@@ -116,7 +118,7 @@ export async function pressV1(
 async function runQuery(
   page: string,
   button: ReadButton,
-  values: Record<string, string | null>,
+  values: Values | ((page: Document) => Values),
 ): Promise<Document> {
   if (!READ_BUTTONS.includes(button)) throw new HitError('unexpected', [], 'button not allowed');
   await openV1('menue.asp');
@@ -125,7 +127,7 @@ async function runQuery(
     (input) => input.value.trim() === button,
   )?.form;
   if (!form) throw new HitError('unexpected', [], `button not found: ${button}`);
-  const { url, body } = readForm(form, page, button, values);
+  const { url, body } = readForm(form, page, button, typeof values === 'function' ? values(doc) : values);
   const result = await load(url, body);
   assertAccepted(readNotices(result));
   return result;

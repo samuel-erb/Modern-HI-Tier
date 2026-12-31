@@ -1,6 +1,5 @@
-import { assertAccepted, HitError } from './errors';
-import { enqueue, openV1, pressV1 } from './v1';
-import { readNotices, readRows } from './v1Page';
+import { queryV1 } from './v1';
+import { emptied, readRows } from './v1Page';
 
 /** One use of antibiotics, as reported by the vet */
 export interface MedicineUse {
@@ -38,23 +37,13 @@ export const readMedicineUse = (page: Document): MedicineUse[] =>
     days: row['Behandl.-tage'].text,
   }));
 
-/** HI-Tier remembers earlier searches, so everything except the farm is emptied. */
-function filter(page: Document, period: string): Record<string, string | null> {
-  const values: Record<string, string | null> = {};
-  for (const field of page.querySelector<HTMLSelectElement>('select[name=cboTAM_PERIODvon]')?.form?.elements ?? []) {
-    if (field instanceof HTMLSelectElement) values[field.name] = field.options[0]?.value ?? '';
-    else if (field instanceof HTMLInputElement && field.type === 'text' && field.name !== 'txtAnzeigeBnrHA_XIP') values[field.name] = '';
-    else if (field instanceof HTMLInputElement && field.type === 'checkbox') values[field.name] = null;
-  }
-  return { ...values, cboTAM_PERIODvon: period, cboTAM_PERIODbis: period, radAnzeigeSort: '2', radAnzeigeUmf: '0' };
-}
-
-export const loadMedicineUse = (period: string): Promise<MedicineUse[]> =>
-  enqueue(async () => {
-    await openV1('menue.asp');
-    const form = await openV1(PAGE);
-    if (!form.querySelector('select[name=cboTAM_PERIODvon]')) throw new HitError('unexpected', [], 'no periods');
-    const page = await pressV1(form, PAGE, 'Anzeigen', filter(form, period));
-    assertAccepted(readNotices(page));
-    return readMedicineUse(page);
-  });
+export const loadMedicineUse = async (period: string): Promise<MedicineUse[]> =>
+  readMedicineUse(
+    await queryV1(PAGE, 'Anzeigen', (page) => ({
+      ...emptied(page.querySelector<HTMLSelectElement>('select[name=cboTAM_PERIODvon]')?.form, ['txtAnzeigeBnrHA_XIP']),
+      cboTAM_PERIODvon: period,
+      cboTAM_PERIODbis: period,
+      radAnzeigeSort: '2',
+      radAnzeigeUmf: '0',
+    })),
+  );

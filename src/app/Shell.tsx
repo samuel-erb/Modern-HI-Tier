@@ -11,6 +11,7 @@ import { BirthFlow } from './BirthFlow';
 import { birthHash, readBirthHash } from './birthInput';
 import { ReplacementFlow, readReplacementHash } from './ReplacementFlow';
 import { ExitFlow, exitHash, readExitHash } from './ExitFlow';
+import { Health } from './Health';
 import { Medicines } from './Medicines';
 import { MovementFlow } from './MovementFlow';
 import { movementHash, readMovementHash } from './movementInput';
@@ -45,7 +46,7 @@ const NEW_ACTIONS = (
 );
 
 /** Areas with a new view. Below it, the classic pages stay reachable. */
-const BUILT: readonly View[] = ['Heute', 'Tiere', 'Melden', 'Arzneimittel', 'Einstellungen'];
+const BUILT: readonly View[] = ['Heute', 'Tiere', 'Melden', 'Arzneimittel', 'Gesundheit', 'Einstellungen'];
 
 type View = Area | 'Alle Funktionen';
 
@@ -101,6 +102,7 @@ function Content({ view }: { view: View }) {
       {view === 'Einstellungen' && <Settings />}
       {view === 'Tiere' && <Animals />}
       {view === 'Arzneimittel' && <Medicines />}
+      {view === 'Gesundheit' && <Health />}
       {!BUILT.includes(view) && CLASSIC_NOTE}
       {(view === 'Heute' || view === 'Melden') && (
         <section>

@@ -96,8 +96,8 @@ export const catalog: Feature[] = [
 
   // Health
   ...group('Gesundheit', 19, [
-    ['herd-health', 'Gesundheit im Bestand', ['bestreg_ges.asp', 'l_download5.asp'], ['Bestandsregister mit Gesundheitsdaten', 'Massenabfragen von Gesundheitsdaten']],
-    ['farm-status', 'Status des Betriebs', ['xxxbsta.asp'], ['Betriebsstatus', 'BHV1', 'Brucellose', 'Leukose', 'BVD']],
+    ['herd-health', 'Gesundheit im Bestand', ['bestreg_ges.asp', 'l_download5.asp'], ['Bestandsregister mit Gesundheitsdaten', 'Massenabfragen von Gesundheitsdaten'], 'new'],
+    ['farm-status', 'Status des Betriebs', ['xxxbsta.asp'], ['Betriebsstatus', 'BHV1', 'Brucellose', 'Leukose', 'BVD'], 'new'],
     ['bvd-query', 'BVD-Status abfragen', ['l_download2.asp', 'l_download2b.asp'], ['Einzeltierstatus BVD', 'Betriebsstatus BVD']],
     ['bvd-procedure', 'BVD-Verfahren', ['meldungbvdt.asp', 'bvdberg.asp', 'meldungbvderg.asp'], ['Beitrittserklärungen', 'einzelner Betrieb', 'Bayern']],
     ['btv8-status', 'BTV-8-Status', ['l_downloadBtv8.asp'], ['Blauzunge', 'BTV-8 Tierstatus']],

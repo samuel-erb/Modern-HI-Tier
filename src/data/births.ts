@@ -1,7 +1,7 @@
 import { earTagKey } from '../design/parseEarTag';
 import { HitError } from './errors';
 import { openFormV1 } from './v1';
-import { clean } from './v1Page';
+import { clean, emptied } from './v1Page';
 import { cancelReport, fieldValue, sendReport, type Target } from './reporting';
 
 export interface Birth {
@@ -71,21 +71,6 @@ export function readBirthForm(form: Document): BirthForm {
 
 export const loadBirthForm = async () => readBirthForm(await openFormV1('l_gebu.asp'));
 
-/**
- * HI-Tier fills the form with the previous attempt, even when coming from the menu.
- * Everything visible is emptied, so nothing is reported that the user did not see.
- */
-function emptied(page: Document): Record<string, string | null> {
-  const values: Record<string, string | null> = {};
-  for (const field of page.querySelector<HTMLInputElement>('input[name=txtGebLom]')?.form?.elements ?? []) {
-    if (field instanceof HTMLSelectElement) values[field.name] = field.options[0]?.value ?? '';
-    else if (field instanceof HTMLTextAreaElement) values[field.name] = '';
-    else if (field instanceof HTMLInputElement && field.type === 'text') values[field.name] = '';
-    else if (field instanceof HTMLInputElement && (field.type === 'radio' || field.type === 'checkbox')) values[field.name] = null;
-  }
-  return values;
-}
-
 function litterValue(form: Document, text: string): Record<string, string> {
   const { name, values } = litterField(form);
   if (!values[text]) throw new HitError('unexpected', [], 'litter not offered');
@@ -101,7 +86,7 @@ function breedValue(form: Document, name: string): string {
 
 export const sendBirth = (birth: Birth) =>
   sendReport(target(birth.calf), (form) => ({
-    ...emptied(form),
+    ...emptied(form.querySelector<HTMLInputElement>('input[name=txtGebLom]')?.form),
     txtGebLom: birth.calf,
     txtGebdat: birth.date,
     txtMutterLom: birth.mother,

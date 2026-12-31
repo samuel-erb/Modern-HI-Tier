@@ -4,6 +4,13 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-31
+
+### Added
+
+- Gesundheit: Tiere nach Ergebnis für BVD, BHV1, Leukose, Brucellose und Paratuberkulose, auffällige zuerst
+- Gesundheit: Status des Betriebs auf einen Blick
+
 ## [0.13.0] - 2026-12-31
 
 ### Added
@@ -213,7 +220,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.11.0...v0.11.1

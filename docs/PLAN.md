@@ -116,6 +116,8 @@
   - Tierbestand: Die App zeigt den Vorschlag von `tam_bestand_rind.asp` (Soll) neben dem Gespeicherten (Ist) und übernimmt ihn. Einzelne Zahlen ändern oder stornieren geht über die klassische Ansicht. Schlägt HI-Tier eine andere Nutzungsart vor, übernimmt die App nichts.
   - Speichern und Stornieren wurden am 31.12.2026 im klassischen Formular der Testdatenbank geprüft, das Übernehmen auch über die App. Zeilen mit Bestandsveränderungen hat der Testbetrieb nicht, ihr Aufbau folgt den Überschriften. Weicht eine Zeile ab, bricht die App ab.
 - [ ] **19. Gesundheit.** *Fertig, wenn* Status, Anträge, Impfungen und PDFs funktionieren.
+  - Stand: Tiere nach Ergebnis (`bestreg_ges.asp`) und Status des Betriebs (`xxxbsta.asp`) sind gebaut. Ob ein Ergebnis positiv, unklar oder negativ ist, entscheidet immer der Filter von HI-Tier, nie die App. Blauzunge hat je Serotyp einen eigenen Status und bleibt klassisch.
+  - Als Nächstes: Untersuchungsergebnisse und Impfungen ansehen, danach Untersuchungsantrag als PDF. BVD-Verfahren, Veterinärverfahren, Impfaufträge und Mortalität bleiben vorerst klassisch.
 - [ ] **20. Betrieb und Profil.** *Fertig, wenn* alle Angaben und Vollmachten bearbeitet werden können.
 - [ ] **21. Werkzeuge:** Dateien, Kollektionen, Listen. *Fertig, wenn* Up- und Downloads V.1 entsprechen.
 - [x] **18a. Alter und Kalbungen (Wunsch vom 31.12.2026).** *Fertig, wenn* Tierliste und Tierseite Alter, Zahl der Kälber und letzte Kalbung zeigen.
