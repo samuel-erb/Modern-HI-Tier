@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { loadBirthForm, type Option, sendBirth } from '../data/births';
 import { loadCodes } from '../data/codes';
 import { germanDate } from '../data/dates';
+import { loadEarTagStock } from '../data/earTags';
 import { errorText, HitError } from '../data/errors';
 import { loadHerd } from '../data/herd';
 import type { Outcome } from '../data/reporting';
@@ -47,6 +48,10 @@ export function BirthFlow({ mother }: { mother: string }) {
   const herd = useLoaded('herd', async () => present(await loadHerd()));
   const form = useLoaded('birth-form', loadBirthForm);
   const extended = form.value?.extended;
+  // Each birth uses up a tag, so the stock is loaded again afterwards.
+  const [sent, setSent] = useState(0);
+  const stock = useLoaded(`ear-tags-${sent}`, loadEarTagStock);
+  const nextTag = stock.value?.next;
   const { nameOf } = useBreeds();
   const [step, setStep] = useState<'enter' | 'check' | 'send'>('enter');
   const [errors, setErrors] = useState<Errors>({});
@@ -77,7 +82,7 @@ export function BirthFlow({ mother }: { mother: string }) {
 
   function check(event: FormEvent) {
     event.preventDefault();
-    const calf = resolveTag(values.calf, []);
+    const calf = resolveTag(values.calf, (stock.value?.open ?? []).map((earTag) => ({ earTag })), 'openTags');
     const cow = resolveTag(values.mother, herd.value ?? []);
     const resolved = { ...values, ...('tag' in calf ? { calf: calf.tag } : {}), ...('tag' in cow ? { mother: cow.tag } : {}) };
     const found: Errors = {
@@ -158,12 +163,18 @@ export function BirthFlow({ mother }: { mother: string }) {
           <Field
             name="calf"
             label="Ohrmarke des Kalbs"
-            hint="Ganze Ohrmarke, zum Beispiel DE 09 000 00417"
+            hint={stock.value ? 'Letzte Ziffern einer offenen oder ganze Ohrmarke' : 'Ganze Ohrmarke, zum Beispiel DE 09 000 00417'}
             error={errors.calf}
             autoComplete="off"
             value={values.calf}
             onChange={(event) => change({ calf: event.target.value })}
           />
+          {nextTag && values.calf !== nextTag && (
+            <button type="button" className="button-text" onClick={() => change({ calf: nextTag })}>
+              Nächste freie: {nextTag}
+            </button>
+          )}
+          {stock.error && <p className="muted">Deine offenen Ohrmarken konnten nicht geladen werden.</p>}
           <Field
             name="mother"
             label="Ohrmarke der Mutter"
@@ -279,6 +290,7 @@ export function BirthFlow({ mother }: { mother: string }) {
                 onClick={() => {
                   // What belongs to the mother and the litter stays.
                   change({ calf: '', sex: '', umbilicalHernia: false, course: '', whereabouts: '' });
+                  setSent(sent + 1);
                   setStep('enter');
                 }}
               >

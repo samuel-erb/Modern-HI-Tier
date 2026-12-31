@@ -20,6 +20,9 @@ const EXTENDED = FORM.replace(/<input type="radio" name="radMehrling".*$/m, `<in
   <select name="cboVerlauf"><option value=" ">Keine</option><option value="1">1 leicht (ohne Hilfe)</option></select>
   <select name="cboVerbleib"><option value=" ">Keine</option><option value="2">2 z.Mast im eigenen Betrieb</option></select><input type="radio" name="radEmbryo" value="1">`);
 
+const STOCK_FORM = `${MENU}<form action="lomseriev.asp" method="POST"><input name="txtAnzeigeBnr12"><input type="submit" name="cmdSubmit" value="Daten anzeigen"></form>`;
+const STOCK = `${MENU}<table><tr><td>DE 09 000 00020<br><a>Geburt 01.12.2026</a></td><td>DE 09 000 00021<br><a>neue Geburtsmeldung</a></td></tr></table>`;
+
 async function open(page: Page, form = FORM) {
   const sent: URLSearchParams[] = [];
   await openPage(page, '/HitCom/menue.asp#/melden/geburt/DE0900000001', 'dist/hi-tier.user.js', MENU, (request) => {
@@ -27,6 +30,7 @@ async function open(page: Page, form = FORM) {
     const post = request.method() === 'POST';
     if (pathname.endsWith('/Codes/RASSE')) return { status: 200, contentType: 'application/json', body: BREEDS };
     if (pathname.endsWith('/bestreg.asp')) return { body: post ? HERD : HERD_FORM };
+    if (pathname.endsWith('/lomseriev.asp')) return { body: post ? STOCK : STOCK_FORM };
     if (!pathname.endsWith('/l_gebu.asp')) return undefined;
     if (post) sent.push(new URLSearchParams(request.postDataBuffer()!.toString('latin1').replace('%FC', 'ue')));
     return { body: MENU + (post ? STORED : '') + form };
@@ -42,7 +46,10 @@ test('reports a birth, with a breed added on the way', async ({ page }) => {
   await expect(page.getByText('Wähle das Geschlecht.')).toBeVisible();
   await expect(page.getByText('Wähle, ob es ein Mehrling ist.')).toBeVisible();
 
-  await page.getByRole('textbox', { name: 'Ohrmarke des Kalbs' }).fill('0900000021');
+  const calf = page.getByRole('textbox', { name: 'Ohrmarke des Kalbs' });
+  await page.getByRole('button', { name: 'Nächste freie: DE 09 000 00021' }).click();
+  await expect(calf).toHaveValue('DE 09 000 00021');
+  await calf.fill('021');
   await page.getByRole('radio', { name: 'Weiblich' }).check();
   await page.getByRole('group', { name: 'Mehrling' }).getByRole('radio', { name: 'Nein' }).check();
   const hernia = page.getByRole('checkbox', { name: 'Nabelbruch' });

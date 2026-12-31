@@ -12,16 +12,21 @@ export function displayTag(text: string): string {
   return `${tag.prefix} ${tag.number.replace(' ', '')}`;
 }
 
-/** Finds the animal meant by a full ear tag or, within the herd, by its last digits. */
-export function resolveTag(input: string, herd: Animal[]): { tag: string } | { error: string } {
+const NOUNS = {
+  animals: { none: 'Kein Tier in deinem Bestand endet so.', several: 'Tiere enden so.' },
+  openTags: { none: 'Keine deiner offenen Ohrmarken endet so.', several: 'offene Ohrmarken enden so.' },
+};
+
+/** Finds the ear tag meant by the full number or, within the given ones, by its last digits. */
+export function resolveTag(input: string, among: Pick<Animal, 'earTag'>[], kind: keyof typeof NOUNS = 'animals'): { tag: string } | { error: string } {
   if (parseEarTag(input)) return { tag: displayTag(input) };
   const wanted = digits(input);
   if (wanted.length < 2 || /[a-z]/i.test(input)) return { error: 'Gib die ganze Ohrmarke ein, zum Beispiel DE 09 000 00417.' };
-  const matches = herd.filter(({ earTag }) => digits(earTag).endsWith(wanted));
+  const matches = among.filter(({ earTag }) => digits(earTag).endsWith(wanted));
   if (matches.length === 1) return { tag: matches[0]!.earTag };
   return matches.length === 0
-    ? { error: 'Kein Tier in deinem Bestand endet so. Gib die ganze Ohrmarke ein.' }
-    : { error: `${matches.length} Tiere enden so. Gib mehr Ziffern ein.` };
+    ? { error: `${NOUNS[kind].none} Gib die ganze Ohrmarke ein.` }
+    : { error: `${matches.length} ${NOUNS[kind].several} Gib mehr Ziffern ein.` };
 }
 
 export interface Draft {
