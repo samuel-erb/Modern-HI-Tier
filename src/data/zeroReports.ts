@@ -42,9 +42,27 @@ export function readZeroReports(page: Document): ZeroReports {
   };
 }
 
-/** Without a period HI-Tier chooses the one that is due. */
-export const loadZeroReports = async (period?: string): Promise<ZeroReports> =>
-  readZeroReports(await (period ? queryV1(PAGE, 'Anzeigen', { cboTAM_PERIOD: period }) : openFormV1(PAGE)));
+/** The latest half-year that is over, because only then a zero report is possible. */
+export function duePeriod(periods: Period[], today = new Date()): string | undefined {
+  const text = today.getMonth() < 6 ? `${today.getFullYear() - 1} / II` : `${today.getFullYear()} / I`;
+  return periods.find((period) => period.text === text)?.value;
+}
+
+/**
+ * Without a period it loads the one that is due. HI-Tier only lists the types of use after "Anzeigen",
+ * so the freshly opened page must never be taken for an empty list.
+ */
+export async function loadZeroReports(period?: string): Promise<ZeroReports> {
+  let wanted = period;
+  if (!wanted) {
+    const { periods, period: preset } = readZeroReports(await openFormV1(PAGE));
+    wanted = duePeriod(periods) ?? (preset || periods.at(-1)?.value);
+  }
+  if (!wanted) throw new HitError('unexpected', [], 'no periods');
+  const reports = readZeroReports(await queryV1(PAGE, 'Anzeigen', { cboTAM_PERIOD: wanted }));
+  if (reports.period !== wanted) throw new HitError('unexpected', [], 'wrong period');
+  return reports;
+}
 
 async function open(period: string) {
   await openV1('menue.asp');

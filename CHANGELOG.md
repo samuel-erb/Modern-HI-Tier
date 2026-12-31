@@ -4,6 +4,12 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-31
+
+### Fixed
+
+- Die Nullmeldung zeigte beim Öffnen „keine Nutzungsart gemeldet“, obwohl es welche gab. Jetzt lädt sie gleich das fällige Halbjahr.
+
 ## [0.11.0] - 2026-12-31
 
 ### Added
@@ -187,7 +193,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.11.1...HEAD
+[0.11.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.9.0...v0.9.1
