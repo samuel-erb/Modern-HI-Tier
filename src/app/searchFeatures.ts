@@ -1,7 +1,7 @@
 import { type Feature, catalog } from '../catalog/catalog';
 import { pageNames } from '../catalog/pageNames';
 
-const normalize = (text: string) =>
+export const normalize = (text: string) =>
   text
     .toLowerCase()
     .replace(/ß/g, 'ss')

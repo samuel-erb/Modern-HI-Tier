@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { BreedPicker } from '../../src/app/Breeds';
 import { Design } from '../../src/design/Design';
 import { Dialog } from '../../src/design/Dialog';
 import { Choice, Field } from '../../src/design/Field';
 import { EarTag } from '../../src/design/EarTag';
 import { loadFonts } from '../../src/design/fonts';
+import { loadSettings } from '../../src/settings/store';
 import { mount } from '../../src/mount';
 
 const ANIMALS = [
@@ -14,6 +16,7 @@ const ANIMALS = [
 /** Shows all components at once, for tests only. */
 function Samples() {
   const [open, setOpen] = useState(false);
+  const [breed, setBreed] = useState('');
   const [day, setDay] = useState<'heute' | 'gestern'>('heute');
   return (
     <Design>
@@ -72,10 +75,15 @@ function Samples() {
             </button>
           </Dialog>
         )}
+        <form aria-label="Geburt">
+          <Field name="calf" label="Ohrmarke Kalb" />
+          <BreedPicker value={breed} onChoose={setBreed} />
+        </form>
       </main>
     </Design>
   );
 }
 
 void loadFonts();
+void loadSettings();
 mount(<Samples />);

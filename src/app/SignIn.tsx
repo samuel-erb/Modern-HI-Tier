@@ -1,6 +1,6 @@
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { errorText, HitError } from '../data/errors';
-import { endRestSession, parseFarm, signIn, type Timeout, TIMEOUTS } from '../data/session';
+import { parseFarm, signIn, type Timeout, TIMEOUTS } from '../data/session';
 import { EarTag } from '../design/EarTag';
 import { Choice, Field } from '../design/Field';
 import { basePath, isTestSystem } from './address';
@@ -25,9 +25,6 @@ export function SignIn({ onClassic }: { onClassic: () => void }) {
   const [busy, setBusy] = useState(false);
   const [farmError, setFarmError] = useState<string>();
   const [error, setError] = useState<string>();
-
-  // HI-Tier asks for the PIN, so whatever session this tab still remembers is over.
-  useEffect(() => void endRestSession(), []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

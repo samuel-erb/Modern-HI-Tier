@@ -5,9 +5,11 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { type Area, catalog } from '../catalog/catalog';
 import { isTestSystem } from './address';
 import { signOut } from '../data/session';
+import { loadSettings } from '../settings/store';
 import { FeatureLink, FeatureList } from './FeatureList';
 import { FullScreen } from './FullScreen';
 import { Search } from './Search';
+import { Settings } from './Settings';
 
 const AREAS: readonly Area[] = ['Heute', 'Tiere', 'Melden', 'Arzneimittel', 'Gesundheit', 'Betrieb'];
 const SECONDARY_AREAS: readonly Area[] = ['Einstellungen', 'Hilfe'];
@@ -32,17 +34,29 @@ function useView(): View {
 
 const inArea = (area: Area) => catalog.filter((feature) => feature.area === area);
 
+const CLASSIC_NOTE = (
+  <p className="muted">
+    Diese Funktionen öffnen noch die klassische Ansicht. Dort bringt dich „Zur neuen Ansicht“ unten rechts hierher zurück.
+  </p>
+);
+
 function Content({ view }: { view: View }) {
   if (view === 'Alle Funktionen') {
-    return ALL_AREAS.map((area) => (
-      <section key={area}>
-        <h2>{area}</h2>
-        <FeatureList features={inArea(area)} />
-      </section>
-    ));
+    return (
+      <>
+        {CLASSIC_NOTE}
+        {ALL_AREAS.map((area) => (
+          <section key={area}>
+            <h2>{area}</h2>
+            <FeatureList features={inArea(area)} />
+          </section>
+        ))}
+      </>
+    );
   }
   return (
     <>
+      {view === 'Einstellungen' ? <Settings /> : CLASSIC_NOTE}
       {view === 'Heute' && (
         <section>
           <h2>Etwas melden</h2>
@@ -57,6 +71,12 @@ function Content({ view }: { view: View }) {
       )}
       <section>
         {view === 'Heute' && <h2>Nachsehen</h2>}
+        {view === 'Einstellungen' && (
+          <>
+            <h2>Bei HI-Tier gespeichert</h2>
+            {CLASSIC_NOTE}
+          </>
+        )}
         <FeatureList features={inArea(view)} />
       </section>
       {view === 'Hilfe' && (
@@ -73,6 +93,8 @@ export function Shell({ onClassic }: { onClassic: () => void }) {
   const view = useView();
   const [searchOpen, setSearchOpen] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => void loadSettings(), []);
 
   useEffect(() => {
     title.current?.closest('main')?.scrollTo(0, 0);
@@ -131,9 +153,6 @@ export function Shell({ onClassic }: { onClassic: () => void }) {
             Suchen
           </button>
         </header>
-        <p className="muted">
-          Diese Funktionen öffnen noch die klassische Ansicht. Dort bringt dich „Zur neuen Ansicht“ unten rechts hierher zurück.
-        </p>
         <Content view={view} />
         <div className="narrow-only footer">
           <button type="button" className="button-text" onClick={onClassic}>

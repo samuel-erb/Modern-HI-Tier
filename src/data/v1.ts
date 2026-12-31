@@ -66,16 +66,26 @@ export function readForm(
 
 let queue: Promise<unknown> = Promise.resolve();
 
+function enqueue(task: () => Promise<Document>): Promise<Document> {
+  const result = queue.then(task);
+  queue = result.catch(() => undefined);
+  return result;
+}
+
 /**
  * Opens a V.1 page, fills in its form and presses a display button, like a user would.
  * HI-Tier remembers the page opened last and returns an empty form if it is opened again directly.
  * So each query comes from the menu, and queries run one after the other.
  */
-export function queryV1(page: string, button: ReadButton, values: Record<string, string | null> = {}): Promise<Document> {
-  const result = queue.then(() => runQuery(page, button, values));
-  queue = result.catch(() => undefined);
-  return result;
-}
+export const queryV1 = (page: string, button: ReadButton, values: Record<string, string | null> = {}): Promise<Document> =>
+  enqueue(() => runQuery(page, button, values));
+
+/** Opens a page with the values HI-Tier fills in for the signed-in farm. */
+export const openFormV1 = (page: string): Promise<Document> =>
+  enqueue(async () => {
+    await openV1('menue.asp');
+    return openV1(page);
+  });
 
 async function runQuery(
   page: string,

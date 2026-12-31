@@ -4,6 +4,18 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-31
+
+### Added
+
+- Einstellungen, je Betrieb auf dem Gerät gespeichert, mit Sicherung als Datei
+- „Meine Rassen“ mit Vorschlag aus dem Bestand, Standardrasse und Suche in der amtlichen Liste
+- Schriftgröße in drei Stufen und große Tasten für den Stall
+
+### Fixed
+
+- Echtbetrieb und Testdatenbank verwenden nicht mehr dieselben Sitzungsdaten im Browser
+
 ## [0.0.5] - 2026-12-31
 
 ### Fixed
@@ -54,7 +66,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.0.5...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.0.5...v0.1.0
 [0.0.5]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.0.2...v0.0.3

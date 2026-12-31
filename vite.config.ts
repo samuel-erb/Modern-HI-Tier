@@ -17,6 +17,8 @@ export default defineConfig({
         description: 'Neue App zum HI-Tier-Meldeprogramm, inoffiziell',
         match: matches,
         'run-at': 'document-end',
+        // Script storage is shared by all HI-Tier servers, browser storage is not.
+        grant: ['GM.getValue', 'GM.setValue'],
         noframes: true,
       },
       scriptFile: 'hi-tier.user.js',

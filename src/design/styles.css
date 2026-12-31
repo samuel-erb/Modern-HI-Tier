@@ -9,6 +9,7 @@
 }
 
 .app {
+  --target: 48px;
   color: var(--ink);
   font: 18px/1.5 'HI Atkinson', system-ui, sans-serif;
   text-align: left;
@@ -59,7 +60,7 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
+  min-height: var(--target);
   padding: 0 20px;
   border: 1.5px solid var(--action);
   border-radius: 8px;
@@ -108,7 +109,7 @@ a {
 
 .field input {
   width: 100%;
-  min-height: 52px;
+  min-height: calc(var(--target) + 4px);
   padding: 0 14px;
   border: 1.5px solid var(--muted);
   border-radius: 8px;
@@ -150,7 +151,7 @@ a {
 .choice span {
   display: flex;
   align-items: center;
-  min-height: 48px;
+  min-height: var(--target);
   padding: 0 16px;
   border: 1.5px solid var(--muted);
   border-radius: 8px;
@@ -306,7 +307,7 @@ a {
   display: flex;
   flex: none;
   align-items: center;
-  min-height: 48px;
+  min-height: var(--target);
   padding: 0 12px;
   border-radius: 8px;
   color: var(--ink);
@@ -359,6 +360,7 @@ a {
 }
 
 .shell main > header {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -397,7 +399,7 @@ h2 + .features {
 .features > li > a {
   display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: calc(var(--target) - 4px);
   font-weight: 650;
 }
 
@@ -411,7 +413,7 @@ h2 + .features {
 .features ul a {
   display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: calc(var(--target) - 4px);
   font-size: 16px;
 }
 
@@ -425,7 +427,7 @@ h2 + .features {
 .quick-actions a {
   display: flex;
   align-items: center;
-  min-height: 48px;
+  min-height: var(--target);
   padding: 0 18px;
   border: 1.5px solid var(--action);
   border-radius: 8px;
@@ -440,7 +442,7 @@ h2 + .features {
 }
 
 summary {
-  min-height: 44px;
+  min-height: calc(var(--target) - 4px);
   cursor: pointer;
 }
 
@@ -506,8 +508,88 @@ pre {
   .footer a {
     display: flex;
     align-items: center;
-    min-height: 48px;
+    min-height: var(--target);
   }
+}
+
+/* Sizes are in px so the styles of the original page cannot change them, hence zoom. */
+.app[data-text='large'] :is(.shell > nav, .shell > main, .dialog) {
+  zoom: 1.15;
+}
+
+.app[data-text='largest'] :is(.shell > nav, .shell > main, .dialog) {
+  zoom: 1.3;
+}
+
+.app[data-text] .shell > main .dialog {
+  zoom: 1;
+}
+
+.app[data-targets='large'] {
+  --target: 64px;
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.breeds {
+  list-style: none;
+  border-top: 2px solid var(--ink);
+}
+
+.breeds li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 20px;
+  min-height: calc(var(--target) + 8px);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.breeds li > :first-child {
+  flex: 1 1 200px;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--target);
+}
+
+.checkbox input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--action);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.file {
+  position: relative;
+}
+
+.file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 @media print {
@@ -553,7 +635,7 @@ pre {
 .sign-in-links a {
   display: flex;
   align-items: center;
-  min-height: 48px;
+  min-height: var(--target);
   font-weight: 650;
 }
 

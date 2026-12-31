@@ -1,13 +1,18 @@
-import { basePath } from '../app/address';
+import { basePath, isTestSystem } from '../app/address';
 import { assertAccepted, HitError } from './errors';
 import { type RestSession, signInRest, signOutRest } from './rest';
-import { fetchV1, readForm } from './v1';
+import { fetchV1, openFormV1, readForm } from './v1';
 import { isSignInPage, readNotices } from './v1Page';
 
+/** The live and the test system share one server and so its browser storage, but not the session. */
+const storageKey = (name: string) => `hi-tier-neu.${isTestSystem(location) ? 'test.' : ''}${name}`;
+
 /** The REST secret lives in this tab only and is removed on sign-out. */
-const REST_KEY = 'hi-tier-neu.rest';
+const REST_KEY = storageKey('rest');
 /** Shared by all tabs of this server, because they share one V.1 session. Holds only times. */
-const ACTIVITY_KEY = 'hi-tier-neu.activity';
+const ACTIVITY_KEY = storageKey('activity');
+/** Number of the signed-in farm, also shared by all tabs */
+const FARM_KEY = storageKey('farm');
 
 /** Choices offered by HI-Tier, in minutes */
 export const TIMEOUTS = [20, 30, 60] as const;
@@ -52,6 +57,7 @@ export async function endRestSession(): Promise<void> {
   const session = readRestSession();
   sessionStorage.removeItem(REST_KEY);
   localStorage.removeItem(ACTIVITY_KEY);
+  localStorage.removeItem(FARM_KEY);
   if (!session) return;
   const timeout = new Promise((resolve) => setTimeout(resolve, 3000));
   await Promise.race([signOutRest(session).catch(() => undefined), timeout]);
@@ -62,6 +68,17 @@ export function parseFarm(input: string): string | undefined {
   const digits = input.replace(/[\s.\-]/g, '');
   if (!/^(\d{12}|\d{15})$/.test(digits)) return undefined;
   return digits.length === 12 ? `276${digits}` : digits;
+}
+
+/** Returns the signed-in farm with 15 digits. After a classic sign-in HI-Tier has to tell. */
+export async function currentFarm(): Promise<string> {
+  const known = localStorage.getItem(FARM_KEY);
+  if (known) return known;
+  const page = await openFormV1('bestreg.asp');
+  const farm = parseFarm(page.querySelector<HTMLInputElement>('input[name=txtAnzeigeBnr12]')?.value ?? '');
+  if (!farm) throw new HitError('unexpected', [], 'farm number not found');
+  localStorage.setItem(FARM_KEY, farm);
+  return farm;
 }
 
 export const findSignInForm = (doc: Document): HTMLFormElement | null =>
@@ -95,6 +112,7 @@ export async function signIn(doc: Document, { farm, subUser, pin, minutes }: Sig
   assertAccepted(notices);
   if (!page.querySelector('a[href*="logoff.asp" i]')) throw new HitError('unexpected', [], 'not signed in');
   markActivity(minutes);
+  localStorage.setItem(FARM_KEY, farm);
 
   // Without REST the app still works through V.1, so this must not block the sign-in.
   const session = await signInRest(farm, subUser, pin, minutes * 60).catch(() => undefined);

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { endRestSession } from '../data/session';
 import { Design } from '../design/Design';
 import { pageKind, wayBack } from './address';
 import { ExpiryWarning } from './ExpiryWarning';
@@ -11,6 +12,12 @@ const STORAGE_KEY = 'hi-tier-neu.classic';
 export function App() {
   const [classic, setClassic] = useState(() => sessionStorage.getItem(STORAGE_KEY) === '1');
   const [kind] = useState(() => pageKind(location, document));
+
+  // HI-Tier asks for the PIN, so whatever session the browser still remembers is over.
+  useEffect(() => {
+    if (kind === 'login') void endRestSession();
+  }, [kind]);
+
   if (kind === 'none') return null;
 
   const switchView = (on: boolean) => {
