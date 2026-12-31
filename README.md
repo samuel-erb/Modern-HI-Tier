@@ -9,7 +9,7 @@ Inoffizielles Projekt, nicht mit HI-Tier oder dem Bay. StMELF verbunden.
 
 ## Stand
 
-Im Aufbau. Anmeldung, Navigation, Suche, Funktionsübersicht, Einstellungen, „Heute“, Bestand, Einzeltier, Zugang, Abgang, Geburt, Tod, Export, Nachbestellen von Ohrmarken die Nullmeldung für Antibiotika der Tierbestand für Arzneimittel und die Gesundheitsergebnisse des Bestands sind da. Die übrigen Funktionen
+Im Aufbau. Anmeldung, Navigation, Suche, Funktionsübersicht, Einstellungen, „Heute“, Bestand, Einzeltier, Zugang, Abgang, Geburt, Tod, Export, Nachbestellen von Ohrmarken, die Nullmeldung für Antibiotika, der Tierbestand für Arzneimittel und die Gesundheitsergebnisse des Bestands sind da. Die übrigen Funktionen
 öffnen noch die klassische Ansicht. Die nächsten Schritte stehen in [docs/PLAN.md](docs/PLAN.md).
 
 ## Entwickeln
