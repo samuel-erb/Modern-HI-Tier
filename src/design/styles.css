@@ -515,3 +515,66 @@ pre {
     display: none;
   }
 }
+
+.shell main.sign-in {
+  flex: 1 1 380px;
+  padding: 48px 24px;
+}
+
+.sign-in form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 400px;
+  margin: auto;
+}
+
+.sign-in form > .button {
+  min-height: 56px;
+  font-size: 20px;
+}
+
+.sign-in form > .button-text {
+  align-self: flex-start;
+}
+
+.sign-in .muted {
+  font-size: 16px;
+}
+
+.sign-in-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 20px;
+}
+
+.sign-in-links a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 650;
+}
+
+.sign-in-picture {
+  display: flex;
+  flex: 1 1 480px;
+  align-items: center;
+  justify-content: center;
+  background: var(--action);
+  overflow: hidden;
+}
+
+.sign-in-picture .tag-large {
+  width: 390px;
+  height: 537px;
+  transform: rotate(-4deg);
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}

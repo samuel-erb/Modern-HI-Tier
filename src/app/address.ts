@@ -23,18 +23,27 @@ export function classicUrl(page: string, feature: Feature, place: Place): { href
 const pageOf = (place: Place) => place.pathname.slice(basePath(place).length).toLowerCase();
 
 const MENU_PAGES = catalog.find((f) => f.id === 'menus')!.pages;
-const SIGNED_OUT_PAGES = ['', 'login.asp', 'pinlost.asp', 'logoff.asp'];
+const SIGNED_OUT_PAGES = ['', 'login.asp', 'logoff.asp'];
 
 export const featureForPage = (place: Place) =>
   catalog.find((f) => f.pages.some((page) => page.toLowerCase() === pageOf(place)));
 
+/** Page that opens the new view again */
+export const wayBack = (place: Place) => {
+  if (pageOf(place) === 'pinlost.asp') return `${basePath(place)}login.asp`;
+  return `${basePath(place)}menue.asp#/${(featureForPage(place)?.area ?? 'Heute').toLowerCase()}`;
+};
+
 /**
+ * login: the new sign-in appears, also when HI-Tier asks for the PIN after the session expired.
  * menu: the app appears here. classic: original page with a way back. none: the script shows nothing,
- * for example before sign-in or after the session expired.
+ * for example on help pages without a session.
  */
-export function pageKind(place: Place, doc: Document): 'menu' | 'classic' | 'none' {
+export function pageKind(place: Place, doc: Document): 'login' | 'menu' | 'classic' | 'none' {
   const page = pageOf(place);
-  if (SIGNED_OUT_PAGES.includes(page) || doc.querySelector('[name=txtLogonPasswort]')) return 'none';
+  if (doc.querySelector('[name=txtLogonPasswort]')) return 'login';
+  if (page === 'pinlost.asp') return 'classic';
+  if (SIGNED_OUT_PAGES.includes(page)) return 'none';
   if (!doc.querySelector('a[href*="logoff.asp" i]')) return 'none';
   return MENU_PAGES.includes(page) ? 'menu' : 'classic';
 }

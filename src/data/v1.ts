@@ -1,6 +1,7 @@
 import { basePath } from '../app/address';
 import { assertAccepted, HitError } from './errors';
 import { readBytes, request } from './request';
+import { markActivity } from './session';
 import { isSignInPage, readNotices } from './v1Page';
 import { decode, encodeForm } from './windows1252';
 
@@ -8,11 +9,22 @@ import { decode, encodeForm } from './windows1252';
 const READ_BUTTONS = ['Anzeigen', 'Daten anzeigen', 'Suchen', 'Zählen'] as const;
 export type ReadButton = (typeof READ_BUTTONS)[number];
 
-async function load(url: string, init?: RequestInit): Promise<Document> {
-  const response = await request(url, init);
+/** Requests a page and decodes it. With a body it submits a form. Does not care whether the user is signed in. */
+export async function fetchV1(url: string, body?: string): Promise<Document> {
+  const response = await request(
+    url,
+    body === undefined
+      ? {}
+      : { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body },
+  );
   if (!response.ok) throw new HitError('unexpected', [], `status ${response.status}`);
-  const doc = new DOMParser().parseFromString(decode(await readBytes(response)), 'text/html');
+  return new DOMParser().parseFromString(decode(await readBytes(response)), 'text/html');
+}
+
+async function load(url: string, body?: string): Promise<Document> {
+  const doc = await fetchV1(url, body);
   if (isSignInPage(doc)) throw new HitError('session-expired');
+  markActivity();
   return doc;
 }
 
@@ -20,24 +32,21 @@ async function load(url: string, init?: RequestInit): Promise<Document> {
 export const openV1 = (page: string): Promise<Document> => load(basePath(location) + page);
 
 /**
- * Opens a V.1 page, fills in its form and presses a display button, like a user would.
+ * Reads what a browser would send when the button is pressed. The form itself stays unchanged.
  * Fields not given keep the value HI-Tier filled in, null unchecks or omits a field.
  */
-export async function queryV1(
+export function readForm(
+  form: HTMLFormElement,
   page: string,
-  button: ReadButton,
-  values: Record<string, string | null> = {},
-): Promise<Document> {
-  if (!READ_BUTTONS.includes(button)) throw new HitError('unexpected', [], 'button not allowed');
-  const url = basePath(location) + page;
-  const doc = await openV1(page);
-  const submit = [...doc.querySelectorAll<HTMLInputElement>('input[type=submit]')].find(
+  button: string,
+  values: Record<string, string | null>,
+): { url: string; body: string } {
+  const submit = [...form.querySelectorAll<HTMLInputElement>('input[type=submit]')].find(
     (input) => input.value.trim() === button,
   );
-  if (!submit?.form) throw new HitError('unexpected', [], `button not found: ${button}`);
+  if (!submit) throw new HitError('unexpected', [], `button not found: ${button}`);
 
-  const { form } = submit;
-  const target = new URL(form.getAttribute('action') || page, new URL(url, location.origin));
+  const target = new URL(form.getAttribute('action') || page, new URL(basePath(location) + page, location.origin));
   if (target.origin !== location.origin || !target.pathname.startsWith(basePath(location))) {
     throw new HitError('unexpected', [], 'form leaves the reporting program');
   }
@@ -49,12 +58,26 @@ export async function queryV1(
     else fields.set(name, value);
   }
   fields.append(submit.name, submit.value);
-
-  const result = await load(target.pathname + target.search, {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+  return {
+    url: target.pathname + target.search,
     body: encodeForm([...fields].filter((field): field is [string, string] => typeof field[1] === 'string')),
-  });
+  };
+}
+
+/** Opens a V.1 page, fills in its form and presses a display button, like a user would. */
+export async function queryV1(
+  page: string,
+  button: ReadButton,
+  values: Record<string, string | null> = {},
+): Promise<Document> {
+  if (!READ_BUTTONS.includes(button)) throw new HitError('unexpected', [], 'button not allowed');
+  const doc = await openV1(page);
+  const form = [...doc.querySelectorAll<HTMLInputElement>('input[type=submit]')].find(
+    (input) => input.value.trim() === button,
+  )?.form;
+  if (!form) throw new HitError('unexpected', [], `button not found: ${button}`);
+  const { url, body } = readForm(form, page, button, values);
+  const result = await load(url, body);
   assertAccepted(readNotices(result));
   return result;
 }

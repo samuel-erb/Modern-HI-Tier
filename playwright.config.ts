@@ -5,5 +5,5 @@ export default defineConfig({
   outputDir: 'dist-e2e/results',
   fullyParallel: true,
   reporter: 'line',
-  use: { channel: 'chrome' },
+  use: { channel: 'chrome', actionTimeout: 5_000 },
 });

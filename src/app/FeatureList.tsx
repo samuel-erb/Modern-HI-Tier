@@ -1,5 +1,6 @@
 import type { Feature } from '../catalog/catalog';
 import { pageNames } from '../catalog/pageNames';
+import { signOut } from '../data/session';
 import { classicUrl } from './address';
 
 function PageLink({ page, feature, children }: { page: string; feature: Feature; children: string }) {
@@ -15,6 +16,19 @@ function PageLink({ page, feature, children }: { page: string; feature: Feature;
 
 /** Links to the new view if there is one, otherwise to the classic page. */
 export function FeatureLink({ feature }: { feature: Feature }) {
+  if (feature.id === 'logout') {
+    return (
+      <a
+        href={classicUrl(feature.pages[0]!, feature, location).href}
+        onClick={(event) => {
+          event.preventDefault();
+          void signOut(document);
+        }}
+      >
+        {feature.title}
+      </a>
+    );
+  }
   if (feature.id === 'menus') return <a href="#/alle">{feature.title}</a>;
   return (
     <PageLink page={feature.pages[0]!} feature={feature}>

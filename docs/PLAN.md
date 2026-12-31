@@ -75,7 +75,7 @@
   - Ergebnis: 24 Seiten in `src/fixtures/v1/`. Aufbau und Hinweistexte stammen von V.1; Nummern, Namen, Daten und Messwerte sind ersetzt, lange Tabellen gekürzt.
   - Ohne Treffer, also nur als Leerfall vorhanden: Kalbungen, Meldungen von heute, Vorgänge, Impfungen, Untersuchungsergebnisse, TAM-Nutzungsart, TAM-Bestand, TAM-Kennzahlen. Vollmachten zeigt nur die Fehlermeldung. Beispiele mit Treffern folgen, wenn die jeweilige Ansicht gebaut wird.
 - [ ] **4. Machbarkeit:** Mini-Script in Chrome und Safari: Anzeige, Schriften, REST-Login, V.1-Abruf. *Fertig, wenn* alle vier belegt sind oder der Datenzugriff angepasst ist.
-  - Stand: Probe-Script in `probe/` gebaut (`npm run build:probe`). Auf einem lokalen Nachbau mit der CSP von HI-Tier funktionieren Anzeige und Schriften in Chrome und Safari, V.1-Abruf und REST-Login gegen nachgestellte Antworten in Safari. Auf der echten Seite sind Anzeige und Schriften in Safari belegt (31.12.2026). Offen sind dort V.1-Abruf und REST-Login sowie alles in Chrome.
+  - Stand: Probe-Script in `probe/` gebaut (`npm run build:probe`). Auf einem lokalen Nachbau mit der CSP von HI-Tier funktionieren Anzeige und Schriften in Chrome und Safari, V.1-Abruf und REST-Login gegen nachgestellte Antworten in Safari. In Safari sind alle vier Punkte auf der echten Testdatenbank belegt (31.12.2026). Offen ist Chrome.
 - [ ] **5. Testumgebung:** Zugang zu `HitTest`/`HitTest3` klären, Nutzung bei hit@hi-tier.de anfragen (Text von mir, Versand durch dich). *Fertig, wenn* der Testweg für Meldungen feststeht.
   - Gefunden: `HitTest` und `HitTest3` (mit REST) stehen laut [Hilfe zum Testzugang](https://www3.hi-tier.de/HitTest/hilfe/testzug.asp) jedem offen, mit veröffentlichten Testbetrieben. Echte Meldungen sind dort nicht möglich. Eine Anfrage ist für das Testen nicht nötig. Offen ist, ob eine Testmeldung dort durchläuft.
 ### Gerüst
@@ -88,6 +88,7 @@
   - Der Aufbau erfolgreicher REST-Antworten ist öffentlich nicht beschrieben. Er wird mit der ersten echten Antwort festgelegt.
 - [ ] **10. Login und Sitzung:** auch Mitbenutzer, PIN vergessen, Ablaufwarnung. *Fertig, wenn* An-/Abmelden klappt und keine PIN gespeichert ist.
   - Beachten: HI-Tier kann beim Login auf einen anderen Server (`www1` bis `www4`) leiten. Eine Anmeldung im Hintergrund kann daran scheitern, und Browserspeicher gilt je Server. Einstellungen gehören deshalb in den Speicher des Userscripts.
+  - Stand: gebaut und gegen eine nachgestellte Seite getestet. Offen ist die Anmeldung auf der echten Seite.
 - [ ] **11. Einstellungen:** Bereich, Rassenverwaltung, „Weitere hinzufügen“ mit Rückweg, Sicherung. *Fertig, wenn* eine neue Rasse aus einem Formular heraus angelegt werden kann, danach dort ausgewählt ist und keine Eingabe verloren geht.
 ### Kernfunktionen
 - [ ] **12. Tiere:** Bestand, Filter, Einzeltier, Kalbungen, Export. *Fertig, wenn* Anzahl und Daten mit V.1 übereinstimmen.

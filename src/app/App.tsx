@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { Design } from '../design/Design';
-import { featureForPage, isTestSystem, pageKind } from './address';
+import { pageKind, wayBack } from './address';
+import { ExpiryWarning } from './ExpiryWarning';
 import { Shell } from './Shell';
+import { SignIn } from './SignIn';
 
 /** Remembers the wish for the classic view, for this tab only. */
 const STORAGE_KEY = 'hi-tier-neu.classic';
 
 export function App() {
   const [classic, setClassic] = useState(() => sessionStorage.getItem(STORAGE_KEY) === '1');
-  const kind = pageKind(location, document);
+  const [kind] = useState(() => pageKind(location, document));
   if (kind === 'none') return null;
 
   const switchView = (on: boolean) => {
@@ -17,21 +19,23 @@ export function App() {
     setClassic(on);
   };
 
-  const menu = `${isTestSystem(location) ? '/HitTest' : '/HitCom'}/menue.asp`;
-  const area = featureForPage(location)?.area ?? 'Heute';
+  const signedIn = document.querySelector('a[href*="logoff.asp" i]') !== null && kind !== 'login';
   return (
     <Design>
-      {kind === 'menu' && !classic && <Shell onClassic={() => switchView(true)} />}
-      {kind === 'menu' && classic && (
+      {kind === 'classic' ? (
+        <a className="button way-back" href={wayBack(location)} onClick={() => switchView(false)}>
+          Zur neuen Ansicht
+        </a>
+      ) : classic ? (
         <button type="button" className="button way-back" onClick={() => switchView(false)}>
           Zur neuen Ansicht
         </button>
+      ) : kind === 'login' ? (
+        <SignIn onClassic={() => switchView(true)} />
+      ) : (
+        <Shell onClassic={() => switchView(true)} />
       )}
-      {kind === 'classic' && (
-        <a className="button way-back" href={`${menu}#/${area.toLowerCase()}`} onClick={() => switchView(false)}>
-          Zur neuen Ansicht
-        </a>
-      )}
+      {signedIn && <ExpiryWarning />}
     </Design>
   );
 }

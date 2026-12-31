@@ -83,8 +83,8 @@ test('classic view survives a reload and can be left', async ({ page }) => {
   await expect(app(page)).toBeVisible();
 });
 
-test('script shows nothing before sign-in', async ({ page }) => {
-  await openPage(page, '/HitCom/login.asp', APP, '<form><input type="password" name="txtLogonPasswort"></form>');
+test('script shows nothing on help pages without a session', async ({ page }) => {
+  await openPage(page, '/HitCom/hilfe/faq.asp', APP, '<p>Hilfe</p>');
   await expect(page.locator('#hi-tier-neu')).toHaveText('');
 });
 

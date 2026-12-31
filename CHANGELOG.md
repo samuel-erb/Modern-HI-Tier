@@ -4,9 +4,14 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-31
+
 ### Added
 
-- Datenzugriff auf V.1-Seiten und REST mit deutschen Fehlertexten, noch ohne Anzeige in der App
+- Neue Anmeldung, auch für Mitbenutzer, mit wählbarer Zeit bis zur automatischen Abmeldung. Die PIN wird nicht gespeichert
+- Warnung zwei Minuten vor Ablauf der Sitzung, mit „Angemeldet bleiben“
+- Abmelden beendet auch die REST-Sitzung
+- Datenzugriff auf V.1-Seiten und REST mit deutschen Fehlertexten
 
 ## [0.0.3] - 2026-12-31
 
@@ -42,7 +47,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.0.3...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.0.4...HEAD
+[0.0.4]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.0.2...v0.0.3
 [0.0.2]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.0.1...v0.0.2
 [0.0.1]: https://github.com/samuel-erb/Modern-HI-Tier/releases/tag/v0.0.1

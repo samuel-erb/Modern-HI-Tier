@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { Page } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 
 /** CSP as sent by HI-Tier on 2026-12-31. */
 const CSP =
@@ -11,7 +11,14 @@ const ORIGINAL = '<h1 id="original">Original</h1><a href="logoff.asp">Abmelden</
  * Simulates HI-Tier. Every request is intercepted, nothing reaches the network.
  * The original page has deliberately intrusive styles that must not leak into the app.
  */
-export async function openPage(page: Page, url: string, script: string, body = ORIGINAL) {
+export async function openPage(
+  page: Page,
+  url: string,
+  script: string,
+  body = ORIGINAL,
+  /** Answers a request itself, or leaves it to the default page by returning undefined. */
+  respond: (request: Request) => { status?: number; contentType?: string; body: string } | undefined = () => undefined,
+) {
   await page.route('**/*', async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/script.js') {
@@ -21,10 +28,13 @@ export async function openPage(page: Page, url: string, script: string, body = O
         headers: { 'content-security-policy': CSP },
       });
     }
+    const own = respond(route.request());
+    if (own?.contentType) return route.fulfill(own);
     return route.fulfill({
+      status: own?.status ?? 200,
       contentType: 'text/html; charset=utf-8',
       headers: { 'content-security-policy': CSP },
-      body: `<!doctype html><html lang="de"><head><title>HIT</title><style>*{color:red;font-family:serif;font-size:9px}</style></head><body>${body}<script src="/script.js"></script></body></html>`,
+      body: `<!doctype html><html lang="de"><head><title>HIT</title><style>*{color:red;font-family:serif;font-size:9px}</style></head><body>${own?.body ?? body}<script src="/script.js"></script></body></html>`,
     });
   });
   await page.goto(`https://www3.hi-tier.de${url}`);

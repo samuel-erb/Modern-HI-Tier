@@ -1,10 +1,12 @@
 import atkinsonLicense from '@fontsource-variable/atkinson-hyperlegible-next/LICENSE?raw';
 import barlowLicense from '@fontsource/barlow-condensed/LICENSE?raw';
 import reactLicense from '../../node_modules/react/LICENSE?raw';
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { type Area, catalog } from '../catalog/catalog';
-import { classicUrl, isTestSystem } from './address';
+import { isTestSystem } from './address';
+import { signOut } from '../data/session';
 import { FeatureLink, FeatureList } from './FeatureList';
+import { FullScreen } from './FullScreen';
 import { Search } from './Search';
 
 const AREAS: readonly Area[] = ['Heute', 'Tiere', 'Melden', 'Arzneimittel', 'Gesundheit', 'Betrieb'];
@@ -70,18 +72,10 @@ function Content({ view }: { view: View }) {
 export function Shell({ onClassic }: { onClassic: () => void }) {
   const view = useView();
   const [searchOpen, setSearchOpen] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
 
-  // A modal dialog makes the original page behind it inert without touching its HTML.
-  useLayoutEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
-    return () => element?.close();
-  }, []);
-
   useEffect(() => {
-    dialog.current?.querySelector('main')?.scrollTo(0, 0);
+    title.current?.closest('main')?.scrollTo(0, 0);
     title.current?.focus();
   }, [view]);
 
@@ -101,17 +95,9 @@ export function Shell({ onClassic }: { onClassic: () => void }) {
       {name}
     </a>
   );
-  const logout = catalog.find((feature) => feature.id === 'logout')!;
 
   return (
-    <dialog
-      ref={dialog}
-      className="shell"
-      aria-label="HI-Tier neu"
-      // Escape must not close the app, not even when pressed repeatedly.
-      onKeyDown={(e) => e.key === 'Escape' && !searchOpen && e.preventDefault()}
-      onCancel={(e) => e.preventDefault()}
-    >
+    <FullScreen label="HI-Tier neu">
       <nav aria-label="Bereiche">
         <strong className="wide-only">HI-Tier neu</strong>
         {isTestSystem(location) && <span className="test-system wide-only">Testdatenbank</span>}
@@ -128,7 +114,9 @@ export function Shell({ onClassic }: { onClassic: () => void }) {
           <button type="button" className="button-text" onClick={onClassic}>
             Klassische Ansicht
           </button>
-          <a href={classicUrl('logoff.asp', logout, location).href}>Abmelden</a>
+          <button type="button" className="button-text" onClick={() => void signOut(document)}>
+            Abmelden
+          </button>
         </div>
       </nav>
       <main>
@@ -151,10 +139,12 @@ export function Shell({ onClassic }: { onClassic: () => void }) {
           <button type="button" className="button-text" onClick={onClassic}>
             Klassische Ansicht
           </button>
-          <a href={classicUrl('logoff.asp', logout, location).href}>Abmelden</a>
+          <button type="button" className="button-text" onClick={() => void signOut(document)}>
+            Abmelden
+          </button>
         </div>
       </main>
       {searchOpen && <Search onClose={() => setSearchOpen(false)} />}
-    </dialog>
+    </FullScreen>
   );
 }

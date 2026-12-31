@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { catalog } from '../catalog/catalog';
 import { pageNames } from '../catalog/pageNames';
-import { classicUrl, pageKind } from './address';
+import { classicUrl, pageKind, wayBack } from './address';
 import { searchFeatures } from './searchFeatures';
 
 const place = (pathname: string) => ({ origin: 'https://www3.hi-tier.de', pathname });
@@ -28,8 +28,14 @@ test('detects where the app may appear', () => {
   expect(pageKind(place('/HitCom/menue.asp'), signedIn)).toBe('menu');
   expect(pageKind(place('/HitCom/bestreg.asp'), signedIn)).toBe('classic');
   expect(pageKind(place('/HitCom/login.asp'), signedIn)).toBe('none');
-  expect(pageKind(place('/HitCom/bestreg.asp'), page('<input name="txtLogonPasswort">'))).toBe('none');
+  expect(pageKind(place('/HitCom/bestreg.asp'), page('<input name="txtLogonPasswort">'))).toBe('login');
+  expect(pageKind(place('/HitCom/pinlost.asp'), page(''))).toBe('classic');
   expect(pageKind(place('/HitCom/hilfe/faq.asp'), page('<p>public</p>'))).toBe('none');
+});
+
+test('leads back to the matching area', () => {
+  expect(wayBack(place('/HitCom/bestreg.asp'))).toBe('/HitCom/menue.asp#/tiere');
+  expect(wayBack(place('/HitTest/pinlost.asp'))).toBe('/HitTest/login.asp');
 });
 
 test('every subpage has a unique name', () => {
