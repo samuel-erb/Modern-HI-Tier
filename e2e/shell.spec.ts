@@ -14,6 +14,12 @@ test('script runs on every HI-Tier server but not on public pages', () => {
   expect(found.every((match) => /\/(HitCom|HitTest)\/\*$/.test(match!))).toBe(true);
 });
 
+test('script is plain ASCII and still shows umlauts', async ({ page }) => {
+  expect(readFileSync(APP, 'latin1')).not.toMatch(/[^\x00-\x7f]/);
+  await openPage(page, '/HitCom/menue.asp', APP);
+  await expect(page.getByRole('link', { name: 'Überschrittene Meldefristen' })).toBeVisible();
+});
+
 test('every catalog page is reachable from the full feature list', async ({ page }) => {
   await openPage(page, '/HitCom/menue.asp', APP);
   await page.getByRole('link', { name: 'Alle Funktionen' }).first().click();

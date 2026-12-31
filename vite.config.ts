@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import monkey from 'vite-plugin-monkey';
+import { asciiOnly } from './asciiOnly.ts';
 import { matches } from './matches.ts';
 
 export default defineConfig({
@@ -13,12 +14,13 @@ export default defineConfig({
       userscript: {
         name: 'HI-Tier neu',
         namespace: 'hi-tier-neu',
-        description: 'Neue Oberfläche für das HI-Tier-Meldeprogramm',
+        description: 'Neue App zum HI-Tier-Meldeprogramm, inoffiziell',
         match: matches,
         'run-at': 'document-end',
         noframes: true,
       },
       scriptFile: 'hi-tier.user.js',
     }),
+    asciiOnly('dist/hi-tier.user.js'),
   ],
 });

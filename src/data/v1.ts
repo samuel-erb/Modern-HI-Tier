@@ -64,13 +64,26 @@ export function readForm(
   };
 }
 
-/** Opens a V.1 page, fills in its form and presses a display button, like a user would. */
-export async function queryV1(
+let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Opens a V.1 page, fills in its form and presses a display button, like a user would.
+ * HI-Tier remembers the page opened last and returns an empty form if it is opened again directly.
+ * So each query comes from the menu, and queries run one after the other.
+ */
+export function queryV1(page: string, button: ReadButton, values: Record<string, string | null> = {}): Promise<Document> {
+  const result = queue.then(() => runQuery(page, button, values));
+  queue = result.catch(() => undefined);
+  return result;
+}
+
+async function runQuery(
   page: string,
   button: ReadButton,
-  values: Record<string, string | null> = {},
+  values: Record<string, string | null>,
 ): Promise<Document> {
   if (!READ_BUTTONS.includes(button)) throw new HitError('unexpected', [], 'button not allowed');
+  await openV1('menue.asp');
   const doc = await openV1(page);
   const form = [...doc.querySelectorAll<HTMLInputElement>('input[type=submit]')].find(
     (input) => input.value.trim() === button,

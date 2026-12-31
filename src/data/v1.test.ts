@@ -20,6 +20,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+const MENU = '<a href="logoff.asp">Abmelden</a>';
 const FORM =
   '<form action="bestreg.asp"><input name="txtX" value="für"><input type="checkbox" name="chkY" value="1" checked>' +
   '<input type="submit" name="cmdSubmit" value="Stornieren"><input type="submit" name="cmdSubmit" value="Anzeigen"></form>';
@@ -78,12 +79,31 @@ test('encodes forms in windows-1252', () => {
 });
 
 test('submits only the display button and keeps the values of the page', async () => {
-  fetchMock.mockResolvedValueOnce(asV1(FORM)).mockResolvedValueOnce(asV1(html('herd')));
+  fetchMock.mockResolvedValueOnce(asV1(MENU)).mockResolvedValueOnce(asV1(FORM)).mockResolvedValueOnce(asV1(html('herd')));
   const doc = await queryV1('bestreg.asp', 'Anzeigen', { chkY: null });
   expect(readRows(doc, ['Ohrmarke']).length).toBeGreaterThan(3);
-  const [url, init] = fetchMock.mock.calls[1]!;
+  expect(fetchMock.mock.calls[0]?.[0]).toBe('/HitCom/menue.asp');
+  const [url, init] = fetchMock.mock.calls[2]!;
   expect(url).toBe('/HitCom/bestreg.asp');
   expect(init?.body).toBe('txtX=f%FCr&cmdSubmit=Anzeigen');
+});
+
+test('runs queries one after the other, also after a failure', async () => {
+  const urls: string[] = [];
+  let running = 0;
+  fetchMock.mockImplementation(async (url, init) => {
+    expect(++running).toBe(1);
+    await Promise.resolve();
+    running--;
+    urls.push(`${init?.method ?? 'GET'} ${String(url)}`);
+    return String(url).includes('menue') ? asV1(MENU) : asV1(init?.method ? html('herd') : FORM);
+  });
+  const failing = queryV1('bestreg.asp', 'Suchen');
+  const working = queryV1('bestreg.asp', 'Anzeigen');
+  await expect(failing).rejects.toThrow('button not found');
+  await working;
+  const open = ['GET /HitCom/menue.asp', 'GET /HitCom/bestreg.asp'];
+  expect(urls).toEqual([...open, ...open, 'POST /HitCom/bestreg.asp']);
 });
 
 test('refuses buttons that change data', async () => {
@@ -104,7 +124,7 @@ test('translates errors for the user', async () => {
   const fail = () => queryV1('einztier.asp', 'Anzeigen').catch((error: unknown) => errorText(error));
   fetchMock.mockResolvedValueOnce(asV1('<input name="txtLogonPasswort">'));
   expect(await fail()).toContain('Sitzung ist abgelaufen');
-  fetchMock.mockResolvedValueOnce(asV1(FORM)).mockResolvedValueOnce(asV1(html('animal-error')));
+  fetchMock.mockResolvedValueOnce(asV1(MENU)).mockResolvedValueOnce(asV1(FORM)).mockResolvedValueOnce(asV1(html('animal-error')));
   expect(await fail()).toBe('Die angegebene Ohrmarkennummer ist ungültig.');
   fetchMock.mockRejectedValueOnce(new TypeError('offline'));
   expect(await fail()).toContain('nicht erreichbar');
