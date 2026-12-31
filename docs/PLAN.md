@@ -108,11 +108,11 @@
   - Stand: Tod und Export samt Stornieren sind gebaut, Todesarten und Länder kommen direkt aus dem Formular von HI-Tier. Beides wurde am 31.12.2026 mit je einer Meldung (Verendung, Österreich) in der Testdatenbank gemeldet und storniert, alle 12 Todesarten und 240 Länder erscheinen zur Auswahl. Transit bleibt vorerst in der klassischen Ansicht.
 - [ ] **17. Version 0.1 im Alltag:** *Fertig, wenn* du eine echte Meldung selbst geprüft und gesendet hast.
 ### Volle Abdeckung
-- [ ] **18. Arzneimittel.** *Fertig, wenn* ein Halbjahr samt Nullmeldung vollständig bearbeitet werden kann.
+- [x] **18. Arzneimittel.** *Fertig, wenn* ein Halbjahr samt Nullmeldung vollständig bearbeitet werden kann.
   - Stand: Nullmeldung je Nutzungsart melden und stornieren ist gebaut. HI-Tier hat dafür nur einen Knopf und richtet sich nach allen Häkchen, deshalb bleiben die übrigen unverändert, und die App liest das Ergebnis danach neu. Melden und Stornieren über die App wurden am 31.12.2026 in der Testdatenbank geprüft.
   - HI-Tier listet die Nutzungsarten erst nach „Anzeigen“. Eine frisch geöffnete Seite ohne Liste heißt also nicht, dass es keine gibt.
   - Tierbestand (`tam_bestbver.asp`), erst nach Wahl von Halbjahr und Nutzungsart: Anfangsbestand `txtTAMB_ANZ01`, je Zeile Datum, Zugang und Abgang (`txtTAMV_DAT01`, `txtTAMV_ANZZU01`, `txtTAMV_ANZAB01` …), bei gleichem Datum addieren oder überschreiben (`radWerteAdd` 1 oder 2), Knöpfe „Ändern / Speichern“ und „Stornieren“.
-  - Seit dem 1. Halbjahr 2023 trägt nur noch der Tierarzt Arzneimittel ein. Die gemeldeten Anwendungen zeigt die App je Halbjahr an. Offen sind Nutzungsart und Therapiehäufigkeit.
+  - Seit dem 1. Halbjahr 2023 trägt nur noch der Tierarzt Arzneimittel ein. Die gemeldeten Anwendungen zeigt die App je Halbjahr an. Nutzungsart (selten nötig) und Therapiehäufigkeit (HI-Tier zeigt sie erst etwa eine Woche nach Fristende, im Testbetrieb gibt es keinen Wert zum Prüfen) bleiben in der klassischen Ansicht.
   - Tierbestand: Die App zeigt den Vorschlag von `tam_bestand_rind.asp` (Soll) neben dem Gespeicherten (Ist) und übernimmt ihn. Einzelne Zahlen ändern oder stornieren geht über die klassische Ansicht. Schlägt HI-Tier eine andere Nutzungsart vor, übernimmt die App nichts.
   - Speichern und Stornieren wurden am 31.12.2026 im klassischen Formular der Testdatenbank geprüft, das Übernehmen auch über die App. Zeilen mit Bestandsveränderungen hat der Testbetrieb nicht, ihr Aufbau folgt den Überschriften. Weicht eine Zeile ab, bricht die App ab.
 - [ ] **19. Gesundheit.** *Fertig, wenn* Status, Anträge, Impfungen und PDFs funktionieren.
