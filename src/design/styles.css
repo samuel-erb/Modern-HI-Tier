@@ -255,6 +255,28 @@ label.field > span {
   overflow-wrap: anywhere;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+a.button,
+a.button-secondary {
+  text-decoration: none;
+}
+
+.selection {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 0;
+  background: var(--background);
+}
+
 .nowrap {
   white-space: nowrap;
 }
@@ -564,7 +586,12 @@ pre {
 
   .table th,
   .table td {
-    padding-inline: 8px;
+    padding-inline: 6px;
+  }
+
+  .table .tag-flat {
+    width: 164px;
+    height: auto;
   }
 
   .footer {
@@ -619,6 +646,11 @@ pre {
 
 .breeds li > :first-child {
   flex: 1 1 200px;
+}
+
+.breeds li > .tag-flat:first-child {
+  flex: none;
+  margin-right: auto;
 }
 
 .checkbox {

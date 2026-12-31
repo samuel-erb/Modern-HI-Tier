@@ -66,7 +66,8 @@ export function readForm(
 
 let queue: Promise<unknown> = Promise.resolve();
 
-function enqueue(task: () => Promise<Document>): Promise<Document> {
+/** Runs one task after the other. Tasks must not enqueue others and wait for them. */
+export function enqueue<T>(task: () => Promise<T>): Promise<T> {
   const result = queue.then(task);
   queue = result.catch(() => undefined);
   return result;
@@ -86,6 +87,31 @@ export const openFormV1 = (page: string): Promise<Document> =>
     await openV1('menue.asp');
     return openV1(page);
   });
+
+const WRITE_BUTTONS = ['Einfügen', 'Stornieren', 'Bestätigen'] as const;
+
+/**
+ * Presses a button of an opened page, use only within enqueue. This is the only way to change data at HI-Tier.
+ * If no usable answer arrives after sending a change, the error is "uncertain" and must not lead to a second attempt.
+ */
+export async function pressV1(
+  doc: Document,
+  page: string,
+  button: (typeof WRITE_BUTTONS)[number] | 'Suchen',
+  values: Record<string, string | null> = {},
+): Promise<Document> {
+  const form = [...doc.querySelectorAll<HTMLInputElement>('input[type=submit]')].find(
+    (input) => input.value.trim() === button,
+  )?.form;
+  if (!form) throw new HitError('unexpected', [], `button not found: ${button}`);
+  const { url, body } = readForm(form, page, button, values);
+  try {
+    return await load(url, body);
+  } catch (error) {
+    const lost = error instanceof HitError && (error.kind === 'network' || error.kind === 'unexpected');
+    throw lost && button !== 'Suchen' ? new HitError('uncertain', [], error.message) : error;
+  }
+}
 
 async function runQuery(
   page: string,

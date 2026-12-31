@@ -9,6 +9,7 @@ import { useBreeds } from './Breeds';
 import { download } from './download';
 import { animalHash, type Filter, type Order, present, select, type Sex, toCsv } from './herdList';
 import { Pending, useLoaded } from './Loaded';
+import { movementHash } from './movementInput';
 
 const SEXES: { value: Sex; text: string }[] = [
   { value: '', text: 'Alle' },
@@ -61,6 +62,7 @@ export function Animals() {
 function HerdList({ animals, filter, onFilter }: { animals: Animal[]; filter: Filter; onFilter: (filter: Filter) => void }) {
   const { nameOf } = useBreeds();
   const [limit, setLimit] = useState(PAGE_SIZE);
+  const [marked, setMarked] = useState<string[]>([]);
   const change = (part: Partial<Filter>) => {
     onFilter({ ...filter, ...part });
     setLimit(PAGE_SIZE);
@@ -111,10 +113,23 @@ function HerdList({ animals, filter, onFilter }: { animals: Animal[]; filter: Fi
       <p role="status">
         {selected.length === animals.length ? `${animals.length} Tiere im Bestand` : `${selected.length} von ${animals.length} Tieren`}
       </p>
+      {marked.length > 0 && (
+        <div className="row selection">
+          <a className="button" href={movementHash('departure', marked)}>
+            {marked.length === 1 ? 'Abgang für 1 Tier melden' : `Abgang für ${marked.length} Tiere melden`}
+          </a>
+          <button type="button" className="button-text" onClick={() => setMarked([])}>
+            Auswahl aufheben
+          </button>
+        </div>
+      )}
       {selected.length > 0 && (
         <table className="table">
           <thead>
             <tr>
+              <th scope="col">
+                <span className="visually-hidden">Auswahl</span>
+              </th>
               <th scope="col">Ohrmarke</th>
               <th scope="col">Geboren</th>
               <th scope="col" className="wide-only">
@@ -131,6 +146,18 @@ function HerdList({ animals, filter, onFilter }: { animals: Animal[]; filter: Fi
           <tbody>
             {selected.slice(0, limit).map((animal) => (
               <tr key={animal.earTag}>
+                <td>
+                  <label className="checkbox">
+                    <input
+                      type="checkbox"
+                      aria-label={`${animal.earTag} auswählen`}
+                      checked={marked.includes(animal.earTag)}
+                      onChange={(event) =>
+                        setMarked(event.target.checked ? [...marked, animal.earTag] : marked.filter((other) => other !== animal.earTag))
+                      }
+                    />
+                  </label>
+                </td>
                 <th scope="row">
                   <a href={animalHash(animal.earTag)}>
                     <EarTag number={animal.earTag} />
@@ -207,6 +234,13 @@ function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
           </dl>
         )}
       </div>
+      {known && (
+        <div className="row">
+          <a className="button-secondary" href={movementHash('departure', [known.earTag])}>
+            Abgang melden
+          </a>
+        </div>
+      )}
       <Pending loaded={details}>Lebenslauf wird geladen …</Pending>
       {details.value && (
         <>

@@ -7,6 +7,8 @@ import { areaHash, isTestSystem } from './address';
 import { signOut } from '../data/session';
 import { loadSettings } from '../settings/store';
 import { Animals } from './Animals';
+import { MovementFlow } from './MovementFlow';
+import { movementHash, readMovementHash } from './movementInput';
 import { FeatureLink, FeatureList } from './FeatureList';
 import { FullScreen } from './FullScreen';
 import { Search } from './Search';
@@ -16,10 +18,21 @@ import { Today } from './Today';
 const AREAS: readonly Area[] = ['Heute', 'Tiere', 'Melden', 'Arzneimittel', 'Gesundheit', 'Betrieb'];
 const SECONDARY_AREAS: readonly Area[] = ['Einstellungen', 'Hilfe'];
 const ALL_AREAS = [...AREAS, ...SECONDARY_AREAS];
-const QUICK_ACTIONS = ['birth', 'movement', 'death', 'export'];
+const QUICK_ACTIONS = ['birth', 'death', 'export'];
+
+const MOVEMENTS = (
+  <>
+    <li>
+      <a href={movementHash('departure')}>Abgang</a>
+    </li>
+    <li>
+      <a href={movementHash('arrival')}>Zugang</a>
+    </li>
+  </>
+);
 
 /** Areas with a new view. Below it, the classic pages stay reachable. */
-const BUILT: readonly View[] = ['Heute', 'Tiere', 'Einstellungen'];
+const BUILT: readonly View[] = ['Heute', 'Tiere', 'Melden', 'Einstellungen'];
 
 type View = Area | 'Alle Funktionen';
 
@@ -31,12 +44,13 @@ function readView(): View {
   return ALL_AREAS.find((area) => `${location.hash}/`.startsWith(`${viewHash(area)}/`)) ?? 'Heute';
 }
 
-function useView(): View {
-  return useSyncExternalStore((notify) => {
-    addEventListener('hashchange', notify);
-    return () => removeEventListener('hashchange', notify);
-  }, readView);
+function onHashChange(notify: () => void) {
+  addEventListener('hashchange', notify);
+  return () => removeEventListener('hashchange', notify);
 }
+
+const useView = (): View => useSyncExternalStore(onHashChange, readView);
+const useHash = (): string => useSyncExternalStore(onHashChange, () => location.hash);
 
 const inArea = (area: Area) => catalog.filter((feature) => feature.area === area);
 
@@ -47,6 +61,9 @@ const CLASSIC_NOTE = (
 );
 
 function Content({ view }: { view: View }) {
+  const hash = useHash();
+  const movement = readMovementHash(hash);
+  if (movement) return <MovementFlow key={hash} {...movement} />;
   if (view === 'Alle Funktionen') {
     return (
       <>
@@ -65,10 +82,11 @@ function Content({ view }: { view: View }) {
       {view === 'Einstellungen' && <Settings />}
       {view === 'Tiere' && <Animals />}
       {!BUILT.includes(view) && CLASSIC_NOTE}
-      {view === 'Heute' && (
+      {(view === 'Heute' || view === 'Melden') && (
         <section>
           <h2>Etwas melden</h2>
           <ul className="quick-actions">
+            {MOVEMENTS}
             {QUICK_ACTIONS.map((id) => (
               <li key={id}>
                 <FeatureLink feature={catalog.find((feature) => feature.id === id)!} />
@@ -105,6 +123,8 @@ export function Shell({ onClassic }: { onClassic: () => void }) {
   useEffect(() => void loadSettings(), []);
 
   useEffect(() => {
+    // A view with its own heading, like a report form, has already taken the focus.
+    if ((title.current?.getRootNode() as ShadowRoot).activeElement?.matches('main h2')) return;
     title.current?.closest('main')?.scrollTo(0, 0);
     title.current?.focus();
   }, [view]);

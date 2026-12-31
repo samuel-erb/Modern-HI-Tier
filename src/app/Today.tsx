@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import type { Cell } from '../data/v1Page';
+import type { Direction, Movement } from '../data/movements';
 import { isLate, type Issue, loadIssues, loadNews, loadReports, type NewsItem, type Report } from '../data/today';
 import { Choice } from '../design/Field';
 import { linkFromV1 } from './address';
+import { CancelMovement } from './CancelMovement';
 import { animalHash } from './herdList';
 import { Pending, useLoaded } from './Loaded';
 
@@ -29,6 +31,8 @@ const KINDS: Record<string, string> = {
 
 const REPORTS: Record<string, string> = { GEBURT: 'Geburt', ZUGANG: 'Zugang', ABGANG: 'Abgang', TOD: 'Tod', EXPORT: 'Export', IMPORT: 'Import' };
 
+const DIRECTIONS: Record<string, Direction> = { Zugänge: 'arrival', Abgänge: 'departure' };
+
 /** Shows a few entries first and more on request. */
 function useMore<T>(items: T[]) {
   const [limit, setLimit] = useState(SHORT);
@@ -53,7 +57,8 @@ function ClassicLink({ cell, children, fallback }: { cell: Cell; children: strin
 export function Today() {
   const [period, setPeriod] = useState('30');
   const issues = useLoaded('issues', loadIssues);
-  const reports = useLoaded(period, () => loadReports(Number(period)));
+  const [changes, setChanges] = useState(0);
+  const reports = useLoaded(`${period}/${changes}`, () => loadReports(Number(period)));
   const news = useLoaded('news', loadNews);
   return (
     <>
@@ -66,7 +71,7 @@ export function Today() {
         <h2>Zuletzt gemeldet</h2>
         <Choice name="period" label="Zeitraum" value={period} options={PERIODS} onChoose={setPeriod} />
         <Pending loaded={reports}>Meldungen werden geladen …</Pending>
-        {reports.value && <Reports key={period} reports={reports.value} />}
+        {reports.value && <Reports key={period} reports={reports.value} onChanged={() => setChanges(changes + 1)} />}
       </section>
       <section className="settings">
         <h2>Neuigkeiten</h2>
@@ -107,7 +112,8 @@ function Issues({ issues }: { issues: Issue[] }) {
   );
 }
 
-function Reports({ reports }: { reports: Report[] }) {
+function Reports({ reports, onChanged }: { reports: Report[]; onChanged: () => void }) {
+  const [cancelling, setCancelling] = useState<Movement>();
   const [onlyLate, setOnlyLate] = useState(false);
   const late = reports.filter(isLate);
   const { visible, button, reset } = useMore(onlyLate ? late : reports);
@@ -144,10 +150,29 @@ function Reports({ reports }: { reports: Report[] }) {
               gemeldet am {report.reported}
               {isLate(report) && `, nach ${report.delay} Tagen`}
             </span>
+            {DIRECTIONS[report.kind] && (
+              <button
+                type="button"
+                className="button-text"
+                aria-label={`${KINDS[report.kind]} von ${report.earTag} am ${report.date} stornieren`}
+                onClick={() => setCancelling({ direction: DIRECTIONS[report.kind]!, earTag: report.earTag, date: report.date, partner: '' })}
+              >
+                Stornieren
+              </button>
+            )}
           </li>
         ))}
       </ul>
       {button}
+      {cancelling && (
+        <CancelMovement
+          movement={cancelling}
+          onClose={(cancelled) => {
+            setCancelling(undefined);
+            if (cancelled) onChanged();
+          }}
+        />
+      )}
     </>
   );
 }

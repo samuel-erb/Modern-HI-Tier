@@ -76,8 +76,8 @@
   - Ohne Treffer, also nur als Leerfall vorhanden: Kalbungen, Meldungen von heute, Vorgänge, Impfungen, Untersuchungsergebnisse, TAM-Nutzungsart, TAM-Bestand, TAM-Kennzahlen. Vollmachten zeigt nur die Fehlermeldung. Beispiele mit Treffern folgen, wenn die jeweilige Ansicht gebaut wird.
 - [ ] **4. Machbarkeit:** Mini-Script in Chrome und Safari: Anzeige, Schriften, REST-Login, V.1-Abruf. *Fertig, wenn* alle vier belegt sind oder der Datenzugriff angepasst ist.
   - Stand: Probe-Script in `probe/` gebaut (`npm run build:probe`). Auf einem lokalen Nachbau mit der CSP von HI-Tier funktionieren Anzeige und Schriften in Chrome und Safari, V.1-Abruf und REST-Login gegen nachgestellte Antworten in Safari. In Safari sind alle vier Punkte auf der echten Testdatenbank belegt (31.12.2026). In Chrome sind Anzeige, Schriften und V.1-Abruf belegt (48 Tiere im Testbetrieb), offen ist dort der REST-Login.
-- [ ] **5. Testumgebung:** Zugang zu `HitTest`/`HitTest3` klären, Nutzung bei hit@hi-tier.de anfragen (Text von mir, Versand durch dich). *Fertig, wenn* der Testweg für Meldungen feststeht.
-  - Gefunden: `HitTest` und `HitTest3` (mit REST) stehen laut [Hilfe zum Testzugang](https://www3.hi-tier.de/HitTest/hilfe/testzug.asp) jedem offen, mit veröffentlichten Testbetrieben. Echte Meldungen sind dort nicht möglich. Eine Anfrage ist für das Testen nicht nötig. Offen ist, ob eine Testmeldung dort durchläuft.
+- [x] **5. Testumgebung:** Zugang zu `HitTest`/`HitTest3` klären, Nutzung bei hit@hi-tier.de anfragen (Text von mir, Versand durch dich). *Fertig, wenn* der Testweg für Meldungen feststeht.
+  - Gefunden: `HitTest` und `HitTest3` (mit REST) stehen laut [Hilfe zum Testzugang](https://www3.hi-tier.de/HitTest/hilfe/testzug.asp) jedem offen, mit veröffentlichten Testbetrieben. Echte Meldungen sind dort nicht möglich. Eine Anfrage ist für das Testen nicht nötig. Am 31.12.2026 liefen dort Einfügen, Suchen und Stornieren eines Abgangs durch, der Bestand war danach unverändert. Testweg: veröffentlichter Testbetrieb für Brandenburg in `/HitTest/`, jede Testmeldung wird wieder storniert.
 ### Gerüst
 - [x] **6. Klickbarer Entwurf:** Login, Heute, Tiere, Abgang melden. *Fertig, wenn* du das Design freigibst.
   - Freigegeben am 31.12.2026.
@@ -94,9 +94,13 @@
 ### Kernfunktionen
 - [x] **12. Tiere:** Bestand, Filter, Einzeltier, Kalbungen, Export. *Fertig, wenn* Anzahl und Daten mit V.1 übereinstimmen.
   - Stand: Bestand, Einzeltier und Export sind gebaut. Am 31.12.2026 mit der Testdatenbank verglichen: alle 46 Tiere vorhanden, Geburtsdatum, Geschlecht, Rasse und Zugang gleich. Tiere mit zwei gemeldeten Zugängen stehen bei HI-Tier doppelt, die App zeigt den neueren. Startfilter, Sortierung und Spalten als Einstellung kommen mit Schritt 22.
-- [ ] **13. Heute und Kontrolle:** Vorgänge, Meldungsübersicht, Fristen, Neuigkeiten. *Fertig, wenn* die Listen V.1 entsprechen.
-  - Stand: Offene Vorgänge, letzte Meldungen mit Zeitraum und Kennzeichnung ab dem achten Tag sowie Neuigkeiten sind gebaut und mit Beispieldaten getestet. Offen ist der Vergleich mit der Testdatenbank. Vorgänge bearbeiten, Friststatistik und erweiterte Übersichten öffnen die klassische Ansicht.
+- [x] **13. Heute und Kontrolle:** Vorgänge, Meldungsübersicht, Fristen, Neuigkeiten. *Fertig, wenn* die Listen V.1 entsprechen.
+  - Stand: Offene Vorgänge, letzte Meldungen mit Zeitraum und Kennzeichnung ab dem achten Tag sowie Neuigkeiten sind gebaut und mit der Testdatenbank verglichen: 60 Vorgänge und 118 Meldungen aus zwölf Monaten stimmen überein. Vorgänge bearbeiten, Friststatistik und erweiterte Übersichten öffnen die klassische Ansicht.
 - [ ] **14. Meldeablauf mit Zugang/Abgang:** einzeln, mehrere, Umbuchung, Ändern, Storno. *Fertig, wenn* alle Fälle im Testweg aus Schritt 5 bestehen.
+  - Stand: Zugang und Abgang für ein oder mehrere Tiere sowie Stornieren sind gebaut und gegen ein nachgebautes HI-Tier getestet. Offen sind der Durchlauf der App in der Testdatenbank, eine echte Nachfrage von HI-Tier, Umbuchen zwischen Betrieben (bis dahin klassische Ansicht) und Entwürfe, die eine abgelaufene Sitzung überstehen.
+  - „Ändern“ ist für Landwirte gesperrt, HI-Tier meldet das nur als Hinweis. Korrigieren heißt stornieren und neu melden. Als gesendet gilt nur eine ausdrückliche Erfolgsmeldung.
+  - HI-Tier nimmt einen zweiten Abgang mit anderem Datum ohne Warnung an. Die App warnt deshalb selbst, wenn ein Tier nicht im Bestand steht.
+  - Geht die Antwort verloren, sucht die App die Meldung, statt sie erneut zu senden.
 - [ ] **15. Geburt und Ohrmarken.** *Fertig, wenn* alle Felder der erweiterten Form vorhanden und getestet sind.
   - Vorbereiten für 21a: Das Formular muss sich mit einer vorgegebenen Mutter öffnen lassen und danach zu ihrer Tierseite zurückführen.
 - [ ] **16. Tod, Export, Transit.** *Fertig, wenn* alle Todesarten und Ländercodes getestet sind.
