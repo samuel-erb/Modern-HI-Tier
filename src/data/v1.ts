@@ -88,7 +88,7 @@ export const openFormV1 = (page: string): Promise<Document> =>
     return openV1(page);
   });
 
-const WRITE_BUTTONS = ['Einfügen', 'Stornieren', 'Bestätigen'] as const;
+const WRITE_BUTTONS = ['Einfügen', 'Stornieren', 'Bestätigen', 'Speichern / Stornieren'] as const;
 
 /**
  * Presses a button of an opened page, use only within enqueue. This is the only way to change data at HI-Tier.
@@ -97,7 +97,7 @@ const WRITE_BUTTONS = ['Einfügen', 'Stornieren', 'Bestätigen'] as const;
 export async function pressV1(
   doc: Document,
   page: string,
-  button: (typeof WRITE_BUTTONS)[number] | 'Suchen',
+  button: (typeof WRITE_BUTTONS)[number] | ReadButton,
   values: Record<string, string | null> = {},
 ): Promise<Document> {
   const form = [...doc.querySelectorAll<HTMLInputElement>('input[type=submit]')].find(
@@ -109,7 +109,7 @@ export async function pressV1(
     return await load(url, body);
   } catch (error) {
     const lost = error instanceof HitError && (error.kind === 'network' || error.kind === 'unexpected');
-    throw lost && button !== 'Suchen' ? new HitError('uncertain', [], error.message) : error;
+    throw lost && WRITE_BUTTONS.some((write) => write === button) ? new HitError('uncertain', [], error.message) : error;
   }
 }
 

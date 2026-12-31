@@ -109,6 +109,8 @@
 - [ ] **17. Version 0.1 im Alltag:** *Fertig, wenn* du eine echte Meldung selbst geprüft und gesendet hast.
 ### Volle Abdeckung
 - [ ] **18. Arzneimittel.** *Fertig, wenn* ein Halbjahr samt Nullmeldung vollständig bearbeitet werden kann.
+  - Stand: Nullmeldung je Nutzungsart melden und stornieren ist gebaut. HI-Tier hat dafür nur einen Knopf und richtet sich nach allen Häkchen, deshalb bleiben die übrigen unverändert, und die App liest das Ergebnis danach neu. Die Übernahme im klassischen Formular wurde am 31.12.2026 in der Testdatenbank geprüft, der Durchlauf über die App steht aus.
+  - Seit dem 1. Halbjahr 2023 trägt nur noch der Tierarzt Arzneimittel ein. Offen sind Tierbestand mit Vorschlag aus den eigenen Meldungen, Nutzungsart, Ansicht der Verwendung und Therapiehäufigkeit.
 - [ ] **19. Gesundheit.** *Fertig, wenn* Status, Anträge, Impfungen und PDFs funktionieren.
 - [ ] **20. Betrieb und Profil.** *Fertig, wenn* alle Angaben und Vollmachten bearbeitet werden können.
 - [ ] **21. Werkzeuge:** Dateien, Kollektionen, Listen. *Fertig, wenn* Up- und Downloads V.1 entsprechen.
@@ -118,7 +120,8 @@
   - **Geburt melden:** Der Knopf steht auf der Tierseite nur bei weiblichen Tieren im eigenen Bestand. Er öffnet das Geburtsformular, die Mutter ist eingetragen. Gesendet wird erst nach der Prüfung.
   - **Vorbereitet:** Jedes Tier hat eine eigene Adresse (`#/tiere/…`), die jede Schreibweise der Ohrmarke versteht, auch die reine Ziffernform.
   - **Festgelegt:** Die Marken tragen einen Strichcode, genutzt wird Safari auf dem iPhone. Safari bringt keine eigene Strichcode-Erkennung mit, sie muss also ins Script. HI-Tier sperrt die Kamera nicht (Kopfzeilen am 31.12.2026 geprüft). Texterkennung ist nicht nötig, unlesbare Marken tippt man ein.
-  - **Zu klären:** Art und Inhalt des Strichcodes (Foto einer Marke). Danach eine kleine Probe auf dem iPhone, auch mit verschmutzten Marken.
+  - **Strichcode (an einem Foto am 31.12.2026 ausgelesen):** Interleaved 2 of 5 mit 12 Ziffern: die 10 Ziffern der Ohrmarke, eine weitere Ziffer (bei dieser Marke 0, Bedeutung unbestätigt) und eine Prüfziffer nach Modulo 10. Ein eigener kleiner Leser genügt. Eine Nummer gilt erst, wenn die Prüfziffer stimmt und mehrere Zeilen dasselbe ergeben.
+  - **Zu klären:** Probe auf dem iPhone, auch mit verschmutzten und gebogenen Marken und mit Marken anderer Bundesländer.
 - [ ] **22. Abschluss 1.0:** Katalog, Barrierefreiheit, Handy, Installation. *Fertig, wenn* keine Funktion ohne neuen oder klassischen Weg bleibt.
 - [ ] **23. Automatische Releases:** GitHub Actions prüft und baut bei jedem Versions-Tag und hängt `hi-tier.user.js` an ein GitHub-Release, mit dem passenden Changelog-Abschnitt als Text. Das Script verweist für Updates auf das neueste Release. *Fertig, wenn* ein Tag ohne Handarbeit ein installierbares Release erzeugt und bei fehlgeschlagener Prüfung keines entsteht.
 - [ ] **24. README gestalten:** Aufbau und Stil wie bei [CloudflareDDNS](https://github.com/samuel-erb/CloudflareDDNS): zentrierter Kopf mit Badges und Sprungmarken, Bild der App, Nutzen-Tabelle, Installation, erste Schritte, Funktionen mit Bildern. Mit Ko-fi-Link und MIT-Lizenz. *Fertig, wenn* alle Links und Badges funktionieren, nur vorhandene Funktionen beschrieben sind und die Bilder ausschließlich erfundene Daten zeigen.
