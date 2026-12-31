@@ -88,7 +88,7 @@ export const openFormV1 = (page: string): Promise<Document> =>
     return openV1(page);
   });
 
-const WRITE_BUTTONS = ['Einfügen', 'Stornieren', 'Bestätigen', 'Speichern / Stornieren'] as const;
+const WRITE_BUTTONS = ['Einfügen', 'Stornieren', 'Bestätigen', 'Speichern / Stornieren', 'Ändern / Speichern'] as const;
 
 /**
  * Presses a button of an opened page, use only within enqueue. This is the only way to change data at HI-Tier.

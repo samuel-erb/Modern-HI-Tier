@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { germanDate, sortableDate } from '../data/dates';
-import { errorText } from '../data/errors';
 import { deadline, loadZeroReports, setZeroReport, type ZeroReport } from '../data/zeroReports';
-import { Dialog } from '../design/Dialog';
 import { Choice } from '../design/Field';
+import { ConfirmDialog } from './ConfirmDialog';
 import { Pending, useLoaded } from './Loaded';
+import { MedicineHerds } from './MedicineHerds';
 
 const STATES = {
   reported: 'Nullmeldung liegt vor',
   open: 'Keine Nullmeldung',
 };
 
-/** Zero reports: confirms per half-year and type of use that no antibiotics were used. */
+/** Everything a farm has to do for the medicine statistics of a half-year. */
 export function Medicines() {
   const [period, setPeriod] = useState<string>();
   const [version, setVersion] = useState(0);
@@ -24,16 +24,17 @@ export function Medicines() {
   const shown = period ?? data?.period ?? '';
   const name = periods.find(({ value }) => value === shown)?.text ?? '';
   const due = deadline(name);
+  const reporting = selected?.state === 'open';
   const late = due !== undefined && sortableDate(germanDate(new Date())) > sortableDate(due);
 
   return (
     <section className="settings">
+      {periods.length > 0 && <Choice name="period" label="Halbjahr" value={shown} options={periods} onChoose={setPeriod} />}
       <h2>Nullmeldung</h2>
       <p>
         Wurden in einem Halbjahr keine Antibiotika angewendet, meldest du das hier je Nutzungsart. Anwendungen selbst trägt seit 2023
         der Tierarzt ein.
       </p>
-      {periods.length > 0 && <Choice name="period" label="Halbjahr" value={shown} options={periods} onChoose={setPeriod} />}
       <Pending loaded={loaded}>Nutzungsarten werden geladen …</Pending>
       {data && due && data.reports.some(({ state }) => state === 'open') && (
         <p className={late ? 'error' : 'muted'}>{late ? `Die Frist endete am ${due}.` : `Frist bis ${due}`}</p>
@@ -63,72 +64,27 @@ export function Medicines() {
         </ul>
       )}
       {selected && (
-        <Confirm
-          report={selected}
-          period={shown}
-          periodName={name}
+        <ConfirmDialog
+          question={reporting ? 'Nullmeldung senden?' : 'Nullmeldung stornieren?'}
+          done={reporting ? 'Nullmeldung gespeichert' : 'Nullmeldung storniert'}
+          action={reporting ? 'Ja, Nullmeldung senden' : 'Ja, stornieren'}
+          subject={
+            <>
+              <strong>{selected.usageType}</strong>, Halbjahr <strong>{name}</strong>
+            </>
+          }
+          send={() => setZeroReport(shown, selected.usageType, reporting)}
           onClose={(changed) => {
             setSelected(undefined);
             if (changed) setVersion(version + 1);
           }}
-        />
+        >
+          {reporting
+            ? 'Du bestätigst damit, dass bei diesen Tieren im ganzen Halbjahr keine Antibiotika angewendet wurden.'
+            : 'Die Nullmeldung wird in der amtlichen Datenbank gelöscht.'}
+        </ConfirmDialog>
       )}
+      {data && data.reports.length > 0 && <MedicineHerds key={data.period} period={data.period} periodName={name} />}
     </section>
-  );
-}
-
-type ConfirmProps = { report: ZeroReport; period: string; periodName: string; onClose: (changed: boolean) => void };
-
-function Confirm({ report, period, periodName, onClose }: ConfirmProps) {
-  const reporting = report.state === 'open';
-  const [state, setState] = useState<'ask' | 'busy' | 'done'>('ask');
-  const [error, setError] = useState<string>();
-
-  async function send() {
-    setState('busy');
-    setError(undefined);
-    try {
-      await setZeroReport(period, report.usageType, reporting);
-      setState('done');
-    } catch (reason) {
-      setError(errorText(reason));
-      setState('ask');
-    }
-  }
-
-  const done = reporting ? 'Nullmeldung gespeichert' : 'Nullmeldung storniert';
-  return (
-    <Dialog
-      title={state === 'done' ? done : reporting ? 'Nullmeldung senden?' : 'Nullmeldung stornieren?'}
-      // After an error it may still be stored, so the list is loaded again.
-      onClose={() => state !== 'busy' && onClose(state === 'done' || error !== undefined)}
-    >
-      <div className="settings">
-        <p>
-          <strong>{report.usageType}</strong>, Halbjahr <strong>{periodName}</strong>
-        </p>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        {state === 'done' ? (
-          <button type="button" className="button" onClick={() => onClose(true)}>
-            Fertig
-          </button>
-        ) : (
-          <>
-            <p>
-              {reporting
-                ? 'Du bestätigst damit, dass bei diesen Tieren im ganzen Halbjahr keine Antibiotika angewendet wurden.'
-                : 'Die Nullmeldung wird in der amtlichen Datenbank gelöscht.'}
-            </p>
-            <button type="button" className="button" disabled={state === 'busy'} onClick={() => void send()}>
-              {state === 'busy' ? 'Wird gesendet …' : reporting ? 'Ja, Nullmeldung senden' : 'Ja, stornieren'}
-            </button>
-          </>
-        )}
-      </div>
-    </Dialog>
   );
 }

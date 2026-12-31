@@ -112,7 +112,9 @@
   - Stand: Nullmeldung je Nutzungsart melden und stornieren ist gebaut. HI-Tier hat dafür nur einen Knopf und richtet sich nach allen Häkchen, deshalb bleiben die übrigen unverändert, und die App liest das Ergebnis danach neu. Melden und Stornieren über die App wurden am 31.12.2026 in der Testdatenbank geprüft.
   - HI-Tier listet die Nutzungsarten erst nach „Anzeigen“. Eine frisch geöffnete Seite ohne Liste heißt also nicht, dass es keine gibt.
   - Tierbestand (`tam_bestbver.asp`), erst nach Wahl von Halbjahr und Nutzungsart: Anfangsbestand `txtTAMB_ANZ01`, je Zeile Datum, Zugang und Abgang (`txtTAMV_DAT01`, `txtTAMV_ANZZU01`, `txtTAMV_ANZAB01` …), bei gleichem Datum addieren oder überschreiben (`radWerteAdd` 1 oder 2), Knöpfe „Ändern / Speichern“ und „Stornieren“.
-  - Seit dem 1. Halbjahr 2023 trägt nur noch der Tierarzt Arzneimittel ein. Offen sind Tierbestand mit Vorschlag aus den eigenen Meldungen, Nutzungsart, Ansicht der Verwendung und Therapiehäufigkeit.
+  - Seit dem 1. Halbjahr 2023 trägt nur noch der Tierarzt Arzneimittel ein. Offen sind Nutzungsart, Ansicht der Verwendung und Therapiehäufigkeit.
+  - Tierbestand: Die App zeigt den Vorschlag von `tam_bestand_rind.asp` (Soll) neben dem Gespeicherten (Ist) und übernimmt ihn. Einzelne Zahlen ändern oder stornieren geht über die klassische Ansicht. Schlägt HI-Tier eine andere Nutzungsart vor, übernimmt die App nichts.
+  - Speichern und Stornieren wurden am 31.12.2026 im klassischen Formular der Testdatenbank geprüft, der Durchlauf über die App steht aus. Zeilen mit Bestandsveränderungen hat der Testbetrieb nicht, ihr Aufbau folgt den Überschriften. Weicht eine Zeile ab, bricht die App ab.
 - [ ] **19. Gesundheit.** *Fertig, wenn* Status, Anträge, Impfungen und PDFs funktionieren.
 - [ ] **20. Betrieb und Profil.** *Fertig, wenn* alle Angaben und Vollmachten bearbeitet werden können.
 - [ ] **21. Werkzeuge:** Dateien, Kollektionen, Listen. *Fertig, wenn* Up- und Downloads V.1 entsprechen.

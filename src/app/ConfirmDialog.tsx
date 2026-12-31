@@ -1,0 +1,63 @@
+import { type ReactNode, useState } from 'react';
+import { errorText } from '../data/errors';
+import { Dialog } from '../design/Dialog';
+
+interface Props {
+  question: string;
+  /** Title once it is done */
+  done: string;
+  action: string;
+  /** What it is about, stays visible all the time */
+  subject: ReactNode;
+  /** What the action means */
+  children: ReactNode;
+  send: () => Promise<void>;
+  onClose: (changed: boolean) => void;
+}
+
+/** Asks before something is changed at HI-Tier and shows the result. */
+export function ConfirmDialog({ question, done, action, subject, children, send, onClose }: Props) {
+  const [state, setState] = useState<'ask' | 'busy' | 'done'>('ask');
+  const [error, setError] = useState<string>();
+
+  async function start() {
+    setState('busy');
+    setError(undefined);
+    try {
+      await send();
+      setState('done');
+    } catch (reason) {
+      setError(errorText(reason));
+      setState('ask');
+    }
+  }
+
+  return (
+    <Dialog
+      title={state === 'done' ? done : question}
+      // After an error it may still be stored, so the page behind is loaded again.
+      onClose={() => state !== 'busy' && onClose(state === 'done' || error !== undefined)}
+    >
+      <div className="settings">
+        <p>{subject}</p>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        {state === 'done' ? (
+          <button type="button" className="button" onClick={() => onClose(true)}>
+            Fertig
+          </button>
+        ) : (
+          <>
+            <p>{children}</p>
+            <button type="button" className="button" disabled={state === 'busy'} onClick={() => void start()}>
+              {state === 'busy' ? 'Wird gesendet …' : action}
+            </button>
+          </>
+        )}
+      </div>
+    </Dialog>
+  );
+}

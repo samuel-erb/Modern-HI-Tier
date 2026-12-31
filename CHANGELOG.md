@@ -4,6 +4,16 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-31
+
+### Added
+
+- Tierbestand für Arzneimittel: zeigt je Nutzungsart den Vorschlag aus den eigenen Meldungen neben dem gespeicherten Bestand und übernimmt ihn nach Rückfrage
+
+### Changed
+
+- Das Halbjahr wird unter „Arzneimittel“ einmal für Nullmeldung und Tierbestand gewählt
+
 ## [0.11.1] - 2026-12-31
 
 ### Fixed
@@ -193,7 +203,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.11.1...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.9.1...v0.10.0
