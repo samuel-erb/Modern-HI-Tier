@@ -102,7 +102,7 @@
   - HI-Tier nimmt einen zweiten Abgang mit anderem Datum ohne Warnung an. Die App warnt deshalb selbst, wenn ein Tier nicht im Bestand steht.
   - Geht die Antwort verloren, sucht die App die Meldung, statt sie erneut zu senden.
 - [ ] **15. Geburt und Ohrmarken.** *Fertig, wenn* alle Felder der erweiterten Form vorhanden und getestet sind.
-  - Vorbereiten für 21a: Das Formular muss sich mit einer vorgegebenen Mutter öffnen lassen und danach zu ihrer Tierseite zurückführen.
+  - Vorbereiten für 21a: Das Formular muss sich mit einer vorgegebenen Mutter öffnen lassen und danach zu ihrer Tierseite zurückführen. Das Feld für die Ohrmarke des Kalbs nimmt jede Schreibweise an und lässt sich von außen füllen, damit später ein Scan die Nummer eintragen kann.
 - [ ] **16. Tod, Export, Transit.** *Fertig, wenn* alle Todesarten und Ländercodes getestet sind.
 - [ ] **17. Version 0.1 im Alltag:** *Fertig, wenn* du eine echte Meldung selbst geprüft und gesendet hast.
 ### Volle Abdeckung
@@ -110,8 +110,9 @@
 - [ ] **19. Gesundheit.** *Fertig, wenn* Status, Anträge, Impfungen und PDFs funktionieren.
 - [ ] **20. Betrieb und Profil.** *Fertig, wenn* alle Angaben und Vollmachten bearbeitet werden können.
 - [ ] **21. Werkzeuge:** Dateien, Kollektionen, Listen. *Fertig, wenn* Up- und Downloads V.1 entsprechen.
-- [ ] **21a. Ohrmarke scannen und Geburt vom Tier aus melden:** *Fertig, wenn* ein Scan am Handy die Seite des Tiers öffnet und sich von der Seite einer Kuh aus eine Geburt mit ihr als Mutter vorbereiten lässt.
+- [ ] **21a. Ohrmarke scannen und Geburt vom Tier aus melden:** *Fertig, wenn* ein Scan am Handy die Seite des Tiers öffnet und sich von der Seite einer Kuh aus eine Geburt mit ihr als Mutter vorbereiten lässt, bei der ein Scan die Ohrmarke des Kalbs einträgt.
   - **Scannen (nur am Handy):** „Ohrmarke scannen“ öffnet die Kamera. Erkannt wird die Nummer, danach erscheint die Tierseite. Bei unsicherer Erkennung zeigt die App die Nummer zur Bestätigung, von Hand eintippen geht immer. Bilder bleiben auf dem Gerät.
+  - **Kalbsmarke scannen:** Im Geburtsformular füllt ein Scan das Feld für die Ohrmarke des Kalbs. Die übrigen Eingaben bleiben erhalten, und die Nummer lässt sich vor dem Senden prüfen und ändern.
   - **Geburt melden:** Der Knopf steht auf der Tierseite nur bei weiblichen Tieren im eigenen Bestand. Er öffnet das Geburtsformular, die Mutter ist eingetragen. Gesendet wird erst nach der Prüfung.
   - **Vorbereitet:** Jedes Tier hat eine eigene Adresse (`#/tiere/…`), die jede Schreibweise der Ohrmarke versteht, auch die reine Ziffernform.
   - **Festgelegt:** Die Marken tragen einen Strichcode, genutzt wird Safari auf dem iPhone. Safari bringt keine eigene Strichcode-Erkennung mit, sie muss also ins Script. HI-Tier sperrt die Kamera nicht (Kopfzeilen am 31.12.2026 geprüft). Texterkennung ist nicht nötig, unlesbare Marken tippt man ein.
