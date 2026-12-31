@@ -44,7 +44,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 test('fills in the birth form and leaves what was not stated', async () => {
-  hitier({ Einf: page('276000900000021', 'Geburtsmeldung für das Tier DE 09 000 00021 erfolgreich in der Zentrale eingefügt!') });
+  hitier({ Einf: page('', 'Geburtsmeldung für das Kalb DE 09 000 00021 erfolgreich in der Zentrale gespeichert!') });
   expect(await sendBirth(BIRTH)).toEqual({ state: 'done' });
   expect(Object.fromEntries(new URLSearchParams(bodies[0]!.replace('%FC', 'ue')))).toMatchObject({
     txtGebLom: 'DE 09 000 00021',

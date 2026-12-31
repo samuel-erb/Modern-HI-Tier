@@ -16,29 +16,47 @@ export interface Target {
 export const fieldValue = (page: Document, name: string) =>
   page.querySelector<HTMLInputElement>(`input[name=${name}]`)?.value ?? '';
 
+const CONFIRMED = { Einfügen: /erfolgreich .*(eingefügt|gespeichert)/, Stornieren: /erfolgreich .*storniert/ };
+
 /**
- * Only an explicit confirmation counts. HI-Tier refuses some changes with a mere hint,
- * so a page without errors does not mean that anything was stored.
+ * Only an explicit confirmation counts. HI-Tier refuses some changes with a mere hint and words its
+ * confirmations differently from page to page. So without an error or a known confirmation it is "uncertain".
  */
-function readOutcome(page: Document, name: string, verb: 'eingefügt' | 'storniert'): Outcome {
+function readOutcome(page: Document, target: Target, action: keyof typeof CONFIRMED): Outcome {
   let notices: Notice[];
   try {
     notices = readNotices(page);
   } catch {
-    // The report was sent, so an answer the app cannot read must not look like a failure.
     throw new HitError('uncertain', [], 'answer not understood');
   }
   const texts = notices.flatMap((notice) => notice.texts);
   if (notices.some(({ severity }) => severity === 'question')) {
-    return {
-      state: 'question',
-      texts,
-      confirm: () => enqueue(async () => readOutcome(await pressV1(page, name, 'Bestätigen'), name, verb)),
-    };
+    const confirm = () => enqueue(() => press(page, target, 'Bestätigen', {}, action));
+    return { state: 'question', texts, confirm };
   }
-  const failed = notices.some(({ severity }) => severity === 'error');
-  if (!failed && texts.some((text) => new RegExp(`erfolgreich .*${verb}`).test(text))) return { state: 'done' };
-  throw new HitError(notices.length > 0 ? 'rejected' : 'uncertain', notices);
+  if (notices.some(({ severity }) => severity === 'error')) throw new HitError('rejected', notices);
+  if (texts.some((text) => CONFIRMED[action].test(text))) return { state: 'done' };
+  throw new HitError('uncertain', notices);
+}
+
+/** Sends a change. If the answer is lost or unclear, it looks what HI-Tier has stored instead of sending twice. */
+async function press(
+  page: Document,
+  target: Target,
+  button: keyof typeof CONFIRMED | 'Bestätigen',
+  values: Record<string, string | null>,
+  action: keyof typeof CONFIRMED,
+): Promise<Outcome> {
+  try {
+    return readOutcome(await pressV1(page, target.page, button, values), target, action);
+  } catch (error) {
+    if (!(error instanceof HitError) || error.kind !== 'uncertain') throw error;
+    const stored = await find(target).catch(() => {
+      throw error;
+    });
+    if ((stored !== undefined) === (action === 'Einfügen')) return { state: 'done' };
+    throw error.notices.length > 0 ? new HitError('rejected', error.notices) : new HitError('network');
+  }
 }
 
 async function openForm(page: string) {
@@ -59,17 +77,7 @@ async function find({ page, search, match }: Target): Promise<Document | undefin
 export const sendReport = (target: Target, values: (form: Document) => Record<string, string | null>): Promise<Outcome> =>
   enqueue(async () => {
     const form = await openForm(target.page);
-    try {
-      return readOutcome(await pressV1(form, target.page, 'Einfügen', values(form)), target.page, 'eingefügt');
-    } catch (error) {
-      if (!(error instanceof HitError) || error.kind !== 'uncertain') throw error;
-      // The answer got lost, so look whether the report arrived instead of sending it twice.
-      const stored = await find(target).catch(() => {
-        throw error;
-      });
-      if (stored) return { state: 'done' };
-      throw new HitError('network');
-    }
+    return press(form, target, 'Einfügen', values(form), 'Einfügen');
   });
 
 export const cancelReport = (target: Target): Promise<Outcome> =>
@@ -78,5 +86,5 @@ export const cancelReport = (target: Target): Promise<Outcome> =>
     if (!page) {
       throw new HitError('rejected', [{ severity: 'error', texts: ['Die Meldung ist bei HI-Tier nicht mehr vorhanden.'] }]);
     }
-    return readOutcome(await pressV1(page, target.page, 'Stornieren'), target.page, 'storniert');
+    return press(page, target, 'Stornieren', {}, 'Stornieren');
   });

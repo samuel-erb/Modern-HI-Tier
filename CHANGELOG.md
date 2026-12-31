@@ -4,6 +4,13 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-31
+
+### Fixed
+
+- Eine gespeicherte Geburt wird nicht mehr als Fehler angezeigt
+- Ist die Antwort von HI-Tier nicht eindeutig, sieht die App nach, ob die Meldung gespeichert oder storniert ist
+
 ## [0.6.3] - 2026-12-31
 
 ### Added
@@ -140,7 +147,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.6.3...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.6.4...HEAD
+[0.6.4]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.6.0...v0.6.1

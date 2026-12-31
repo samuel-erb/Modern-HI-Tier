@@ -42,8 +42,8 @@ test('an explicit confirmation counts as sent', async () => {
 });
 
 test('a mere hint does not count as sent', async () => {
-  hitier({ Einfügen: form(false, notice('Hinweis', 'Die Funktion steht nur Verwaltungsstellen zur Verfügung.')) });
-  await expect(sendMovement(MOVEMENT)).rejects.toMatchObject({ kind: 'rejected' });
+  hitier({ Einfügen: form(false, notice('Hinweis', 'Die Funktion steht nur Verwaltungsstellen zur Verfügung.')), Suchen: form() });
+  await expect(sendMovement(MOVEMENT)).rejects.toMatchObject({ kind: 'rejected', notices: [{ severity: 'hint' }] });
 });
 
 test('a question is only confirmed on request', async () => {
@@ -62,6 +62,14 @@ test('after a lost answer it looks for the report instead of sending twice', asy
   hitier({ Einfügen: new TypeError('offline'), Suchen: new TypeError('offline') });
   await expect(sendMovement(MOVEMENT)).rejects.toMatchObject({ kind: 'uncertain' });
   expect(pressed.filter((button) => button === 'Einfügen')).toHaveLength(3);
+});
+
+test('an unknown wording is settled by looking for the report', async () => {
+  const odd = form(false, notice('Erfolgsmeldung', 'Alles in Ordnung.'));
+  hitier({ Einfügen: odd, Suchen: form(true) });
+  expect(await sendMovement(MOVEMENT)).toEqual({ state: 'done' });
+  hitier({ Suchen: form(true), Stornieren: odd });
+  await expect(cancelMovement(MOVEMENT)).rejects.toMatchObject({ kind: 'rejected' });
 });
 
 test('cancels only the report that was found', async () => {
