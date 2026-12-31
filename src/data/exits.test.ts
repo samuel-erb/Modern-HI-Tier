@@ -7,7 +7,7 @@ const death = (key = '', date = '', text = '') => `<a href="logoff.asp">Abmelden
   <form action="l_tod.asp"><input name="txtTodLom"><input type="hidden" name="txtKeyL" value="${key}"><input name="txtTodDat" value="${date}">
   <table><tr><td><input type="radio" name="radTodesart" value="1"></td><td>Verendung</td><td><input type="radio" name="radTodesart" value="10"> Diebstahl</td></tr></table>${BUTTONS}</form>`;
 const EXPORT = `<form action="l_export.asp"><input name="txtExpLom"><input name="txtExpdat"><select name="cboExpLand">
-  <option value="000">&lt;Bitte wählen Sie das Zielland&gt;</option><option value="756">756 Schweiz(CH)</option><option value="040">040 Österreich(AT)</option></select>${BUTTONS}</form>`;
+  <option value="000">&lt;Bitte wählen Sie das Zielland&gt;</option><option value="756">756 Schweiz(CH)</option><option value="178">178 Kongo (Brazzaville)(CG)</option><option value="040">040 Österreich(AT)</option></select>${BUTTONS}</form>`;
 
 const EXIT: Exit = { kind: 'death', earTag: 'DE 09 000 00001', date: '30.12.2026', choice: '1' };
 let bodies: string[] = [];
@@ -29,7 +29,7 @@ afterEach(() => vi.unstubAllGlobals());
 test('reads causes and countries from the form', () => {
   const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html');
   expect(readExitChoices(parse(death()), 'death')).toEqual([{ value: '1', text: 'Verendung' }, { value: '10', text: 'Diebstahl' }]);
-  expect(readExitChoices(parse(EXPORT), 'export')).toEqual([{ value: '040', text: 'Österreich (AT)' }, { value: '756', text: 'Schweiz (CH)' }]);
+  expect(readExitChoices(parse(EXPORT), 'export')).toEqual([{ value: '178', text: 'Kongo (Brazzaville) (CG)' }, { value: '040', text: 'Österreich (AT)' }, { value: '756', text: 'Schweiz (CH)' }]);
   expect(() => readExitChoices(parse('<form></form>'), 'export')).toThrow('choices of export');
 });
 

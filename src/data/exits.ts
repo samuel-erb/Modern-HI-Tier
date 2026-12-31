@@ -35,7 +35,7 @@ export function readExitChoices(form: Document, kind: ExitKind): ExitChoice[] {
       : [...form.querySelectorAll<HTMLOptionElement>(`select[name=${name}] option`)]
           .filter(({ text }) => !text.trim().startsWith('<'))
           // "040 Österreich(AT)"
-          .map(({ value, text }) => ({ value, text: clean(text).replace(/^\d+ /, '').replace(/ ?\(/, ' (') }))
+          .map(({ value, text }) => ({ value, text: clean(text).replace(/^\d+ /, '').replace(/ ?(\([A-Z]{2}\))$/, ' $1') }))
           .sort((a, b) => a.text.localeCompare(b.text, 'de', { sensitivity: 'base' }));
   if (choices.length === 0 || choices.some(({ text }) => !text)) throw new HitError('unexpected', [], `choices of ${kind}`);
   return choices;

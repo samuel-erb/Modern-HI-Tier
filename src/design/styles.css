@@ -229,9 +229,12 @@ label.field > span {
   height: auto;
 }
 
+.animal > .facts {
+  flex: 1 1 260px;
+}
+
 .facts {
   display: grid;
-  flex: 1 1 260px;
   grid-template-columns: max-content 1fr;
   gap: 8px 20px;
   margin: 0;

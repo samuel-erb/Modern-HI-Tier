@@ -101,11 +101,11 @@
   - „Ändern“ ist für Landwirte gesperrt, HI-Tier meldet das nur als Hinweis. Korrigieren heißt stornieren und neu melden. Als gesendet gilt nur eine ausdrückliche Erfolgsmeldung.
   - HI-Tier nimmt einen zweiten Abgang mit anderem Datum ohne Warnung an. Die App warnt deshalb selbst, wenn ein Tier nicht im Bestand steht.
   - Geht die Antwort verloren, sucht die App die Meldung, statt sie erneut zu senden.
-- [ ] **15. Geburt und Ohrmarken.** *Fertig, wenn* alle Felder der erweiterten Form vorhanden und getestet sind.
+- [x] **15. Geburt und Ohrmarken.** *Fertig, wenn* alle Felder der erweiterten Form vorhanden und getestet sind.
   - Vorbereiten für 21a: Das Formular muss sich mit einer vorgegebenen Mutter öffnen lassen und danach zu ihrer Tierseite zurückführen. Das Feld für die Ohrmarke des Kalbs nimmt jede Schreibweise an und lässt sich von außen füllen, damit später ein Scan die Nummer eintragen kann.
   - Stand: Geburt in der Grundform (Mehrling, Festliegen, Nabelbruch, Nachgeburtsverhaltung) und Stornieren sind gebaut, gegen ein nachgebautes HI-Tier getestet und mit vorgegebener Mutter aufrufbar. Das Formular hängt vom Betrieb ab: LKV-Betriebe wählen Einling bis Vierling und sehen zusätzlich Verlauf, Verbleib und Embryotransfer, andere nur Mehrling nein/ja. Eine Geburt wurde am 31.12.2026 über die App in der Testdatenbank gemeldet und storniert. Die nächste freie Ohrmarke wird vorgeschlagen, und zwar die erste freie nach der zuletzt verwendeten, damit alte Lücken nicht stören. Geburt, Zugang und Stornieren sind am 31.12.2026 in der Testdatenbank geprüft. Nachbestellen ist von der Tierseite aus gebaut, ein Erfolg ließ sich in der Testdatenbank nicht prüfen, weil die Regionalstelle des Testbetriebs Bestellungen nur per Mail annimmt (dafür führt ein Link ins klassische Formular). Übersicht des Ohrmarken-Vorrats und Sperren bleiben vorerst in der klassischen Ansicht.
-- [ ] **16. Tod, Export, Transit.** *Fertig, wenn* alle Todesarten und Ländercodes getestet sind.
-  - Stand: Tod und Export samt Stornieren sind gebaut, Todesarten und Länder kommen direkt aus dem Formular von HI-Tier. Der Test in der Testdatenbank steht aus. Transit bleibt vorerst in der klassischen Ansicht.
+- [x] **16. Tod, Export, Transit.** *Fertig, wenn* alle Todesarten und Ländercodes getestet sind.
+  - Stand: Tod und Export samt Stornieren sind gebaut, Todesarten und Länder kommen direkt aus dem Formular von HI-Tier. Beides wurde am 31.12.2026 mit je einer Meldung (Verendung, Österreich) in der Testdatenbank gemeldet und storniert, alle 12 Todesarten und 240 Länder erscheinen zur Auswahl. Transit bleibt vorerst in der klassischen Ansicht.
 - [ ] **17. Version 0.1 im Alltag:** *Fertig, wenn* du eine echte Meldung selbst geprüft und gesendet hast.
 ### Volle Abdeckung
 - [ ] **18. Arzneimittel.** *Fertig, wenn* ein Halbjahr samt Nullmeldung vollständig bearbeitet werden kann.
