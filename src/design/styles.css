@@ -601,6 +601,41 @@ pre {
   white-space: pre-wrap;
 }
 
+.scan {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.scan svg {
+  width: 24px;
+  height: 24px;
+}
+
+.camera {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--ink);
+}
+
+.camera video {
+  display: block;
+  width: 100%;
+  height: min(56vh, 480px);
+  object-fit: cover;
+}
+
+/* Shows where to hold the barcode. */
+.camera::after {
+  content: '';
+  position: absolute;
+  inset: 32% 6%;
+  border: 3px solid #fff;
+  border-radius: 8px;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 35%);
+}
+
 .scroll pre {
   margin: 8px 0 0;
   overflow: visible;

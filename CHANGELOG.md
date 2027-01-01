@@ -4,6 +4,18 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.0] - 2027-01-01
+
+### Added
+
+- Handy: „Ohrmarke scannen“ liest den Strichcode mit der Kamera und öffnet die Seite des Tiers. Bilder bleiben auf dem Gerät.
+- Handy: im Geburtsformular die Ohrmarke des Kalbs scannen, die übrigen Eingaben bleiben erhalten
+- Seite eines weiblichen Tiers: „Geburt melden“ mit eingetragener Mutter
+
+### Fixed
+
+- Melden aus Datei: Beim Stornieren und Ändern steht im Ergebnis nicht mehr „nicht gespeichert“
+
 ## [0.19.0] - 2027-01-01
 
 ### Added
@@ -299,7 +311,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.19.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.20.0...HEAD
+[0.20.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.16.0...v0.17.0

@@ -19,6 +19,7 @@ import { movementHash, readMovementHash } from './movementInput';
 import { REPORT_FILE_HASH, ReportFileFlow } from './ReportFileFlow';
 import { FeatureList } from './FeatureList';
 import { FullScreen } from './FullScreen';
+import { ScanAnimal } from './Scanner';
 import { Search } from './Search';
 import { Settings } from './Settings';
 import { Today } from './Today';
@@ -126,6 +127,7 @@ function Content({ view }: { view: View }) {
       {view === 'Gesundheit' && <Health />}
       {view === 'Betrieb' && <FarmArea />}
       {!BUILT.includes(view) && CLASSIC_NOTE}
+      {view === 'Heute' && <ScanAnimal />}
       {(view === 'Heute' || view === 'Melden') && (
         <section>
           <h2>Etwas melden</h2>

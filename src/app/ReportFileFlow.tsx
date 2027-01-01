@@ -239,7 +239,7 @@ function Result({ job, result, onConfirm, onRestart }: ResultProps) {
             : `Ab Zeile ${stopped.from.number} wurde nichts gesendet. ${errorText(stopped.error)}`}
         </p>
       )}
-      <Remarks title="HI-Tier fragt nach, noch nicht gespeichert" remarks={questions} />
+      <Remarks title={`HI-Tier fragt nach, noch nicht ${DONE[job.action]}`} remarks={questions} />
       {questions.length > 0 && !stopped && (
         <div className="row">
           <button type="button" className="button" onClick={() => onConfirm(questions.map(({ line }) => line))}>
@@ -247,7 +247,7 @@ function Result({ job, result, onConfirm, onRestart }: ResultProps) {
           </button>
         </div>
       )}
-      <Remarks title="Abgelehnt, nicht gespeichert" remarks={failed} />
+      <Remarks title={`Abgelehnt, nicht ${DONE[job.action]}`} remarks={failed} />
       <Remarks title={`Mit Hinweis ${DONE[job.action]}`} remarks={hints} />
       <div className="row">
         <button type="button" className="button-secondary" onClick={onRestart}>

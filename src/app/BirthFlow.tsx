@@ -18,6 +18,7 @@ import { showFirstError } from './showFirstError';
 import { useDraft } from './useDraft';
 import { Pending, useLoaded } from './Loaded';
 import { resolveTag } from './movementInput';
+import { ScanButton } from './Scanner';
 import { SendResult, useSending } from './SendResult';
 
 const SEXES: { value: 'W' | 'M'; text: string }[] = [
@@ -167,6 +168,7 @@ export function BirthFlow({ mother }: { mother: string }) {
             value={values.calf}
             onChange={(event) => change({ calf: event.target.value })}
           />
+          <ScanButton onFound={(calf) => change({ calf })}>Ohrmarke des Kalbs scannen</ScanButton>
           {nextTag && values.calf !== nextTag && (
             <button type="button" className="button-text" onClick={() => change({ calf: nextTag })}>
               Nächste freie: {nextTag}

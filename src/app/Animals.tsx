@@ -1,3 +1,5 @@
+import { birthHash } from './birthInput';
+import { ScanAnimal } from './Scanner';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { type AnimalDetails, type Calving, type HealthStatus, loadAnimal, loadCalvings } from '../data/animal';
 import { type Code, loadCodes } from '../data/codes';
@@ -86,6 +88,7 @@ function HerdList({ animals, filter, onFilter, marked, setMarked }: HerdListProp
 
   return (
     <>
+      <ScanAnimal />
       <div className="filters">
         <Field
           name="animal-search"
@@ -280,6 +283,11 @@ function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
       </div>
       {known && (
         <div className="row">
+          {known.sex === 'W' && (
+            <a className="button" href={birthHash(known.earTag)}>
+              Geburt melden
+            </a>
+          )}
           <a className="button-secondary" href={movementHash('departure', [known.earTag])}>
             Abgang melden
           </a>
