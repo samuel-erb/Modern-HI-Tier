@@ -31,7 +31,6 @@ for (const width of [360, 1280]) {
     });
 
     await expect(page.getByText('Kein Tier mit positivem oder unklarem Ergebnis für BVD.')).toBeVisible();
-    await expect(page.getByText('Das muss dein Veterinäramt erst freischalten')).toBeVisible();
     await page.getByRole('radio', { name: 'Negativ' }).check();
     await expect(page.getByText('10 von 871 Tieren')).toBeVisible();
     await expect(page.getByRole('row').filter({ hasText: '09.10.2024' }).first()).toContainText('BVD-unverdächtig, selbst untersucht');
@@ -39,6 +38,56 @@ for (const width of [360, 1280]) {
 
     expect(await page.locator('main').evaluate((main) => main.scrollWidth <= main.clientWidth)).toBe(true);
     await page.screenshot({ path: `dist-e2e/health-${width}.png` });
+    const parts = page.getByRole('navigation', { name: 'Gesundheit' });
+    await parts.getByRole('link', { name: 'Betrieb' }).click();
+    await expect(page.getByText('Das muss dein Veterinäramt erst freischalten')).toBeVisible();
+    // The choice made before is still there.
+    await parts.getByRole('link', { name: 'Tiere' }).click();
+    await expect(page.getByText('10 von 871 Tieren')).toBeVisible();
+    expect(sent).toHaveLength(2);
+    const { violations } = await new AxeBuilder({ page }).include('#hi-tier-neu').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html])).toEqual([]);
+  });
+}
+
+const report = (name: string) => readFileSync(`src/fixtures/v1/${name}.html`, 'utf8');
+const REPORT_FORM = `${MENU}<form method="POST"><input type="text" name="txtAnzeigeBnr_XIP" value="09 000 000 0001"><input type="text" name="txtAnzeigeDatVB">
+  ${['radAnzeigeGrenz', 'radAnzeigeSort', 'radAnzeigeUmf'].map((name) => [0, 3, 4].map((i) => `<input type="radio" name="${name}" value="${i}">`).join('')).join('')}
+  <input type="submit" name="cmdSubmit" value="Anzeigen"></form>`;
+const CODES: Record<string, [string, string][]> = {
+  GEN_ERG: [['POS', 'positiv'], ['NEG', 'negativ']],
+  TSN_SEUCHE: [['PTB', 'Paratuberkulose']],
+  IMPF_ZWECK: [['BTV', 'BTV-8, Blue Tongue (Serotyp 8)']],
+  TIERART: [['RIN', 'Rinder']],
+};
+
+for (const width of [360, 1280]) {
+  test(`shows test results and vaccinations at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await openPage(page, '/HitCom/menue.asp#/gesundheit/befunde', 'dist/hi-tier.user.js', MENU, (request) => {
+      const { pathname } = new URL(request.url());
+      const set = CODES[pathname.split('/').pop()!];
+      if (set) return { contentType: 'application/json', body: JSON.stringify(set.map(([CODE, CODETEXT]) => ({ CODE, CODETEXT }))) };
+      const file = { 'meldunggen.asp': 'test-results', 'meldungimpf.asp': 'vaccinations', 'meldungimpf_b.asp': 'herd-vaccinations' }[pathname.split('/').pop()!];
+      if (!file) return undefined;
+      const body = new URLSearchParams(request.postData() ?? '');
+      if (!body.has('cmdSubmit')) return { body: REPORT_FORM };
+      return { body: report(body.get('txtAnzeigeDatVB') && file === 'test-results' ? file : `${file}-found`) };
+    });
+    await expect(page.getByText('In den letzten 12 Monaten zeigt HI-Tier kein Untersuchungsergebnis.')).toBeVisible();
+    await page.getByRole('radio', { name: 'Alle' }).check();
+    await expect(page.getByText('2 Ergebnisse, neueste zuerst')).toBeVisible();
+    await expect(page.getByRole('row').nth(1)).toContainText('positiv');
+    await expect(page.getByRole('row').nth(1)).toContainText('Paratuberkulose');
+    await expect(page.getByRole('row').nth(2)).toContainText('Tank 1');
+    await page.screenshot({ path: `dist-e2e/test-results-${width}.png` });
+
+    await page.getByRole('navigation', { name: 'Gesundheit' }).getByRole('link', { name: 'Impfungen' }).click();
+    await expect(page.getByText('2 Impfungen, neueste zuerst')).toBeVisible();
+    await expect(page.getByRole('row').filter({ hasText: '2 Rinder' })).toBeVisible();
+    await expect(page.getByText('T11').filter({ visible: true })).toHaveCount(1);
+    await page.screenshot({ path: `dist-e2e/vaccinations-${width}.png` });
+    expect(await page.locator('main').evaluate((main) => main.scrollWidth <= main.clientWidth)).toBe(true);
     const { violations } = await new AxeBuilder({ page }).include('#hi-tier-neu').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html])).toEqual([]);
   });

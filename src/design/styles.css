@@ -175,6 +175,37 @@ label.field > span {
   outline-offset: 3px;
 }
 
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.parts a {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  border-bottom: 3px solid transparent;
+  text-decoration: none;
+}
+
+.parts a[aria-current] {
+  border-color: var(--action);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.settings[hidden] {
+  display: none;
+}
+
+.plain {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
 .table {
   width: 100%;
   border: 1px solid var(--line);
@@ -230,6 +261,7 @@ label.field > span {
 }
 
 .filters select {
+  min-height: var(--target);
   max-width: 240px;
 }
 

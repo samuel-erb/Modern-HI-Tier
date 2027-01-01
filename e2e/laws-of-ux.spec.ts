@@ -73,7 +73,7 @@ test('loading is hard to miss', async ({ page }) => {
 test('an area does not list again what it already shows', async ({ page }) => {
   await openPage(page, '/HitCom/menue.asp#/gesundheit', SCRIPT, MENU);
   const main = page.getByRole('main');
-  await expect(main.getByRole('link', { name: 'Untersuchungsergebnisse' })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'Untersuchung beantragen' })).toBeVisible();
   await expect(main.getByRole('link', { name: 'Status des Betriebs' })).toHaveCount(0);
   await page.goto('https://www3.hi-tier.de/HitCom/menue.asp#/melden');
   await expect(main.getByRole('link', { name: 'Geburt', exact: true })).toHaveCount(1);

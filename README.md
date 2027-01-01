@@ -1,6 +1,6 @@
 # HI-Tier neu
 
-Version 0.15.0
+Version 0.16.0
 
 Eine neue Oberfläche für das HI-Tier-Meldeprogramm V.1 (`https://www3.hi-tier.de/HitCom/`). Sie läuft als Userscript im
 Browser und verändert das Original-HTML nicht. Es gibt keinen eigenen Server.
@@ -9,7 +9,7 @@ Inoffizielles Projekt, nicht mit HI-Tier oder dem Bay. StMELF verbunden.
 
 ## Stand
 
-Im Aufbau. Anmeldung, Navigation, Suche, Funktionsübersicht, Einstellungen, „Heute“, Bestand, Einzeltier, Zugang, Abgang, Geburt, Tod, Export, Nachbestellen von Ohrmarken, die Nullmeldung für Antibiotika, der Tierbestand für Arzneimittel und die Gesundheitsergebnisse des Bestands sind da. Die übrigen Funktionen
+Im Aufbau. Anmeldung, Navigation, Suche, Funktionsübersicht, Einstellungen, „Heute“, Bestand, Einzeltier, Zugang, Abgang, Geburt, Tod, Export, Nachbestellen von Ohrmarken, die Nullmeldung für Antibiotika, der Tierbestand für Arzneimittel und die Gesundheit mit Befunden, Impfungen und Betriebsstatus sind da. Die übrigen Funktionen
 öffnen noch die klassische Ansicht. Die nächsten Schritte stehen in [docs/PLAN.md](docs/PLAN.md).
 
 ## Entwickeln

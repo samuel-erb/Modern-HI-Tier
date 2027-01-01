@@ -1,9 +1,10 @@
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useRef, useState, useSyncExternalStore } from 'react';
 import { loadCodes } from '../data/codes';
 import { DISEASES, loadFarmStatus, loadHerdHealth, type HerdHealth, type Result } from '../data/health';
 import { EarTag } from '../design/EarTag';
 import { Choice } from '../design/Field';
 import { animalHash } from './herdList';
+import { TestResults, Vaccinations } from './HealthReports';
 import { Pending, useLoaded } from './Loaded';
 
 const RESULTS: { value: Result; text: string }[] = [
@@ -14,11 +15,41 @@ const RESULTS: { value: Result; text: string }[] = [
 ];
 const PAGE_SIZE = 100;
 
+const PARTS = [
+  { hash: '#/gesundheit', text: 'Tiere', View: Herd },
+  { hash: '#/gesundheit/befunde', text: 'Befunde', View: TestResults },
+  { hash: '#/gesundheit/impfungen', text: 'Impfungen', View: Vaccinations },
+  { hash: '#/gesundheit/betrieb', text: 'Betrieb', View: Farm },
+];
+
+const usePart = () =>
+  useSyncExternalStore(
+    (notify) => {
+      addEventListener('hashchange', notify);
+      return () => removeEventListener('hashchange', notify);
+    },
+    () => PARTS.find(({ hash }) => hash === location.hash)?.hash ?? PARTS[0]!.hash,
+  );
+
+/** A part loads when it is first opened and then keeps its choices and its list. */
 export function Health() {
+  const current = usePart();
+  const opened = useRef(new Set<string>());
+  opened.current.add(current);
   return (
     <section className="settings">
-      <Herd />
-      <Farm />
+      <div role="navigation" className="parts" aria-label="Gesundheit">
+        {PARTS.map(({ hash, text }) => (
+          <a key={hash} href={hash} aria-current={hash === current ? 'page' : undefined}>
+            {text}
+          </a>
+        ))}
+      </div>
+      {PARTS.filter(({ hash }) => opened.current.has(hash)).map(({ hash, View }) => (
+        <div key={hash} className="settings" hidden={hash !== current}>
+          <View />
+        </div>
+      ))}
     </section>
   );
 }
@@ -37,10 +68,22 @@ function Farm() {
       ) : (
         status.value && (
           <dl className="facts">
-            {status.value.map(({ title, result }) => (
+            {status.value.map(({ title, result, calculated, facts = [] }) => (
               <Fragment key={title}>
                 <dt>{title.replace('-Betriebsstatus', '')}</dt>
-                <dd>{result === 'other' ? 'Siehe „Status des Betriebs“ in der klassischen Ansicht' : (result ?? 'Wird nicht berechnet')}</dd>
+                <dd>
+                  {result === 'other' ? 'Siehe „Status des Betriebs“ in der klassischen Ansicht' : result ? <strong>{result}</strong> : 'Wird nicht berechnet'}
+                  {calculated && <span className="second-line">Berechnet am {calculated.replace('/', ' um ')} Uhr</span>}
+                  {facts.length > 0 && (
+                    <ul className="plain">
+                      {facts.map(([label, value], i) => (
+                        <li key={i}>
+                          <span className="muted">{label}:</span> {value}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </dd>
               </Fragment>
             ))}
           </dl>

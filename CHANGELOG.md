@@ -4,6 +4,20 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.16.0] - 2027-01-01
+
+### Added
+
+- Gesundheit: Untersuchungsergebnisse mit Krankheit, Ergebnis, Probe und Methode
+- Gesundheit: Impfungen einzelner Tiere und des ganzen Bestands
+- Gesundheit: berechneter BVD-Status des Betriebs mit Datum und Hinweisen statt des Verweises auf die klassische Ansicht
+- Suche: „Befund“, „geimpft“ oder „Betriebsstatus“ führt direkt zum passenden Teil
+
+### Changed
+
+- Gesundheit ist in Tiere, Befunde, Impfungen und Betrieb aufgeteilt. Jeder Teil lädt erst beim Öffnen und behält seine Auswahl
+- Tierliste: Filter stehen am Computer auf einer Linie
+
 ## [0.15.0] - 2026-12-31
 
 ### Added
@@ -250,7 +264,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.14.1...v0.15.0
 [0.14.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.14.0...v0.14.1
 [0.14.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.13.0...v0.14.0

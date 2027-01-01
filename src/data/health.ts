@@ -11,19 +11,40 @@ export interface FarmStatus {
   title: string;
   /** Undefined if the veterinary office has not activated the calculation, "other" if it needs the classic view */
   result?: string;
+  /** "30.12.2026/17.00", if HI-Tier names it */
+  calculated?: string;
+  /** Filled rows of the calculation, in the order and words of HI-Tier */
+  facts?: [label: string, value: string][];
 }
 
-/** Sections with a heading each. Anything other than plain text is not interpreted. */
+/** "NU nicht unverdächtig" and "-1 (KA) Zugang nicht geprüft" start with codes that only HI-Tier needs. */
+const withoutCode = (text: string) => text.replace(/^-?\d+ \(\w+\) /, '').replace(/^[A-Z]{1,3}\d* (?=[a-zäöü])/, '');
+
+const readFacts = (parts: Element[]): [string, string][] =>
+  parts
+    .flatMap((part) => [...part.querySelectorAll('tr')])
+    .filter((row) => row.cells.length > 1 && !row.querySelector('table'))
+    .map((row): [string, string] => {
+      const [label, ...values] = [...row.cells].map((cell) => clean(cell.textContent));
+      return [label!.replace(/\s*:$/, '').replace(/(?<=\w)- /, '-'), withoutCode(values.filter(Boolean).join(' '))];
+    })
+    .filter(([label, value]) => label && value);
+
+/** Sections with a heading each. Anything other than plain text or a known table is not interpreted. */
 export function readFarmStatus(page: Document): FarmStatus[] {
   const sections = [...page.querySelectorAll('h2')]
     .map((heading) => ({ heading, title: clean(heading.textContent) }))
     .filter(({ title }) => /BHV1|Brucellose|Leukose|BVD/.test(title) && !title.startsWith('Anzeigen'));
   if (sections.length === 0) throw new HitError('unexpected', [], 'no farm status');
-  return sections.map(({ heading, title }) => {
+  return sections.map(({ heading, title: fullTitle }) => {
+    const [title = '', calculated] = fullTitle.split(/, letzte Berechnung: ?/);
     const parts: Element[] = [];
     for (let next = heading.nextElementSibling; next && !/^H[1-6]$/.test(next.tagName); next = next.nextElementSibling) parts.push(next);
     const text = clean(parts.map((part) => part.textContent).join(' '));
     if (/^Kein Berechnungsergebnis\b/.test(text)) return { title };
+    const facts = readFacts(parts);
+    const result = facts.find(([label]) => label === 'Ergebnis-Status')?.[1];
+    if (result) return { title, result, ...(calculated ? { calculated } : {}), facts: facts.filter(([label]) => label !== 'Ergebnis-Status') };
     const plain = text !== '' && parts.every((part) => ['P', 'HR', 'BR'].includes(part.tagName));
     return { title, result: plain ? text : 'other' };
   });
