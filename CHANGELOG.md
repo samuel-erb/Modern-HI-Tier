@@ -4,6 +4,13 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.20.1] - 2027-01-01
+
+### Fixed
+
+- Handy: Die App nutzt jetzt die Breite des Handys. Bisher erschien auf echten Handys die verkleinerte Computeransicht ohne den Knopf zum Scannen.
+- Handy: „Zur neuen Ansicht“ ist in der klassischen Ansicht groß genug zum Antippen
+
 ## [0.20.0] - 2027-01-01
 
 ### Added
@@ -311,7 +318,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.20.1...HEAD
+[0.20.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.20.0...v0.20.1
 [0.20.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.17.0...v0.18.0
