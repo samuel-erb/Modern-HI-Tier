@@ -4,6 +4,18 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.18.0] - 2027-01-01
+
+### Added
+
+- Betrieb: Produktionsrichtung ansehen und ändern
+- Betrieb: erklären, welches Bestandsregister bei Kontrollen geprüft wird, mit dem Wortlaut von HI-Tier
+- Betrieb: festlegen, wer Name, Adresse und Kontaktdaten sehen darf
+
+### Fixed
+
+- Kästchen zum Ankreuzen bleiben bei langen Texten gleich groß
+
 ## [0.17.0] - 2027-01-01
 
 ### Added
@@ -276,7 +288,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.14.1...v0.15.0

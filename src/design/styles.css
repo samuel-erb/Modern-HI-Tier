@@ -722,6 +722,10 @@ pre {
   align-self: flex-start;
 }
 
+.checkbox input {
+  flex: none;
+}
+
 .checkbox {
   display: flex;
   align-items: center;

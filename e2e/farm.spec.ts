@@ -56,3 +56,41 @@ for (const width of [360, 1280]) {
     expect(changes).toEqual(['revoke 09 000 000 0002 11', 'grant 090000000002 11']);
   });
 }
+
+const PAGES: Record<string, string> = Object.fromEntries(
+  [['prod_richt.asp', 'production'], ['cc_bestrg.asp', 'consent'], ['dat_freig.asp', 'sharing']].map(([page, name]) => [
+    page!, readFileSync(`src/fixtures/v1/${name}-found.html`, 'utf8'),
+  ]),
+);
+
+for (const width of [360, 1280]) {
+  test(`shows and changes the declarations at ${width} px`, async ({ page }) => {
+    const pages = { ...PAGES };
+    await page.setViewportSize({ width, height: 1900 });
+    await openPage(page, '/HitCom/menue.asp#/betrieb/angaben', 'dist/hi-tier.user.js', MENU, (request) => {
+      const name = new URL(request.url()).pathname.split('/').pop()!;
+      if (/Speichern/.test(request.postData() ?? '') && name === 'cc_bestrg.asp') pages[name] = pages[name]!.replace('<td>Ja</td>', '<td>Nein</td>');
+      return pages[name] ? { body: pages[name] } : undefined;
+    });
+    await expect(page.getByText('Gemeldet seit 01.03.2020.')).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: 'Mutterkühe und Ammenkühe' })).toBeChecked();
+    await expect(page.getByLabel('Betriebe, die dir eine Vollmacht gegeben haben')).toHaveValue('0');
+    // Nothing to save, so there is no button for it.
+    await expect(page.getByRole('button', { name: /prüfen/ })).toHaveCount(0);
+    await page.screenshot({ path: `dist-e2e/declarations-${width}.png` });
+    expect(await page.locator('main').evaluate((main) => main.scrollWidth <= main.clientWidth)).toBe(true);
+    const { violations } = await new AxeBuilder({ page }).include('#hi-tier-neu').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html])).toEqual([]);
+
+    await page.getByRole('radio', { name: 'Auch mein Register im Betrieb' }).check();
+    await page.getByRole('button', { name: 'Erklärung prüfen' }).click();
+    await page.getByRole('button', { name: 'Ja, erklären' }).click();
+    await page.getByRole('button', { name: 'Fertig' }).click();
+    await expect(page.getByRole('radio', { name: 'Auch mein Register im Betrieb' })).toBeChecked();
+    await expect(page.getByRole('button', { name: 'Erklärung prüfen' })).toHaveCount(0);
+
+    await page.getByLabel('Betriebe, die dir eine Vollmacht gegeben haben').selectOption('1');
+    await page.getByRole('button', { name: 'Änderung prüfen' }).click();
+    await expect(page.getByRole('dialog', { name: 'Freigabe ändern?' })).toContainText('Nur den Namen');
+  });
+}

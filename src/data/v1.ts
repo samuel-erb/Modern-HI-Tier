@@ -1,5 +1,5 @@
 import { basePath } from '../app/address';
-import { assertAccepted, HitError } from './errors';
+import { assertAccepted, HitError, type Notice } from './errors';
 import { forgetHerd } from './herdCache';
 import { readBytes, request } from './request';
 import { markActivity } from './session';
@@ -97,7 +97,7 @@ export const openFormV1 = (page: string): Promise<Document> =>
     return openV1(page);
   });
 
-const WRITE_BUTTONS = ['Einfügen', 'Stornieren', 'Bestätigen', 'Speichern / Stornieren', 'Ändern / Speichern'] as const;
+const WRITE_BUTTONS = ['Einfügen', 'Stornieren', 'Bestätigen', 'Speichern / Stornieren', 'Ändern / Speichern', 'Ändern/Speichern'] as const;
 
 /**
  * Presses a button of an opened page, use only within enqueue. This is the only way to change data at HI-Tier.
@@ -138,4 +138,18 @@ async function runQuery(
   const result = await load(url, body);
   assertAccepted(readNotices(result));
   return result;
+}
+
+/** Sends a change. What counts is what HI-Tier shows afterwards, as its answer may be lost or unclear. Use only within enqueue. */
+export async function sendAndCheck(send: () => Promise<Document>, isDone: () => Promise<boolean>): Promise<void> {
+  let notices: Notice[] = [];
+  try {
+    notices = readNotices(await send());
+  } catch (error) {
+    if (!(error instanceof HitError) || (error.kind !== 'uncertain' && error.kind !== 'unexpected')) throw error;
+  }
+  const done = await isDone().catch(() => {
+    throw new HitError('uncertain');
+  });
+  if (!done) throw new HitError('rejected', notices.filter(({ severity }) => severity !== 'success'));
 }

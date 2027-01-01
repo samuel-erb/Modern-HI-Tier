@@ -1,12 +1,14 @@
 import { Fragment } from 'react';
 import { loadFarm } from '../data/farm';
 import { Authorizations } from './Authorizations';
+import { Declarations } from './Declarations';
 import { Pending, useLoaded } from './Loaded';
 import { Parts } from './Parts';
 
 const PARTS = [
-  { hash: '#/betrieb', text: 'Betriebsdaten', View: Details },
+  { hash: '#/betrieb', text: 'Daten', View: Details },
   { hash: '#/betrieb/vollmachten', text: 'Vollmachten', View: Authorizations },
+  { hash: '#/betrieb/angaben', text: 'Angaben', View: Declarations },
 ];
 
 export const FarmArea = () => <Parts label="Betrieb" parts={PARTS} />;

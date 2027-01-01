@@ -15,6 +15,8 @@ const SEVERITIES: [RegExp, Severity][] = [
   [/fehler/i, 'error'],
   [/nachfrage/i, 'question'],
   [/hinweis/i, 'hint'],
+  // Instructions on how to fill in the page
+  [/^wie geht/i, 'hint'],
   [/erfolgsmeldung/i, 'success'],
 ];
 
@@ -41,7 +43,7 @@ export interface Cell {
   href?: string;
 }
 
-const isEmptyResult = (notices: Notice[]) => notices.some(({ texts }) => texts.some((text) => /^Keine /.test(text)));
+const isEmptyResult = (notices: Notice[]) => notices.some(({ texts }) => texts.some((text) => /^Keine |liegen noch keine Daten vor/.test(text)));
 
 /**
  * Reads the list whose header contains the given columns, in any order, and returns one record per row.

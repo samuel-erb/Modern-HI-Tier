@@ -27,6 +27,7 @@ const actions: Action[] = [
   { title: 'Status des Betriebs', area: 'Gesundheit', href: '#/gesundheit/betrieb', terms: 'Betriebsstatus BVD BHV1 Leukose Brucellose' },
   { title: 'Betriebsdaten', area: 'Betrieb', href: areaHash('Betrieb'), terms: 'Adresse Name Stammdaten Betriebstyp' },
   { title: 'Vollmachten', area: 'Betrieb', href: '#/betrieb/vollmachten', terms: 'Tierarzt Hoftierarzt bevollmächtigen erteilen widerrufen Zugriff' },
+  { title: 'Produktionsrichtung, Kontrollen und Datenfreigabe', area: 'Betrieb', href: '#/betrieb/angaben', terms: 'Milchkühe Mutterkühe Mast Bio öko Einverständnis HIT-Register Freigabe Name Adresse' },
   { title: 'Meine Rassen', area: 'Einstellungen', href: areaHash('Einstellungen'), terms: 'Rasse hinzufügen Einstellungen' },
   { title: 'Schriftgröße und Tasten', area: 'Einstellungen', href: areaHash('Einstellungen'), terms: 'Darstellung Schrift größer Einstellungen' },
   { title: 'Einstellungen sichern', area: 'Einstellungen', href: areaHash('Einstellungen'), terms: 'Sicherung Datei übernehmen anderes Gerät' },

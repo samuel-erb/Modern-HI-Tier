@@ -1,5 +1,5 @@
-import { assertAccepted, HitError, type Notice } from './errors';
-import { enqueue, openV1, pressV1 } from './v1';
+import { assertAccepted, HitError } from './errors';
+import { enqueue, openV1, pressV1, sendAndCheck } from './v1';
 import { clean, readNotices, readRows } from './v1Page';
 
 export interface Authorization {
@@ -55,19 +55,8 @@ export const loadAuthorizations = (): Promise<Authorizations> => enqueue(load);
 
 const same = (a: Pick<Authorization, 'number' | 'type'>, b: Pick<Authorization, 'number' | 'type'>) => a.number === b.number && a.type === b.type;
 
-/** Sends a change. What counts is the list HI-Tier shows afterwards, as its answer may be lost or unclear. */
-async function change(send: () => Promise<Document>, isDone: (list: Authorization[]) => boolean): Promise<void> {
-  let notices: Notice[] = [];
-  try {
-    notices = readNotices(await send());
-  } catch (error) {
-    if (!(error instanceof HitError) || (error.kind !== 'uncertain' && error.kind !== 'unexpected')) throw error;
-  }
-  const after = await load().catch(() => {
-    throw new HitError('uncertain');
-  });
-  if (!isDone(after.list)) throw new HitError('rejected', notices.filter(({ severity }) => severity !== 'success'));
-}
+const change = (send: () => Promise<Document>, isDone: (list: Authorization[]) => boolean) =>
+  sendAndCheck(send, async () => isDone((await load()).list));
 
 /** Without dates it starts today and lasts until it is revoked. */
 export const grantAuthorization = (wanted: Omit<Authorization, 'name'>): Promise<void> =>
