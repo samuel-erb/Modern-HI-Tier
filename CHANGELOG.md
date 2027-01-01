@@ -4,6 +4,10 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- BVD-Status des Betriebs: Hinweise beginnen nicht mehr mit „Hinweise *1 -“
+
 ## [0.16.0] - 2027-01-01
 
 ### Added

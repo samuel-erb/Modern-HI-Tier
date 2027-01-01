@@ -120,7 +120,9 @@
   - Prüfung aller Ansichten gegen die Laws of UX am 31.12.2026: 13 Verstöße, behoben in 0.14.1 und 0.15.0. `e2e/laws-of-ux.spec.ts` sichert die wichtigsten ab.
   - 0.15.0 wurde am 01.01.2027 in der Testdatenbank geprüft: Gesundheitsregister, Regeltexte und Tiersuche stimmen.
   - Befunde (`meldunggen.asp`), Impfungen (`meldungimpf.asp`, `meldungimpf_b.asp`) und der berechnete BVD-Status des Betriebs sind in 0.16.0 gebaut. Auffällige Befunde zeigt HI-Tier laut Codeliste GEN_FREIG erst nach Freigabe, darauf weist die App hin.
-  - Als Nächstes: Untersuchungsantrag als PDF (`untsantr1.asp`). BVD-Verfahren, Veterinärverfahren, Impfaufträge und Mortalität bleiben vorerst klassisch.
+  - 0.16.0 wurde am 01.01.2027 in der Testdatenbank geprüft: 17 Befunde, 5 Impfungen und der BVD-Status stimmen.
+  - Untersuchungsantrag (`untsantr1.asp`): eigene Form je Bundesland (`cboUntsArt`), nach „Anzeigen“ über 20 Felder je Tier. In Brandenburg gibt es das PDF nur, wenn zugleich ein elektronischer Auftrag gespeichert wird (`chkInsert`). Die Übersicht `untauf_ke.asp` hat keinen Knopf zum Stornieren, deshalb wurde kein Testauftrag gespeichert. Offen: Entscheidung des Nutzers, ob neu gebaut wird.
+  - BVD-Verfahren, Veterinärverfahren, Impfaufträge und Mortalität bleiben vorerst klassisch.
 - [ ] **20. Betrieb und Profil.** *Fertig, wenn* alle Angaben und Vollmachten bearbeitet werden können.
 - [ ] **21. Werkzeuge:** Dateien, Kollektionen, Listen. *Fertig, wenn* Up- und Downloads V.1 entsprechen.
 - [x] **18a. Alter und Kalbungen (Wunsch vom 31.12.2026).** *Fertig, wenn* Tierliste und Tierseite Alter, Zahl der Kälber und letzte Kalbung zeigen.

@@ -24,13 +24,13 @@ test('leaves results it does not know to the classic view', () => {
 test('reads a calculated status and leaves out what is empty', () => {
   const page = parse(`<h2>BVD-Betriebsstatus, letzte Berechnung: 30.12.2026/17.00</h2><table>
     <tr><td>Ergebnis- Status :</td><td>NU nicht unverdächtig</td></tr><tr><td>HIT- Status :</td><td>V10 geprüft, Phase 1</td></tr>
-    <tr><td>Ereignisdatum :</td><td></td></tr><tr><td>Zugänge - Prüfergebnis :</td><td>-1 (KA)</td><td>Zugang nicht geprüft</td><td></td></tr></table><img>`);
+    <tr><td>Ereignisdatum :</td><td></td></tr><tr><td>Hinweise zur Berechnung :</td><td>Hinweise *1 - Tier mit PI-Status am Betrieb</td></tr><tr><td>Zugänge - Prüfergebnis :</td><td>-1 (KA)</td><td>Zugang nicht geprüft</td><td></td></tr></table><img>`);
   expect(readFarmStatus(page)).toEqual([
     {
       title: 'BVD-Betriebsstatus',
       calculated: '30.12.2026/17.00',
       result: 'nicht unverdächtig',
-      facts: [['HIT-Status', 'geprüft, Phase 1'], ['Zugänge - Prüfergebnis', 'Zugang nicht geprüft']],
+      facts: [['HIT-Status', 'geprüft, Phase 1'], ['Hinweise zur Berechnung', 'Tier mit PI-Status am Betrieb'], ['Zugänge - Prüfergebnis', 'Zugang nicht geprüft']],
     },
   ]);
 });

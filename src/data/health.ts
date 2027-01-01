@@ -26,7 +26,7 @@ const readFacts = (parts: Element[]): [string, string][] =>
     .filter((row) => row.cells.length > 1 && !row.querySelector('table'))
     .map((row): [string, string] => {
       const [label, ...values] = [...row.cells].map((cell) => clean(cell.textContent));
-      return [label!.replace(/\s*:$/, '').replace(/(?<=\w)- /, '-'), withoutCode(values.filter(Boolean).join(' '))];
+      return [label!.replace(/\s*:$/, '').replace(/(?<=\w)- /, '-'), withoutCode(values.filter(Boolean).join(' ')).replace(/^Hinweise \*\d+ - /, '')];
     })
     .filter(([label, value]) => label && value);
 
