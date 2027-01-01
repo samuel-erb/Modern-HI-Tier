@@ -16,6 +16,7 @@ import { Health } from './Health';
 import { Medicines } from './Medicines';
 import { MovementFlow } from './MovementFlow';
 import { movementHash, readMovementHash } from './movementInput';
+import { REPORT_FILE_HASH, ReportFileFlow } from './ReportFileFlow';
 import { FeatureList } from './FeatureList';
 import { FullScreen } from './FullScreen';
 import { Search } from './Search';
@@ -90,6 +91,7 @@ function Content({ view }: { view: View }) {
   if (exit) return <ExitFlow key={hash} {...exit} />;
   const replacement = readReplacementHash(hash);
   if (replacement) return <ReplacementFlow key={hash} {...replacement} />;
+  if (hash === REPORT_FILE_HASH) return <ReportFileFlow />;
   if (view === 'Mehr') {
     return (
       <ul className="features more">
@@ -129,6 +131,11 @@ function Content({ view }: { view: View }) {
           <h2>Etwas melden</h2>
           <ul className="quick-actions">
             {NEW_ACTIONS}
+            {view === 'Melden' && (
+              <li>
+                <a href={REPORT_FILE_HASH}>Aus Datei</a>
+              </li>
+            )}
           </ul>
         </section>
       )}

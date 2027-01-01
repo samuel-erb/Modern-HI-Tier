@@ -78,7 +78,7 @@ export const catalog: Feature[] = [
     ['transit', 'Transit', ['l_transit.asp', 'l_transitt.asp', 'meldungt.asp'], ['Einfuhr mit sofortiger Wiederausfuhr', 'Import', 'Meldungsübersicht für Transittiere']],
   ]),
   ...group('Melden', 21, [
-    ['file-report', 'Aus Datei melden', ['l_upload1.asp'], ['Massenmeldungen per Datei', 'CSV', 'Upload']],
+    ['file-report', 'Aus Datei melden', ['l_upload1.asp'], ['Massenmeldungen per Datei', 'CSV', 'Upload'], 'partial'],
     ['file-query', 'Mit Datei abfragen', ['l_download1.asp'], ['Massenabfragen per Datei', 'CSV', 'Download']],
   ]),
 
@@ -119,7 +119,7 @@ export const catalog: Feature[] = [
     ['authorizations', 'Vollmachten', ['btr_zsv.asp', 'meldungbtr_zsv.asp', 'betrlistvm.asp', 'bvdteilb.asp'], ['Hoftierarzt', 'Terminampel', 'Vollmachtsvordrucke und Formulare'], 'partial'],
   ]),
   ...group('Betrieb', 21, [
-    ['authority-addresses', 'Adressen von Ämtern', ['betrl_tx.asp', '../rs-adress.html'], ['Verwaltungsstellen', 'Regionalstelle', 'Veterinäramt', 'RS-Adressen']],
+    ['authority-addresses', 'Adressen von Ämtern', ['betrl_tx.asp', '../rs-adress.html'], ['Verwaltungsstellen', 'Regionalstelle', 'Veterinäramt', 'RS-Adressen'], 'partial'],
   ]),
   // Older programs stay in the classic view for good
   ...group('Betrieb', undefined, [

@@ -13,18 +13,21 @@ const READ_BUTTONS = ['Anzeigen', 'Alle anzeigen', 'kurz, nur aktuelle', 'Daten 
 export type ReadButton = (typeof READ_BUTTONS)[number];
 
 /** Requests a page and decodes it. With a body it submits a form. Does not care whether the user is signed in. */
-export async function fetchV1(url: string, body?: string): Promise<Document> {
+export async function fetchV1(url: string, body?: string | FormData): Promise<Document> {
   const response = await request(
     url,
     body === undefined
       ? {}
-      : { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body },
+      : body instanceof FormData
+        ? // HI-Tier silently ignores a file that does not come from the page with the upload form.
+          { method: 'POST', body, referrer: new URL(url, location.origin).href }
+        : { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body },
   );
   if (!response.ok) throw new HitError('unexpected', [], `status ${response.status}`);
   return new DOMParser().parseFromString(decode(await readBytes(response)), 'text/html');
 }
 
-async function load(url: string, body?: string): Promise<Document> {
+async function load(url: string, body?: string | FormData): Promise<Document> {
   const doc = await fetchV1(url, body);
   if (isSignInPage(doc)) throw new HitError('session-expired');
   markActivity();
@@ -46,12 +49,12 @@ export const openV1 = (page: string): Promise<Document> => load(basePath(locatio
  * Reads what a browser would send when the button is pressed. The form itself stays unchanged.
  * Fields not given keep the value HI-Tier filled in, null unchecks or omits a field.
  */
-export function readForm(
-  form: HTMLFormElement,
-  page: string,
-  button: string,
-  values: Record<string, string | null>,
-): { url: string; body: string } {
+export function readForm(form: HTMLFormElement, page: string, button: string, values: Values): { url: string; body: string } {
+  const { url, fields } = collectFields(form, page, button, values);
+  return { url, body: encodeForm([...fields].filter((field): field is [string, string] => typeof field[1] === 'string')) };
+}
+
+function collectFields(form: HTMLFormElement, page: string, button: string, values: Values): { url: string; fields: FormData } {
   const submit = findButton(form, button);
   if (!submit) throw new HitError('unexpected', [], `button not found: ${button}`);
 
@@ -67,10 +70,7 @@ export function readForm(
     else fields.set(name, value);
   }
   fields.append(submit.name, submit.value);
-  return {
-    url: target.pathname + target.search,
-    body: encodeForm([...fields].filter((field): field is [string, string] => typeof field[1] === 'string')),
-  };
+  return { url: target.pathname + target.search, fields };
 }
 
 let queue: Promise<unknown> = Promise.resolve();
@@ -112,7 +112,20 @@ export async function pressV1(
   const form = findButton(doc, button)?.form;
   if (!form) throw new HitError('unexpected', [], `button not found: ${button}`);
   const { url, body } = readForm(form, page, button, values);
-  const writes = WRITE_BUTTONS.some((write) => write === button);
+  return send(url, body, WRITE_BUTTONS.some((write) => write === button));
+}
+
+/** Sends a file of reports. "Testen" only checks how the file is built, the other buttons change data. Use only within enqueue. */
+export async function uploadV1(page: string, button: 'Testen' | 'Einfügen' | 'Ändern' | 'Stornieren', values: Values, field: string, file: File): Promise<Document> {
+  await openV1('menue.asp');
+  const form = findButton(await openV1(page), button)?.form;
+  if (!form?.querySelector(`input[type=file][name=${field}]`)) throw new HitError('unexpected', [], `upload not found: ${button}`);
+  const { url, fields } = collectFields(form, page, button, values);
+  fields.set(field, file);
+  return send(url, fields, button !== 'Testen');
+}
+
+async function send(url: string, body: string | FormData, writes: boolean): Promise<Document> {
   try {
     return await load(url, body);
   } catch (error) {

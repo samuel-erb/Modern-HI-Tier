@@ -17,6 +17,7 @@
 
 h1,
 h2,
+h3,
 p,
 ul,
 fieldset {
@@ -32,6 +33,11 @@ h1 {
 
 h2 {
   font-size: 20px;
+  line-height: 1.3;
+}
+
+h3 {
+  font-size: 18px;
   line-height: 1.3;
 }
 
@@ -178,7 +184,7 @@ label.field > span {
 .parts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 24px;
+  gap: 0 clamp(14px, 4vw, 24px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -595,6 +601,12 @@ pre {
   white-space: pre-wrap;
 }
 
+.scroll pre {
+  margin: 8px 0 0;
+  overflow: visible;
+  white-space: pre;
+}
+
 .way-back {
   position: fixed;
   right: 16px;
@@ -722,10 +734,6 @@ pre {
   align-self: flex-start;
 }
 
-.checkbox input {
-  flex: none;
-}
-
 .checkbox {
   display: flex;
   align-items: center;
@@ -737,6 +745,7 @@ pre {
   width: 24px;
   height: 24px;
   margin: 0;
+  flex: none;
   accent-color: var(--action);
 }
 
@@ -767,6 +776,7 @@ pre {
 /* Links that stand alone are targets like buttons. */
 :is(.breeds li, .row, .settings > p, .features + p, .news li) > a,
 .breeds li > span > a,
+.contact > a,
 .facts a {
   display: flex;
   align-items: center;
