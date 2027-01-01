@@ -28,7 +28,7 @@ als Userscript im Browser, ohne eigenen Server. Die Originalseite bleibt unverä
 Version 0.22.0. Entwurf und Fortschritt stehen in [docs/PLAN.md](docs/PLAN.md).
 
 > Inoffizielles Projekt, nicht mit HI-Tier oder dem Bay. StMELF verbunden. Gebaut für Rinderhalter. Die Meldeabläufe sind in
-> der öffentlichen Testdatenbank erprobt. Prüfe jede echte Meldung vor dem Senden selbst.
+> der öffentlichen Testdatenbank erprobt, nur das Nachbestellen von Ohrmarken ließ sich dort nicht abschließen. Prüfe jede echte Meldung vor dem Senden selbst.
 
 ## Installation
 
