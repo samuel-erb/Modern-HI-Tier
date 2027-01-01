@@ -89,3 +89,36 @@ test('a backup restores the settings, other files change nothing', async ({ page
   await input.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: backup });
   await expect(main.getByRole('radio', { name: 'Groß', exact: true })).toBeChecked();
 });
+
+test('dark colors stay readable everywhere and apply again after a reload', async ({ page }) => {
+  const main = await openSettings(page);
+  const background = () => page.getByRole('dialog', { name: 'HI-Tier neu' }).evaluate((element) => getComputedStyle(element).backgroundColor);
+  const light = await background();
+  await main.getByRole('radio', { name: 'Dunkel' }).check();
+  await expect.poll(background).not.toBe(light);
+  await page.reload();
+  await expect(main.getByRole('radio', { name: 'Dunkel' })).toBeChecked();
+  for (const area of ['einstellungen', 'heute', 'tiere', 'melden/geburt', 'gesundheit', 'betrieb', 'arzneimittel', 'hilfe']) {
+    await page.evaluate((hash) => (location.hash = hash), `#/${area}`);
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `dist-e2e/dark-${area.replace('/', '-')}.png` });
+    const { violations } = await new AxeBuilder({ page }).include('#hi-tier-neu').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(violations).toEqual([]);
+  }
+});
+
+test('follows the device and remembers the order of the herd', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await open(page, '/HitCom/menue.asp#/tiere', 'dist/hi-tier.user.js');
+  const dialog = page.getByRole('dialog', { name: 'HI-Tier neu' });
+  expect(await dialog.evaluate((element) => getComputedStyle(element).colorScheme)).toBe('dark');
+  const order = page.getByRole('combobox', { name: 'Reihenfolge' });
+  await order.selectOption({ label: 'Letzte Kalbung, neueste zuerst' });
+  await page.reload();
+  await expect(order).toHaveValue('calvedLast');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('columnheader', { name: 'Kalbungen' })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Geboren' })).toBeHidden();
+  expect(await page.locator('main').evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  await page.screenshot({ path: 'dist-e2e/dark-phone-tiere.png' });
+});

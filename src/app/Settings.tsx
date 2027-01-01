@@ -1,7 +1,7 @@
 import { type ChangeEvent, useState } from 'react';
 import { errorText } from '../data/errors';
 import { Choice } from '../design/Field';
-import { exportSettings, importSettings, type Settings as Values, type TextSize } from '../settings/settings';
+import { type Appearance, exportSettings, importSettings, type Settings as Values, type TextSize } from '../settings/settings';
 import { updateSettings, useSettings } from '../settings/store';
 import { MyBreeds } from './Breeds';
 import { download } from './download';
@@ -10,6 +10,12 @@ const TEXT_SIZES: { value: TextSize; text: string }[] = [
   { value: 'normal', text: 'Normal' },
   { value: 'large', text: 'Groß' },
   { value: 'largest', text: 'Sehr groß' },
+];
+
+const APPEARANCES: { value: Appearance; text: string }[] = [
+  { value: 'auto', text: 'Wie das Gerät' },
+  { value: 'light', text: 'Hell' },
+  { value: 'dark', text: 'Dunkel' },
 ];
 
 export function Settings() {
@@ -47,6 +53,13 @@ export function Settings() {
       </section>
       <section className="settings">
         <h2>Darstellung</h2>
+        <Choice
+          name="appearance"
+          label="Farben"
+          value={settings.appearance}
+          options={APPEARANCES}
+          onChoose={(appearance) => void save((values) => ({ ...values, appearance }))}
+        />
         <Choice
           name="text-size"
           label="Schriftgröße"

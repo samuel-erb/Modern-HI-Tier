@@ -29,3 +29,13 @@ test('exports a CSV file', () => {
   const csv = toCsv([HERD[0]!], () => 'Fleck"vieh');
   expect(csv.split('\r\n')[1]).toBe('"DE 09 000 00002";"01.12.2024";"W";"FL";"Fleck""vieh";"";"01.12.2024";"";""');
 });
+
+test('sorts by the last calving, animals without one come last', () => {
+  const herd = [
+    animal('DE 09 000 00001', '01.01.2020', 'M'),
+    { ...animal('DE 09 000 00002', '01.01.2020', 'W'), lastCalving: '20.04.2026' },
+    { ...animal('DE 09 000 00003', '01.01.2020', 'W'), lastCalving: '03.12.2025' },
+  ];
+  expect(tails(select(herd, { ...ALL, order: 'calvedLast' }))).toBe('231');
+  expect(tails(select(herd, { ...ALL, order: 'calvedFirst' }))).toBe('321');
+});

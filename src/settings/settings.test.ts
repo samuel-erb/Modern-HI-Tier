@@ -2,13 +2,13 @@ import { expect, test } from 'vitest';
 import { DEFAULTS, exportSettings, importSettings, parseSettings } from './settings';
 
 test('damaged data falls back to the defaults', () => {
-  for (const value of [null, 'x', [], {}, { textSize: 'huge', largeTargets: 'yes', breeds: 'FL' }]) expect(parseSettings(value)).toEqual(DEFAULTS);
+  for (const value of [null, 'x', [], {}, { textSize: 'huge', largeTargets: 'yes', breeds: 'FL', appearance: 'blue', herdOrder: 'x' }]) expect(parseSettings(value)).toEqual(DEFAULTS);
   expect(parseSettings({ breeds: ['FL', 'FL', 3, '<b>', 'LIM'] }).breeds).toEqual(['FL', 'LIM']);
   expect(parseSettings({ breeds: [] }).breeds).toEqual([]);
 });
 
 test('a backup can be restored', () => {
-  const settings = { breeds: ['LIM', 'FL'], textSize: 'large', largeTargets: true } as const;
+  const settings = { breeds: ['LIM', 'FL'], textSize: 'large', largeTargets: true, appearance: 'dark', herdOrder: 'calvedLast' } as const;
   const text = exportSettings({ ...settings, breeds: [...settings.breeds] });
   expect(importSettings(text)).toEqual(settings);
 });

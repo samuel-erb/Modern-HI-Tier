@@ -4,6 +4,17 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.21.0] - 2027-01-01
+
+### Added
+
+- Dunkle Farben: unter „Einstellungen“ → „Darstellung“ wählbar, sonst richtet sich die App nach dem Gerät
+- Tierliste nach der letzten Kalbung sortieren. Am Handy zeigt sie dann die Kalbung statt des Geburtsdatums.
+
+### Changed
+
+- Die zuletzt gewählte Reihenfolge der Tierliste bleibt gespeichert
+
 ## [0.20.1] - 2027-01-01
 
 ### Fixed
@@ -318,7 +329,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.20.1...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.20.1...v0.21.0
 [0.20.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.20.0...v0.20.1
 [0.20.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.18.0...v0.19.0

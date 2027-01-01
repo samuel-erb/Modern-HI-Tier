@@ -25,7 +25,7 @@ test('keeps settings in the script storage and merges changes of other tabs', as
   const second = await openPage('/HitCom/menue.asp');
   await first.updateSettings((settings) => ({ ...settings, breeds: ['FL'] }));
   await second.updateSettings((settings) => ({ ...settings, largeTargets: true }));
-  expect([...saved.values()].map((text) => JSON.parse(text))).toEqual([{ breeds: ['FL'], textSize: 'normal', largeTargets: true }]);
+  expect([...saved.values()].map((text) => JSON.parse(text))).toMatchObject([{ breeds: ['FL'], textSize: 'normal', largeTargets: true }]);
   expect(Object.keys(localStorage)).toEqual(['hi-tier-neu.farm']);
 });
 

@@ -11,8 +11,10 @@ import { earTagKey } from '../design/parseEarTag';
 import { useBreeds } from './Breeds';
 import { calvingFacts } from './calvingFacts';
 import { download } from './download';
-import { animalHash, type Filter, type Order, select, type Sex, toCsv } from './herdList';
+import { animalHash, type Filter, select, type Sex, toCsv } from './herdList';
 import { exitHash } from './ExitFlow';
+import type { HerdOrder } from '../settings/settings';
+import { updateSettings, useSettings } from '../settings/store';
 import { type Loaded, Pending, useLoaded } from './Loaded';
 import { movementHash } from './movementInput';
 import { replacementHash } from './ReplacementFlow';
@@ -22,11 +24,13 @@ const SEXES: { value: Sex; text: string }[] = [
   { value: 'W', text: 'Weiblich' },
   { value: 'M', text: 'Männlich' },
 ];
-const ORDERS: { value: Order; text: string }[] = [
+const ORDERS: { value: HerdOrder; text: string }[] = [
   { value: 'earTag', text: 'Ohrmarke' },
   { value: 'lastDigits', text: 'Letzte fünf Ziffern' },
   { value: 'youngest', text: 'Jüngste zuerst' },
   { value: 'oldest', text: 'Älteste zuerst' },
+  { value: 'calvedLast', text: 'Letzte Kalbung, neueste zuerst' },
+  { value: 'calvedFirst', text: 'Letzte Kalbung, älteste zuerst' },
 ];
 /** Large herds stay fast if only the first animals are drawn. */
 const PAGE_SIZE = 100;
@@ -47,11 +51,23 @@ const useSelectedTag = () =>
 
 /** The herd stays loaded while an animal is shown, so the way back is immediate. */
 export function Animals() {
+  const { herdOrder: savedOrder } = useSettings();
   const [attempt, setAttempt] = useState(1);
   const herd = useLoaded(String(attempt), loadPresentHerd);
-  const [filter, setFilter] = useState<Filter>({ query: '', sex: '', breed: '', order: 'earTag' });
+  const [filter, setFilter] = useState<Omit<Filter, 'order'>>({ query: '', sex: '', breed: '' });
+  const [chosenOrder, setChosenOrder] = useState<HerdOrder>();
+  const order = chosenOrder ?? savedOrder;
   const [marked, setMarked] = useState<string[]>([]);
   const tag = useSelectedTag();
+
+  function changeFilter({ order: next, ...rest }: Filter) {
+    setFilter(rest);
+    if (next === order) return;
+    setChosenOrder(next);
+    // Sorting works either way, it is only not remembered if saving fails.
+    updateSettings((settings) => ({ ...settings, herdOrder: next })).catch(() => undefined);
+  }
+
   if (tag) return <AnimalView key={tag} tag={tag} herd={herd.value ?? []} />;
   return (
     <section className="settings">
@@ -61,7 +77,7 @@ export function Animals() {
           Noch einmal versuchen
         </button>
       )}
-      {herd.value && <HerdList animals={herd.value} filter={filter} onFilter={setFilter} marked={marked} setMarked={setMarked} />}
+      {herd.value && <HerdList animals={herd.value} filter={{ ...filter, order }} onFilter={changeFilter} marked={marked} setMarked={setMarked} />}
     </section>
   );
 }
@@ -85,6 +101,10 @@ function HerdList({ animals, filter, onFilter, marked, setMarked }: HerdListProp
   };
   const breeds = [...new Set(animals.map(({ breed }) => breed))].filter(Boolean).sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'de'));
   const selected = select(animals, filter);
+  // A phone has room for one date, so it shows the one the list is sorted by.
+  const byCalving = filter.order === 'calvedLast' || filter.order === 'calvedFirst';
+  const bornClass = byCalving ? 'wide-only' : undefined;
+  const calvingClass = byCalving ? undefined : 'wide-only';
 
   return (
     <>
@@ -114,7 +134,7 @@ function HerdList({ animals, filter, onFilter, marked, setMarked }: HerdListProp
             </option>
           ))}
         </Select>
-        <Select label="Reihenfolge" value={filter.order} onChoose={(order) => change({ order: order as Order })}>
+        <Select label="Reihenfolge" value={filter.order} onChoose={(order) => change({ order: order as HerdOrder })}>
           {ORDERS.map(({ value, text }) => (
             <option key={value} value={value}>
               {text}
@@ -151,14 +171,16 @@ function HerdList({ animals, filter, onFilter, marked, setMarked }: HerdListProp
                 <span className="visually-hidden">Auswahl</span>
               </th>
               <th scope="col">Ohrmarke</th>
-              <th scope="col">Geboren</th>
+              <th scope="col" className={bornClass}>
+                Geboren
+              </th>
               <th scope="col" className="wide-only">
                 Geschlecht
               </th>
               <th scope="col" className="wide-only">
                 Rasse
               </th>
-              <th scope="col" className="wide-only">
+              <th scope="col" className={calvingClass}>
                 Kalbungen
               </th>
               <th scope="col" className="wide-only">
@@ -186,13 +208,13 @@ function HerdList({ animals, filter, onFilter, marked, setMarked }: HerdListProp
                     <EarTag number={animal.earTag} />
                   </a>
                 </th>
-                <td>
+                <td className={bornClass}>
                   {animal.born || <span className="muted">unbekannt</span>}
                   <span className="second-line">{timeSpan(animal.born)}</span>
                 </td>
                 <td className="wide-only">{sexName(animal.sex)}</td>
                 <td className="wide-only">{nameOf(animal.breed)}</td>
-                <td className="wide-only">
+                <td className={calvingClass}>
                   {animal.calvings}
                   {animal.lastCalving && <span className="second-line">zuletzt {animal.lastCalving}</span>}
                 </td>

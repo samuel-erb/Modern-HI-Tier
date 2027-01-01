@@ -1,25 +1,36 @@
 export const TEXT_SIZES = ['normal', 'large', 'largest'] as const;
 export type TextSize = (typeof TEXT_SIZES)[number];
 
+export const APPEARANCES = ['auto', 'light', 'dark'] as const;
+export type Appearance = (typeof APPEARANCES)[number];
+
+export const HERD_ORDERS = ['earTag', 'lastDigits', 'youngest', 'oldest', 'calvedLast', 'calvedFirst'] as const;
+export type HerdOrder = (typeof HERD_ORDERS)[number];
+
 export interface Settings {
   /** Official breed codes. The first one is the default. Undefined until the user has chosen. */
   breeds?: string[];
   textSize: TextSize;
   largeTargets: boolean;
+  appearance: Appearance;
+  /** The order last chosen for the herd */
+  herdOrder: HerdOrder;
 }
 
-export const DEFAULTS: Settings = { textSize: 'normal', largeTargets: false };
+export const DEFAULTS: Settings = { textSize: 'normal', largeTargets: false, appearance: 'auto', herdOrder: 'earTag' };
 
 /** Accepts stored data and backup files. Anything unknown or damaged falls back to the default. */
 export function parseSettings(value: unknown): Settings {
   if (typeof value !== 'object' || value === null) return DEFAULTS;
-  const { breeds, textSize, largeTargets } = value as Record<string, unknown>;
+  const { breeds, textSize, largeTargets, appearance, herdOrder } = value as Record<string, unknown>;
   return {
     ...(Array.isArray(breeds)
       ? { breeds: [...new Set(breeds.filter((code): code is string => typeof code === 'string' && /^[A-Z]{1,5}$/.test(code)))] }
       : {}),
     textSize: TEXT_SIZES.find((size) => size === textSize) ?? DEFAULTS.textSize,
     largeTargets: largeTargets === true,
+    appearance: APPEARANCES.find((one) => one === appearance) ?? DEFAULTS.appearance,
+    herdOrder: HERD_ORDERS.find((one) => one === herdOrder) ?? DEFAULTS.herdOrder,
   };
 }
 

@@ -1,24 +1,32 @@
 import { sortableDate } from '../data/dates';
 import type { Animal } from '../data/herd';
+import type { HerdOrder } from '../settings/settings';
 import { earTagKey } from '../design/parseEarTag';
 
 export type Sex = '' | 'W' | 'M';
-export type Order = 'earTag' | 'lastDigits' | 'youngest' | 'oldest';
 
 export interface Filter {
   query: string;
   sex: Sex;
   breed: string;
-  order: Order;
+  order: HerdOrder;
 }
 
 const digits = (text: string) => text.replace(/\D/g, '');
 
-const compare: Record<Order, (a: Animal, b: Animal) => number> = {
+/** Animals without a known calving come last in both directions. */
+const byCalving = (direction: 1 | -1) => (a: Animal, b: Animal) =>
+  a.lastCalving && b.lastCalving
+    ? direction * sortableDate(a.lastCalving).localeCompare(sortableDate(b.lastCalving))
+    : Number(!a.lastCalving) - Number(!b.lastCalving);
+
+const compare: Record<HerdOrder, (a: Animal, b: Animal) => number> = {
   earTag: (a, b) => a.earTag.localeCompare(b.earTag),
   lastDigits: (a, b) => digits(a.earTag).slice(-5).localeCompare(digits(b.earTag).slice(-5)),
   youngest: (a, b) => sortableDate(b.born).localeCompare(sortableDate(a.born)),
   oldest: (a, b) => sortableDate(a.born).localeCompare(sortableDate(b.born)),
+  calvedLast: byCalving(-1),
+  calvedFirst: byCalving(1),
 };
 
 /** The number may be typed in any notation, whole or in part. */
