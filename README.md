@@ -1,6 +1,6 @@
 # HI-Tier neu
 
-Version 0.21.0
+Version 0.22.0
 
 Eine neue Oberfläche für das HI-Tier-Meldeprogramm V.1 (`https://www3.hi-tier.de/HitCom/`). Sie läuft als Userscript im
 Browser und verändert das Original-HTML nicht. Es gibt keinen eigenen Server.
@@ -24,6 +24,9 @@ Voraussetzung ist Node.js 24.
 | `npm run build:probe` | Machbarkeitsprobe `dist/hi-tier-probe.user.js` erzeugen |
 
 Zum Ausprobieren `dist/hi-tier.user.js` in Tampermonkey oder Userscripts (Safari) einfügen.
+
+Jeder Versions-Tag löst auf GitHub Prüfung, Build und Release aus. Die neueste Version:
+[hi-tier.user.js](https://github.com/samuel-erb/Modern-HI-Tier/releases/latest/download/hi-tier.user.js)
 
 ## Datenschutz
 

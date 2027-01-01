@@ -1,0 +1,32 @@
+# Checks and builds every version tag and publishes the script as a release. A failed step stops before publishing.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Tag matches the version
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: npm ci
+      - run: npm run check
+      - name: Take the notes from the changelog
+        run: |
+          awk -v start="## [${GITHUB_REF_NAME#v}]" 'index($0, "## [") == 1 || /^\[Unreleased\]:/ { on = index($0, start) == 1; next } on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/hi-tier.user.js --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
