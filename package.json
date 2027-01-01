@@ -12,6 +12,7 @@
     "test": "vitest run",
     "check:privacy": "node scripts/check-privacy.mjs",
     "test:e2e": "vite build --logLevel warn && vite build --logLevel warn --config e2e/samples/vite.config.ts && playwright test",
+    "images": "vite build --logLevel warn && README_IMAGES=1 playwright test e2e/readme.spec.ts",
     "check": "node scripts/check.mjs"
   },
   "dependencies": {

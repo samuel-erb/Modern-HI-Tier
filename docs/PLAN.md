@@ -145,8 +145,10 @@
   - **Zu klären:** Probe auf dem iPhone, auch mit verschmutzten und gebogenen Marken und mit Marken anderer Bundesländer.
 - [x] **22. Abschluss 1.0:** Katalog, Barrierefreiheit, Handy, Installation. *Fertig, wenn* keine Funktion ohne neuen oder klassischen Weg bleibt.
   - Stand: Ein Browsertest prüft, dass jede Seite des Katalogs unter „Alle Funktionen“ verlinkt ist. Barrierefreiheit ist hell und dunkel geprüft, das Handy mit simuliertem iPhone und vom Nutzer auf dem echten. Aus Abschnitt 4a kamen Farben und die gemerkte Reihenfolge der Tierliste dazu. Nicht gebaut sind Startfilter und wählbare Spalten, weil beides bisher niemand vermisst. Die Versionsnummer 1.0 folgt nach Schritt 17.
-- [ ] **23. Automatische Releases:** GitHub Actions prüft und baut bei jedem Versions-Tag und hängt `hi-tier.user.js` an ein GitHub-Release, mit dem passenden Changelog-Abschnitt als Text. Das Script verweist für Updates auf das neueste Release. *Fertig, wenn* ein Tag ohne Handarbeit ein installierbares Release erzeugt und bei fehlgeschlagener Prüfung keines entsteht.
-- [ ] **24. README gestalten:** Aufbau und Stil wie bei [CloudflareDDNS](https://github.com/samuel-erb/CloudflareDDNS): zentrierter Kopf mit Badges und Sprungmarken, Bild der App, Nutzen-Tabelle, Installation, erste Schritte, Funktionen mit Bildern. Mit Ko-fi-Link und MIT-Lizenz. *Fertig, wenn* alle Links und Badges funktionieren, nur vorhandene Funktionen beschrieben sind und die Bilder ausschließlich erfundene Daten zeigen.
+- [x] **23. Automatische Releases:** GitHub Actions prüft und baut bei jedem Versions-Tag und hängt `hi-tier.user.js` an ein GitHub-Release, mit dem passenden Changelog-Abschnitt als Text. Das Script verweist für Updates auf das neueste Release. *Fertig, wenn* ein Tag ohne Handarbeit ein installierbares Release erzeugt und bei fehlgeschlagener Prüfung keines entsteht.
+  - Stand: `.github/workflows/release.yml`. v0.22.0 entstand ohne Handarbeit. Ein Probe-Tag mit falscher Version brach ab und erzeugte kein Release.
+- [x] **24. README gestalten:** Aufbau und Stil wie bei [CloudflareDDNS](https://github.com/samuel-erb/CloudflareDDNS): zentrierter Kopf mit Badges und Sprungmarken, Bild der App, Nutzen-Tabelle, Installation, erste Schritte, Funktionen mit Bildern. Mit Ko-fi-Link und MIT-Lizenz. *Fertig, wenn* alle Links und Badges funktionieren, nur vorhandene Funktionen beschrieben sind und die Bilder ausschließlich erfundene Daten zeigen.
+  - Stand: Die Bilder erzeugt `npm run images` aus den erfundenen Testdaten.
 
 ## 8. Entscheidungen
 - **Lizenz:** MIT.
