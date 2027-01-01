@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { loadCodes } from '../data/codes';
 import { DISEASES, loadFarmStatus, loadHerdHealth, type HerdHealth, type Result } from '../data/health';
 import { EarTag } from '../design/EarTag';
@@ -6,6 +6,7 @@ import { Choice } from '../design/Field';
 import { animalHash } from './herdList';
 import { TestResults, Vaccinations } from './HealthReports';
 import { Pending, useLoaded } from './Loaded';
+import { Parts } from './Parts';
 
 const RESULTS: { value: Result; text: string }[] = [
   { value: 'conspicuous', text: 'Auffällig' },
@@ -22,37 +23,7 @@ const PARTS = [
   { hash: '#/gesundheit/betrieb', text: 'Betrieb', View: Farm },
 ];
 
-const usePart = () =>
-  useSyncExternalStore(
-    (notify) => {
-      addEventListener('hashchange', notify);
-      return () => removeEventListener('hashchange', notify);
-    },
-    () => PARTS.find(({ hash }) => hash === location.hash)?.hash ?? PARTS[0]!.hash,
-  );
-
-/** A part loads when it is first opened and then keeps its choices and its list. */
-export function Health() {
-  const current = usePart();
-  const opened = useRef(new Set<string>());
-  opened.current.add(current);
-  return (
-    <section className="settings">
-      <div role="navigation" className="parts" aria-label="Gesundheit">
-        {PARTS.map(({ hash, text }) => (
-          <a key={hash} href={hash} aria-current={hash === current ? 'page' : undefined}>
-            {text}
-          </a>
-        ))}
-      </div>
-      {PARTS.filter(({ hash }) => opened.current.has(hash)).map(({ hash, View }) => (
-        <div key={hash} className="settings" hidden={hash !== current}>
-          <View />
-        </div>
-      ))}
-    </section>
-  );
-}
+export const Health = () => <Parts label="Gesundheit" parts={PARTS} />;
 
 function Farm() {
   const status = useLoaded('status', loadFarmStatus);

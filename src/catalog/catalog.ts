@@ -112,11 +112,11 @@ export const catalog: Feature[] = [
 
   // Farm
   ...group('Betrieb', 20, [
-    ['farm-details', 'Betriebsdaten', ['l_betr.asp', 'l_btr.asp', 'hilfe/adressdaten.asp'], ['Adresse', 'Erweiterte Übersicht', 'Typen']],
+    ['farm-details', 'Betriebsdaten', ['l_betr.asp', 'l_btr.asp', 'hilfe/adressdaten.asp'], ['Adresse', 'Erweiterte Übersicht', 'Typen'], 'partial'],
     ['production-type', 'Produktionsrichtung', ['prod_richt.asp', 'meldungprod.asp'], ['Milchkühe', 'Mutterkühe', 'Statistik']],
     ['register-consent', 'Einverständnis zum HIT-Register', ['cc_bestrg.asp', 'meldungcc_bestrg.asp'], ['Einverständniserklärung']],
     ['data-sharing', 'Datenfreigabe', ['dat_freig.asp'], ['Freiwillige Datenfreigabe', 'Freigabe von Namen und Adresse']],
-    ['authorizations', 'Vollmachten', ['btr_zsv.asp', 'meldungbtr_zsv.asp', 'betrlistvm.asp', 'bvdteilb.asp'], ['Hoftierarzt', 'Terminampel', 'Vollmachtsvordrucke und Formulare']],
+    ['authorizations', 'Vollmachten', ['btr_zsv.asp', 'meldungbtr_zsv.asp', 'betrlistvm.asp', 'bvdteilb.asp'], ['Hoftierarzt', 'Terminampel', 'Vollmachtsvordrucke und Formulare'], 'partial'],
   ]),
   ...group('Betrieb', 21, [
     ['authority-addresses', 'Adressen von Ämtern', ['betrl_tx.asp', '../rs-adress.html'], ['Verwaltungsstellen', 'Regionalstelle', 'Veterinäramt', 'RS-Adressen']],

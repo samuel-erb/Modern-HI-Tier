@@ -9,16 +9,20 @@ interface Props {
   action: string;
   /** Deletes something at HI-Tier */
   danger?: boolean;
+  /** Names the way out of a dangerous action */
+  keep?: string;
   /** What it is about, stays visible all the time */
   subject: ReactNode;
   /** What the action means */
   children: ReactNode;
   send: () => Promise<void>;
+  /** Runs once HI-Tier has confirmed, before the dialog closes */
+  onDone?: () => void;
   onClose: (changed: boolean) => void;
 }
 
 /** Asks before something is changed at HI-Tier and shows the result. */
-export function ConfirmDialog({ question, done, action, danger, subject, children, send, onClose }: Props) {
+export function ConfirmDialog({ question, done, action, danger, keep = 'Nicht stornieren', subject, children, send, onDone, onClose }: Props) {
   const [state, setState] = useState<'ask' | 'busy' | 'done'>('ask');
   const [error, setError] = useState<string>();
 
@@ -28,6 +32,7 @@ export function ConfirmDialog({ question, done, action, danger, subject, childre
     try {
       await send();
       setState('done');
+      onDone?.();
     } catch (reason) {
       setError(errorText(reason));
       setState('ask');
@@ -60,7 +65,7 @@ export function ConfirmDialog({ question, done, action, danger, subject, childre
               </button>
               {danger && (
                 <button type="button" className="button-secondary" disabled={state === 'busy'} onClick={() => onClose(error !== undefined)}>
-                  Nicht stornieren
+                  {keep}
                 </button>
               )}
             </div>

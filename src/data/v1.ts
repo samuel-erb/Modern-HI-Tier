@@ -9,7 +9,7 @@ import { decode, encodeForm } from './windows1252';
 type Values = Record<string, string | null>;
 
 /** Buttons that only display data. Everything else is refused, so a query can never change anything. */
-const READ_BUTTONS = ['Anzeigen', 'Daten anzeigen', 'Suchen', 'Zählen'] as const;
+const READ_BUTTONS = ['Anzeigen', 'Alle anzeigen', 'kurz, nur aktuelle', 'Daten anzeigen', 'Suchen', 'Zählen'] as const;
 export type ReadButton = (typeof READ_BUTTONS)[number];
 
 /** Requests a page and decodes it. With a body it submits a form. Does not care whether the user is signed in. */
@@ -31,6 +31,14 @@ async function load(url: string, body?: string): Promise<Document> {
   return doc;
 }
 
+type SubmitButton = HTMLInputElement | HTMLButtonElement;
+
+/** Newer V.1 pages use button elements, whose label differs from the value they send. */
+const findButton = (root: ParentNode, label: string) =>
+  [...root.querySelectorAll<SubmitButton>('input[type=submit], button[type=submit]')].find(
+    (button) => (button instanceof HTMLInputElement ? button.value : (button.textContent ?? '')).trim() === label,
+  );
+
 /** Opens a V.1 page without submitting anything. */
 export const openV1 = (page: string): Promise<Document> => load(basePath(location) + page);
 
@@ -44,9 +52,7 @@ export function readForm(
   button: string,
   values: Record<string, string | null>,
 ): { url: string; body: string } {
-  const submit = [...form.querySelectorAll<HTMLInputElement>('input[type=submit]')].find(
-    (input) => input.value.trim() === button,
-  );
+  const submit = findButton(form, button);
   if (!submit) throw new HitError('unexpected', [], `button not found: ${button}`);
 
   const target = new URL(form.getAttribute('action') || page, new URL(basePath(location) + page, location.origin));
@@ -103,9 +109,7 @@ export async function pressV1(
   button: (typeof WRITE_BUTTONS)[number] | ReadButton,
   values: Record<string, string | null> = {},
 ): Promise<Document> {
-  const form = [...doc.querySelectorAll<HTMLInputElement>('input[type=submit]')].find(
-    (input) => input.value.trim() === button,
-  )?.form;
+  const form = findButton(doc, button)?.form;
   if (!form) throw new HitError('unexpected', [], `button not found: ${button}`);
   const { url, body } = readForm(form, page, button, values);
   const writes = WRITE_BUTTONS.some((write) => write === button);
@@ -128,9 +132,7 @@ async function runQuery(
   if (!READ_BUTTONS.includes(button)) throw new HitError('unexpected', [], 'button not allowed');
   await openV1('menue.asp');
   const doc = await openV1(page);
-  const form = [...doc.querySelectorAll<HTMLInputElement>('input[type=submit]')].find(
-    (input) => input.value.trim() === button,
-  )?.form;
+  const form = findButton(doc, button)?.form;
   if (!form) throw new HitError('unexpected', [], `button not found: ${button}`);
   const { url, body } = readForm(form, page, button, typeof values === 'function' ? values(doc) : values);
   const result = await load(url, body);

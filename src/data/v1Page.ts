@@ -4,6 +4,13 @@ export const clean = (text: string | null | undefined): string => (text ?? '').r
 
 export const isSignInPage = (doc: Document): boolean => doc.querySelector('[name=txtLogonPasswort]') !== null;
 
+const severityOf = (heading: string): Severity => {
+  const severity = SEVERITIES.find(([pattern]) => pattern.test(heading))?.[1];
+  // An unknown kind of notice must not pass as success.
+  if (!severity) throw new HitError('unexpected', [], 'unknown notice');
+  return severity;
+};
+
 const SEVERITIES: [RegExp, Severity][] = [
   [/fehler/i, 'error'],
   [/nachfrage/i, 'question'],
@@ -11,19 +18,21 @@ const SEVERITIES: [RegExp, Severity][] = [
   [/erfolgsmeldung/i, 'success'],
 ];
 
-/** Reads the blocks V.1 introduces with "Es gibt 1 Hinweis:". The worst severity named counts. */
+/** Reads the blocks V.1 introduces with "Es gibt 1 Hinweis:". The worst severity named counts. Newer pages have their own box for them. */
 export function readNotices(doc: Document): Notice[] {
-  return [...doc.querySelectorAll('a[name=FTXZ]')].map((anchor) => {
-    const heading = clean(anchor.textContent);
-    const severity = SEVERITIES.find(([pattern]) => pattern.test(heading))?.[1];
-    // An unknown kind of notice must not pass as success.
-    if (!severity) throw new HitError('unexpected', [], 'unknown notice');
+  const boxes = [...doc.querySelectorAll('.fehlerliste')].map((box) => ({
+    severity: severityOf(clean(box.querySelector('strong')?.textContent)),
+    texts: [...box.querySelectorAll(':scope > div')].map((item) => clean(item.textContent).replace(/^•\s*/, '')).filter(Boolean),
+  }));
+  const blocks = [...doc.querySelectorAll('a[name=FTXZ]')].map((anchor) => {
+    const severity = severityOf(clean(anchor.textContent));
     const texts = [...(anchor.closest('p')?.querySelectorAll('font') ?? [])]
       .filter((font) => !font.closest('strong') && !font.parentElement?.closest('font'))
       .map((font) => clean(font.textContent))
       .filter(Boolean);
     return { severity, texts };
   });
+  return [...boxes, ...blocks];
 }
 
 export interface Cell {
