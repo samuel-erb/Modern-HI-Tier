@@ -105,7 +105,7 @@ export function Probe() {
   return (
     <div className="probe" ref={surface}>
       <style>{CSS}</style>
-      <h1>HI-Tier neu: Machbarkeitsprobe</h1>
+      <h1>Modern-HI-Tier: Machbarkeitsprobe</h1>
       <p>
         <strong>Du bist hier: {system}.</strong>
       </p>

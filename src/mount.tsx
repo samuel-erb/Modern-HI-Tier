@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 
+/** Internal names keep the former project name, so stored settings survive. */
 export const HOST_ID = 'hi-tier-neu';
 
 /**

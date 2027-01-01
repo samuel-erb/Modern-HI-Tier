@@ -5,7 +5,7 @@ import { catalog } from '../src/catalog/catalog';
 import { openPage } from './openPage';
 
 const APP = 'dist/hi-tier.user.js';
-const app = (page: Page) => page.getByRole('dialog', { name: 'HI-Tier neu' });
+const app = (page: Page) => page.getByRole('dialog', { name: 'HI-Tier', exact: true });
 
 test('script runs on every HI-Tier server but not on public pages', () => {
   const found = [...readFileSync(APP, 'utf8').matchAll(/^\/\/ @match\s+(\S+)$/gm)].map((match) => match[1]);

@@ -92,7 +92,7 @@ test('a backup restores the settings, other files change nothing', async ({ page
 
 test('dark colors stay readable everywhere and apply again after a reload', async ({ page }) => {
   const main = await openSettings(page);
-  const background = () => page.getByRole('dialog', { name: 'HI-Tier neu' }).evaluate((element) => getComputedStyle(element).backgroundColor);
+  const background = () => page.getByRole('dialog', { name: 'HI-Tier', exact: true }).evaluate((element) => getComputedStyle(element).backgroundColor);
   const light = await background();
   await main.getByRole('radio', { name: 'Dunkel' }).check();
   await expect.poll(background).not.toBe(light);
@@ -110,7 +110,7 @@ test('dark colors stay readable everywhere and apply again after a reload', asyn
 test('follows the device and remembers the order of the herd', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await open(page, '/HitCom/menue.asp#/tiere', 'dist/hi-tier.user.js');
-  const dialog = page.getByRole('dialog', { name: 'HI-Tier neu' });
+  const dialog = page.getByRole('dialog', { name: 'HI-Tier', exact: true });
   expect(await dialog.evaluate((element) => getComputedStyle(element).colorScheme)).toBe('dark');
   const order = page.getByRole('combobox', { name: 'Reihenfolge' });
   await order.selectOption({ label: 'Letzte Kalbung, neueste zuerst' });

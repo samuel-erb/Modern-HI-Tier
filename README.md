@@ -1,6 +1,6 @@
 <div align="center">
 
-# HI-Tier neu
+# Modern-HI-Tier
 
 **Das Meldeprogramm von HI-Tier, neu gedacht für Stall, Büro und Handy**
 
@@ -12,10 +12,10 @@
 
 </div>
 
-HI-Tier neu legt sich als eigene App über das Meldeprogramm V.1 (`www3.hi-tier.de/HitCom/`), von der Anmeldung an. Es läuft
+Modern-HI-Tier legt sich als eigene App über das Meldeprogramm V.1 (`www3.hi-tier.de/HitCom/`), von der Anmeldung an. Es läuft
 als Userscript im Browser, ohne eigenen Server. Die Originalseite bleibt unverändert und ist jederzeit einen Klick entfernt.
 
-| HI-Tier neu | Was du davon hast |
+| Modern-HI-Tier | Was du davon hast |
 |---|---|
 | **Denkt vom Tier aus** | Tier öffnen, dann Geburt, Abgang oder Tod melden. Die Ohrmarke ist schon eingetragen. |
 | **Scannt Ohrmarken** | Die [Handykamera](#am-handy) liest den Strichcode, öffnet das Tier oder trägt das Kalb ein |
@@ -25,7 +25,7 @@ als Userscript im Browser, ohne eigenen Server. Die Originalseite bleibt unverä
 | **Findet alles** | Die Suche kennt Tiere, Funktionen und auch die alten Namen |
 | **Lässt nichts weg** | Was noch nicht neu gebaut ist, öffnet die klassische Ansicht |
 
-Version 0.22.0. Entwurf und Fortschritt stehen in [docs/PLAN.md](docs/PLAN.md).
+Version 0.23.0. Entwurf und Fortschritt stehen in [docs/PLAN.md](docs/PLAN.md).
 
 > Inoffizielles Projekt, nicht mit HI-Tier oder dem Bay. StMELF verbunden. Gebaut für Rinderhalter. Die Meldeabläufe sind in
 > der öffentlichen Testdatenbank erprobt, nur das Nachbestellen von Ohrmarken ließ sich dort nicht abschließen. Prüfe jede echte Meldung vor dem Senden selbst.
@@ -113,7 +113,7 @@ Betriebsnummern im Code, aber keine Namen oder Adressen.
 
 ## Unterstützen
 
-Wenn dir HI-Tier neu hilft, kannst du die Entwicklung unterstützen:
+Wenn dir Modern-HI-Tier hilft, kannst du die Entwicklung unterstützen:
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/samuelerb)
 

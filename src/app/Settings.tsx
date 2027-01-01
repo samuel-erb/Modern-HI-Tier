@@ -83,7 +83,7 @@ export function Settings() {
         <h2>Sicherung</h2>
         <p className="muted">Damit nimmst du deine Einstellungen auf ein anderes Gerät mit.</p>
         <div className="row">
-          <button type="button" className="button-secondary" onClick={() => download('hi-tier-neu-einstellungen.json', 'application/json', exportSettings(settings))}>
+          <button type="button" className="button-secondary" onClick={() => download('hi-tier-einstellungen.json', 'application/json', exportSettings(settings))}>
             Als Datei sichern
           </button>
           <label className="button-secondary file">

@@ -10,7 +10,7 @@ export default defineConfig({
     monkey({
       entry: 'probe/main.tsx',
       userscript: {
-        name: 'HI-Tier neu: Machbarkeitsprobe',
+        name: 'Modern-HI-Tier: Machbarkeitsprobe',
         namespace: 'hi-tier-neu',
         description: 'Prüft Anzeige, Schriften, V.1-Abruf und REST-Login. Liest nur.',
         match: matches,

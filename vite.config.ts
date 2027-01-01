@@ -14,7 +14,7 @@ export default defineConfig({
     monkey({
       entry: 'src/main.tsx',
       userscript: {
-        name: 'HI-Tier neu',
+        name: 'Modern-HI-Tier',
         namespace: 'hi-tier-neu',
         description: 'Neue App zum HI-Tier-Meldeprogramm, inoffiziell',
         match: matches,

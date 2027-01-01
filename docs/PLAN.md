@@ -1,4 +1,4 @@
-# HI-Tier neu gedacht: Anforderungen, Systemdesign und Arbeitsplan
+# Modern-HI-Tier: Anforderungen, Systemdesign und Arbeitsplan
 
 ## 1. Ziel und Grenzen
 - Eine eigenständige React-App ersetzt Login und alles dahinter in **V.1** (`www3.hi-tier.de/HitCom/`). V.1 bestimmt, was die App können muss.

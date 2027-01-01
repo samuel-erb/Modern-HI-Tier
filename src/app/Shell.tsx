@@ -198,9 +198,9 @@ export function Shell({ onClassic }: { onClassic: () => void }) {
   );
 
   return (
-    <FullScreen label="HI-Tier neu">
+    <FullScreen label="HI-Tier">
       <nav aria-label="Bereiche">
-        <strong className="wide-only">HI-Tier neu</strong>
+        <strong className="wide-only">HI-Tier</strong>
         {isTestSystem(location) && <span className="test-system wide-only">Testdatenbank</span>}
         <button type="button" className="button-secondary wide-only" onClick={() => setSearchOpen(true)}>
           Suchen
