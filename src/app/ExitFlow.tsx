@@ -92,7 +92,7 @@ export function ExitFlow({ kind, earTag }: { kind: ExitKind; earTag: string }) {
           <EarTagField
             name="ear-tag"
             label="Ohrmarke des Tiers"
-            hint="Letzte Ziffern oder ganze Ohrmarke"
+            hint="Letzte oder alle Ziffern"
             error={errors.earTag}
             value={draft.earTag}
             onChange={(earTag) => change({ earTag })}

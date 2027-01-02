@@ -20,9 +20,10 @@ const NOUNS = {
 /** Finds the ear tag meant by the full number or, within the given ones, by its last digits. */
 export function resolveTag(input: string, among: Pick<Animal, 'earTag'>[], kind: keyof typeof NOUNS = 'animals'): { tag: string } | { error: string } {
   if (parseEarTag(input)) return { tag: displayTag(input) };
-  const wanted = digits(input);
-  if (wanted.length < 2 || /[a-z]/i.test(input)) return { error: 'Gib die ganze Ohrmarke ein, zum Beispiel DE 09 000 00417.' };
-  const matches = among.filter(({ earTag }) => digits(earTag).endsWith(wanted));
+  const [, country = '', rest = ''] = /^\s*([A-Z]{2})?([^A-Z]*)$/i.exec(input) ?? [];
+  const wanted = digits(rest);
+  if (wanted.length < 2) return { error: 'Gib die ganze Ohrmarke ein, zum Beispiel DE 09 000 00417.' };
+  const matches = among.filter(({ earTag }) => digits(earTag).endsWith(wanted) && earTag.startsWith(country.toUpperCase()));
   if (matches.length === 1) return { tag: matches[0]!.earTag };
   return matches.length === 0
     ? { error: `${NOUNS[kind].none} Gib die ganze Ohrmarke ein.` }

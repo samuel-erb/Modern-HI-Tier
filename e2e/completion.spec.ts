@@ -53,7 +53,7 @@ test('works with the keyboard and steps aside', async ({ page }) => {
   await expect(input).toHaveValue('0');
   await input.press('ArrowDown');
   await input.press('ArrowDown');
-  const first = (await options.first().textContent())!.slice(0, 15);
+  const first = (await options.first().textContent())!.slice(3, 15);
   await input.press('Enter');
   await expect(input).toHaveValue(first);
   await expect(list).toHaveCount(0);
@@ -79,6 +79,26 @@ test('offers open ear tags for the calf', async ({ page }) => {
   const list = await open(page, '#/melden/geburt');
   await page.getByRole('combobox', { name: 'Ohrmarke des Kalbs' }).fill('2');
   await expect(list.getByRole('option')).toHaveText(['DE 09 000 00021']);
+});
+
+test('country and digits are entered separately, pasting brings both', async ({ page }) => {
+  await open(page, '#/melden/zugang');
+  const digits = page.getByRole('combobox', { name: 'Tier', exact: true });
+  const country = page.getByRole('combobox', { name: 'Ländercode' });
+  await expect(country).toHaveValue('DE');
+  await expect(digits).toHaveAttribute('inputmode', 'numeric');
+  await country.selectOption({ label: 'AT Österreich' });
+  await digits.fill('123456789');
+  await digits.press('Enter');
+  const chosen = page.getByRole('list', { name: 'Ausgewählte Tiere' });
+  await expect(chosen.getByRole('button')).toHaveAccessibleName(/^AT 1234/);
+  const more = page.getByRole('combobox', { name: 'Weiteres Tier' });
+  await expect(country).toHaveValue('DE');
+  await country.selectOption('FR');
+  await more.fill('276000900000417');
+  await expect(country).toHaveValue('DE');
+  await expect(more).toHaveValue('09 000 00417');
+  await page.screenshot({ path: 'dist-e2e/country.png' });
 });
 
 test.describe('on a phone', () => {
@@ -108,7 +128,7 @@ test.describe('on a phone', () => {
     await expect(input).toHaveValue('0');
 
     const last = list.getByRole('option').last();
-    const tag = (await last.textContent())!.slice(0, 15);
+    const tag = (await last.textContent())!.slice(3, 15);
     await last.tap();
     await expect(input).toHaveValue(tag);
     await expect(list).toHaveCount(0);
@@ -139,7 +159,7 @@ test.describe('on a phone', () => {
     expect(box.y + box.height).toBeLessThanOrEqual(750 - 99);
 
     await list.getByRole('option').first().tap();
-    await expect(mother).toHaveValue(/^DE 09/);
+    await expect(mother).toHaveValue(/^09 000/);
     await keyboard(tall.height, 0);
     await expect(nav).toBeVisible();
     expect((await page.getByRole('main').boundingBox())!.y).toBe(0);

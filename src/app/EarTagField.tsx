@@ -1,6 +1,7 @@
 import { type ComponentProps, type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Field } from '../design/Field';
-import { complete, type Suggestion } from './completion';
+import { complete, isEmptyTag, joinTag, splitTag, type Suggestion } from './completion';
+import { CountrySelect } from './CountrySelect';
 import { type Loaded, Pending } from './Loaded';
 
 /** Safari lays its own bar over the page above the keyboard. */
@@ -26,14 +27,15 @@ type Props = Omit<ComponentProps<typeof Field>, 'value' | 'onChange' | 'children
   suggestions: Loaded<Suggestion[]>;
 };
 
-/** Input for an ear tag with a list of matching ones below. The focus stays in the input, as screen readers expect. */
+/** Country and digits of an ear tag, so phones can show the keys for digits, with a list of matching ones below. The focus stays in the input, as screen readers expect. */
 export function EarTagField({ value, onChange, onPick = onChange, suggestions, onKeyDown, ...field }: Props) {
   const id = useId();
   const list = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const { country, digits } = splitTag(value);
   const matches = open ? complete(value, suggestions.value ?? []) : [];
-  const waiting = open && value.trim() !== '' && !suggestions.value && !suggestions.error;
+  const waiting = open && !isEmptyTag(value) && !suggestions.value && !suggestions.error;
 
   useEffect(() => {
     // Not returned: newer browsers answer with a promise, which React would take for a cleanup function.
@@ -79,11 +81,14 @@ export function EarTagField({ value, onChange, onPick = onChange, suggestions, o
       aria-expanded={showing}
       aria-controls={showing ? id : undefined}
       aria-activedescendant={matches[active] ? `${id}-${active}` : undefined}
-      value={value}
+      // Not type="number", which would drop leading zeros.
+      inputMode="numeric"
+      before={<CountrySelect value={country} onChoose={(code) => onChange(joinTag(code, digits))} />}
+      value={digits}
       onChange={(event) => {
         setOpen(true);
         setActive(-1);
-        onChange(event.target.value);
+        onChange(joinTag(country, event.target.value));
       }}
       onKeyDown={handleKeys}
       onBlur={close}

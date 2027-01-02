@@ -44,7 +44,7 @@ test('input survives leaving a form until it is sent or dropped', async ({ page 
   await expect(mother).toHaveCount(0);
   await page.goBack();
   await expect(page.getByText('Deine Eingaben von vorhin sind noch da.')).toBeVisible();
-  await expect(mother).toHaveValue('DE 09 000 00001');
+  await expect(mother).toHaveValue('09 000 00001');
   await page.getByRole('button', { name: 'Neu beginnen' }).click();
   await expect(mother).toHaveValue('');
 });

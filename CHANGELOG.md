@@ -4,6 +4,17 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.29.0] - 2027-01-02
+
+### Added
+
+- Ohrmarken haben eine eigene Auswahl für den Ländercode, voreingestellt ist DE. Eingefügte Ohrmarken bringen ihr Land selbst mit.
+
+### Changed
+
+- Am Handy öffnet sich für Ohrmarken die Zifferntastatur
+- Die letzten Ziffern genügen auch bei Tieren mit ausländischer Ohrmarke
+
 ## [0.28.1] - 2027-01-02
 
 ### Fixed
@@ -412,7 +423,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.28.1...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.29.0...HEAD
+[0.29.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.28.1...v0.29.0
 [0.28.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.28.0...v0.28.1
 [0.28.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.26.0...v0.27.0

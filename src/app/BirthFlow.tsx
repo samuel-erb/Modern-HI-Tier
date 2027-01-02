@@ -164,7 +164,7 @@ export function BirthFlow({ mother }: { mother: string }) {
           <EarTagField
             name="calf"
             label="Ohrmarke des Kalbs"
-            hint={stock.value ? 'Letzte Ziffern einer offenen oder ganze Ohrmarke' : 'Ganze Ohrmarke, zum Beispiel DE 09 000 00417'}
+            hint={stock.value ? 'Letzte Ziffern einer offenen Ohrmarke oder alle' : 'Alle Ziffern, zum Beispiel 09 000 00417'}
             error={errors.calf}
             value={values.calf}
             onChange={(calf) => change({ calf })}
@@ -180,7 +180,7 @@ export function BirthFlow({ mother }: { mother: string }) {
           <EarTagField
             name="mother"
             label="Ohrmarke der Mutter"
-            hint="Letzte Ziffern oder ganze Ohrmarke"
+            hint="Letzte oder alle Ziffern"
             error={errors.mother}
             value={values.mother}
             onChange={(mother) => change({ mother })}

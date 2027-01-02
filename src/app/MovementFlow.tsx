@@ -13,7 +13,7 @@ import { DraftNote } from './DraftNote';
 import { type Step, Steps } from './Steps';
 import { showFirstError } from './showFirstError';
 import { useDraft } from './useDraft';
-import { suggestAnimals } from './completion';
+import { isEmptyTag, suggestAnimals } from './completion';
 import { EarTagField } from './EarTagField';
 import { type Loaded, mapLoaded, Pending, useLoaded } from './Loaded';
 import { type Draft, findErrors, findWarning, resolveTag } from './movementInput';
@@ -87,7 +87,7 @@ function Enter({ draft, herd, onChange, onNext }: EnterProps) {
 
   /** Returns the tags including the one just typed, or undefined if that one is wrong. */
   function takeInput(typed = input): string[] | undefined {
-    if (!typed.trim()) return draft.tags;
+    if (isEmptyTag(typed)) return draft.tags;
     const result = resolveTag(typed, draft.direction === 'departure' ? (herd.value ?? []) : []);
     if ('error' in result) {
       setInputError(result.error);
@@ -130,8 +130,8 @@ function Enter({ draft, herd, onChange, onNext }: EnterProps) {
       <EarTagField
         name="ear-tag"
         label={draft.tags.length > 0 ? 'Weiteres Tier' : 'Tier'}
-        hint={draft.direction === 'departure' ? 'Letzte Ziffern oder ganze Ohrmarke' : 'Ganze Ohrmarke, zum Beispiel DE 09 000 00417'}
-        error={inputError ?? (checked && !input.trim() ? errors.tags : undefined)}
+        hint={draft.direction === 'departure' ? 'Letzte oder alle Ziffern' : 'Alle Ziffern, zum Beispiel 09 000 00417'}
+        error={inputError ?? (checked && isEmptyTag(input) ? errors.tags : undefined)}
         value={input}
         onChange={(typed) => {
           setInput(typed);
@@ -142,7 +142,7 @@ function Enter({ draft, herd, onChange, onNext }: EnterProps) {
         suggestions={draft.direction === 'departure' ? mapLoaded(herd, (animals) => suggestAnimals(animals.filter(({ earTag }) => !draft.tags.includes(earTag)))) : { value: [] }}
         onKeyDown={(event) => {
           // Enter adds the animal first, so several can be typed quickly.
-          if (event.key === 'Enter' && input.trim()) {
+          if (event.key === 'Enter' && !isEmptyTag(input)) {
             event.preventDefault();
             takeInput();
           }

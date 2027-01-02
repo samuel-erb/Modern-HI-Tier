@@ -9,6 +9,8 @@ const DRAFT: Draft = { direction: 'departure', tags: ['DE 09 000 00417'], date: 
 test.each([
   ['417', { tag: 'DE 09 000 00417' }],
   ['276000900000517', { tag: 'DE 09 000 00517' }],
+  ['DE 417', { tag: 'DE 09 000 00417' }],
+  ['AT 417', { error: 'Kein Tier in deinem Bestand endet so. Gib die ganze Ohrmarke ein.' }],
   ['17', { error: '2 Tiere enden so. Gib mehr Ziffern ein.' }],
 ])('resolves %s', (input, expected) => expect(resolveTag(input, HERD)).toEqual(expected));
 

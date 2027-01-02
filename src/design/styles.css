@@ -130,6 +130,50 @@ a {
 
 .anchor {
   position: relative;
+  display: flex;
+  gap: 8px;
+}
+
+.anchor > input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.country {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  width: 84px;
+  padding: 0 14px;
+  border: 1.5px solid var(--muted);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 20px;
+}
+
+.country::after {
+  width: 8px;
+  height: 8px;
+  margin-top: -5px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  content: '';
+  transform: rotate(45deg);
+}
+
+.country:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.country select {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .completion {

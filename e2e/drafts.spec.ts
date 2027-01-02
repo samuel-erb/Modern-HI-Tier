@@ -53,7 +53,7 @@ test('a report survives an expired session and is offered after signing in, but 
   await page.screenshot({ path: 'dist-e2e/drafts-390.png' });
   await link.click();
   await expect(main.getByText('Deine Eingaben von vorhin sind noch da.')).toBeVisible();
-  await expect(main.getByLabel('Ohrmarke der Mutter')).toHaveValue('DE 09 000 00001');
+  await expect(main.getByLabel('Ohrmarke der Mutter')).toHaveValue('09 000 00001');
   await expect(main.getByRole('radio', { name: 'Weiblich' })).toBeChecked();
 
   await main.getByRole('button', { name: 'Abmelden' }).click();

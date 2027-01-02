@@ -39,8 +39,8 @@ test('fills in the ear tag of the calf and keeps the other input', async ({ page
   await openPage(page, '/HitCom/menue.asp#/melden/geburt', 'dist/hi-tier.user.js', MENU);
   await page.getByLabel('Ohrmarke der Mutter').fill('DE 09 000 00001');
   await page.getByRole('button', { name: 'Ohrmarke des Kalbs scannen' }).click();
-  await expect(page.getByLabel('Ohrmarke des Kalbs', { exact: true })).toHaveValue('DE 09 000 00417');
-  await expect(page.getByLabel('Ohrmarke der Mutter')).toHaveValue('DE 09 000 00001');
+  await expect(page.getByLabel('Ohrmarke des Kalbs', { exact: true })).toHaveValue('09 000 00417');
+  await expect(page.getByLabel('Ohrmarke der Mutter')).toHaveValue('09 000 00001');
 });
 
 test('offers a photo if there is no camera', async ({ page }) => {
@@ -90,5 +90,5 @@ test('reports a birth from the page of a cow', async ({ page }) => {
     return { body: request.method() === 'POST' ? HERD : FORM };
   });
   await page.getByRole('link', { name: 'Geburt melden' }).click();
-  await expect(page.getByLabel('Ohrmarke der Mutter')).toHaveValue('DE 09 000 00001');
+  await expect(page.getByLabel('Ohrmarke der Mutter')).toHaveValue('09 000 00001');
 });
