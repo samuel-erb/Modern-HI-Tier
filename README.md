@@ -25,7 +25,7 @@ als Userscript im Browser, ohne eigenen Server. Die Originalseite bleibt unverä
 | **Findet alles** | Die Suche kennt Tiere, Funktionen und auch die alten Namen |
 | **Lässt nichts weg** | Was noch nicht neu gebaut ist, öffnet die klassische Ansicht |
 
-Version 0.25.1. Entwurf und Fortschritt stehen in [docs/PLAN.md](docs/PLAN.md).
+Version 0.25.2. Entwurf und Fortschritt stehen in [docs/PLAN.md](docs/PLAN.md).
 
 > Inoffizielles Projekt, nicht mit HI-Tier oder dem Bay. StMELF verbunden. Gebaut für Rinderhalter. Die Meldeabläufe sind in
 > der öffentlichen Testdatenbank erprobt, nur das Nachbestellen von Ohrmarken ließ sich dort nicht abschließen. Prüfe jede echte Meldung vor dem Senden selbst.

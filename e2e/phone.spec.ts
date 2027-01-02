@@ -51,9 +51,12 @@ test('only the app scrolls, and the original page returns with the classic view'
   const swipe = (y: number) => touch.send('Input.synthesizeScrollGesture', { x: 190, y, yDistance: -400, gestureSourceType: 'touch' });
   await swipe(viewport.height - 20);
   expect(await page.evaluate(() => scrollY)).toBe(0);
-  await swipe(500);
+  // Slow computers scroll a little later or drop a gesture.
+  await expect(async () => {
+    await swipe(500);
+    expect(await main.evaluate((element) => element.scrollTop)).toBeGreaterThan(100);
+  }).toPass();
   expect(await page.evaluate(() => scrollY)).toBe(0);
-  expect(await main.evaluate((element) => element.scrollTop)).toBeGreaterThan(100);
 
   await main.getByRole('button', { name: 'Klassische Ansicht' }).click();
   await expect(page.locator('#long')).toBeVisible();

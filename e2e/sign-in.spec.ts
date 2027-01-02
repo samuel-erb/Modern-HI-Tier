@@ -94,6 +94,8 @@ test('warns before the session expires', async ({ page }) => {
   const sent = await openSignIn(page);
   await fill(page, '09 000 000 0001', PIN);
   await expect(heading(page)).toBeVisible();
+  // Every answer from HI-Tier restarts the countdown, so the last one has to be in.
+  await page.waitForLoadState('networkidle');
   await page.clock.runFor(17 * 60_000);
   await expect(page.getByRole('dialog', { name: 'Bist du noch da?' })).toHaveCount(0);
   await page.clock.runFor(70_000);

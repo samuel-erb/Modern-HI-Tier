@@ -4,6 +4,12 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.25.2] - 2027-01-02
+
+### Fixed
+
+- Zwei Browsertests scheiterten auf langsamen Rechnern und verhinderten das Release von 0.25.1. An der App selbst ändert sich nichts.
+
 ## [0.25.1] - 2027-01-02
 
 ### Fixed
@@ -373,7 +379,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.25.1...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.25.2...HEAD
+[0.25.2]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.25.1...v0.25.2
 [0.25.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.23.0...v0.24.0
