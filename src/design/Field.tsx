@@ -5,10 +5,12 @@ type FieldProps = Omit<ComponentProps<'input'>, 'id' | 'className'> & {
   label: string;
   hint?: string | undefined;
   error?: string | undefined;
+  /** Appears directly below the input, above everything that follows */
+  children?: ReactNode;
 };
 
 /** Input with linked label, hint and error text. */
-export function Field({ label, hint, error, ...input }: FieldProps) {
+export function Field({ label, hint, error, children, ...input }: FieldProps) {
   const id = useId();
   const description = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ');
   return (
@@ -19,7 +21,10 @@ export function Field({ label, hint, error, ...input }: FieldProps) {
           {hint}
         </span>
       )}
-      <input {...input} id={id} aria-invalid={error ? true : undefined} aria-describedby={description || undefined} />
+      <div className="anchor">
+        <input {...input} id={id} aria-invalid={error ? true : undefined} aria-describedby={description || undefined} />
+        {children}
+      </div>
       {error && (
         <span id={`${id}-error`} className="error" role="alert">
           {error}

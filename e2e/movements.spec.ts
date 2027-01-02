@@ -47,7 +47,7 @@ test('reports several animals from the herd and shows a receipt', async ({ page 
   await page.getByRole('link', { name: 'Abgang für 2 Tiere melden' }).click();
   await expect(page.getByRole('heading', { name: 'Abgang melden' })).toBeFocused();
   await expect(page.getByText('Bestand wird geladen')).toHaveCount(0);
-  await page.getByRole('textbox', { name: 'Weiteres Tier' }).fill('00005');
+  await page.getByRole('combobox', { name: 'Weiteres Tier' }).fill('00005');
   await page.keyboard.press('Enter');
   await page.getByRole('radio', { name: 'Gestern' }).check();
   await page.getByRole('button', { name: 'Weiter zur Prüfung' }).click();

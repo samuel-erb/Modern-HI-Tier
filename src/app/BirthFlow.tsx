@@ -6,7 +6,7 @@ import { loadEarTagStock } from '../data/earTags';
 import { HitError } from '../data/errors';
 import { loadPresentHerd } from '../data/herd';
 import { EarTag } from '../design/EarTag';
-import { Choice, Field, Select } from '../design/Field';
+import { Choice, Select } from '../design/Field';
 import { useSettings } from '../settings/store';
 import { type BirthDraft, birthHash, findBirthErrors, findBirthWarnings } from './birthInput';
 import { MotherPicker } from './MotherPicker';
@@ -17,7 +17,9 @@ import { DraftNote } from './DraftNote';
 import { type Step, Steps } from './Steps';
 import { showFirstError } from './showFirstError';
 import { useDraft } from './useDraft';
-import { Pending, useLoaded } from './Loaded';
+import { suggestAnimals } from './completion';
+import { EarTagField } from './EarTagField';
+import { mapLoaded, Pending, useLoaded } from './Loaded';
 import { resolveTag } from './movementInput';
 import { ScanButton } from './Scanner';
 import { SendResult, useSending } from './SendResult';
@@ -159,14 +161,14 @@ export function BirthFlow({ mother }: { mother: string }) {
         <form className="settings" onSubmit={check} noValidate>
           {restored && <DraftNote onStartOver={() => (startOver(), setErrors({}))} />}
           <Pending loaded={herd}>Bestand wird geladen …</Pending>
-          <Field
+          <EarTagField
             name="calf"
             label="Ohrmarke des Kalbs"
             hint={stock.value ? 'Letzte Ziffern einer offenen oder ganze Ohrmarke' : 'Ganze Ohrmarke, zum Beispiel DE 09 000 00417'}
             error={errors.calf}
-            autoComplete="off"
             value={values.calf}
-            onChange={(event) => change({ calf: event.target.value })}
+            onChange={(calf) => change({ calf })}
+            suggestions={mapLoaded(stock, ({ open }) => open.map((tag) => ({ tag })))}
           />
           <ScanButton onFound={(calf) => change({ calf })}>Ohrmarke des Kalbs scannen</ScanButton>
           {nextTag && values.calf !== nextTag && (
@@ -175,14 +177,14 @@ export function BirthFlow({ mother }: { mother: string }) {
             </button>
           )}
           {stock.error && <p className="muted">Deine offenen Ohrmarken konnten nicht geladen werden.</p>}
-          <Field
+          <EarTagField
             name="mother"
             label="Ohrmarke der Mutter"
             hint="Letzte Ziffern oder ganze Ohrmarke"
             error={errors.mother}
-            autoComplete="off"
             value={values.mother}
-            onChange={(event) => change({ mother: event.target.value })}
+            onChange={(mother) => change({ mother })}
+            suggestions={mapLoaded(herd, (animals) => suggestAnimals(animals.filter(({ sex }) => sex !== 'M')))}
           />
           <MotherPicker
             herd={herd.value ?? []}

@@ -13,7 +13,9 @@ import { DraftNote } from './DraftNote';
 import { type Step, Steps } from './Steps';
 import { showFirstError } from './showFirstError';
 import { useDraft } from './useDraft';
-import { Pending, useLoaded } from './Loaded';
+import { suggestAnimals } from './completion';
+import { EarTagField } from './EarTagField';
+import { type Loaded, mapLoaded, Pending, useLoaded } from './Loaded';
 import { type Draft, findErrors, findWarning, resolveTag } from './movementInput';
 
 const NAMES: Record<Direction, { one: string; many: string; partner: string }> = {
@@ -51,7 +53,7 @@ export function MovementFlow({ direction, tags }: { direction: Direction; tags: 
         <>
           {restored && <DraftNote onStartOver={startOver} />}
           <Pending loaded={herd}>Bestand wird geladen …</Pending>
-          <Enter draft={draft} herd={herd.value ?? []} onChange={setDraft} onNext={() => setStep('check')} />
+          <Enter draft={draft} herd={herd} onChange={setDraft} onNext={() => setStep('check')} />
         </>
       )}
       {step === 'check' && <Check draft={draft} herd={herd.value} onBack={() => setStep('enter')} onSend={() => (forget(), setStep('send'))} />}
@@ -73,7 +75,7 @@ export function MovementFlow({ direction, tags }: { direction: Direction; tags: 
   );
 }
 
-type EnterProps = { draft: Draft; herd: Animal[]; onChange: (draft: Draft) => void; onNext: () => void };
+type EnterProps = { draft: Draft; herd: Loaded<Animal[]>; onChange: (draft: Draft) => void; onNext: () => void };
 
 function Enter({ draft, herd, onChange, onNext }: EnterProps) {
   const [input, setInput] = useState('');
@@ -84,9 +86,9 @@ function Enter({ draft, herd, onChange, onNext }: EnterProps) {
   const names = NAMES[draft.direction];
 
   /** Returns the tags including the one just typed, or undefined if that one is wrong. */
-  function takeInput(): string[] | undefined {
-    if (!input.trim()) return draft.tags;
-    const result = resolveTag(input, draft.direction === 'departure' ? herd : []);
+  function takeInput(typed = input): string[] | undefined {
+    if (!typed.trim()) return draft.tags;
+    const result = resolveTag(typed, draft.direction === 'departure' ? (herd.value ?? []) : []);
     if ('error' in result) {
       setInputError(result.error);
       return undefined;
@@ -125,17 +127,19 @@ function Enter({ draft, herd, onChange, onNext }: EnterProps) {
           ))}
         </ul>
       )}
-      <Field
+      <EarTagField
         name="ear-tag"
         label={draft.tags.length > 0 ? 'Weiteres Tier' : 'Tier'}
         hint={draft.direction === 'departure' ? 'Letzte Ziffern oder ganze Ohrmarke' : 'Ganze Ohrmarke, zum Beispiel DE 09 000 00417'}
         error={inputError ?? (checked && !input.trim() ? errors.tags : undefined)}
-        autoComplete="off"
         value={input}
-        onChange={(event) => {
-          setInput(event.target.value);
+        onChange={(typed) => {
+          setInput(typed);
           setInputError(undefined);
         }}
+        onPick={takeInput}
+        // An arriving animal is not in the herd yet, so the herd has nothing to offer for it.
+        suggestions={draft.direction === 'departure' ? mapLoaded(herd, (animals) => suggestAnimals(animals.filter(({ earTag }) => !draft.tags.includes(earTag)))) : { value: [] }}
         onKeyDown={(event) => {
           // Enter adds the animal first, so several can be typed quickly.
           if (event.key === 'Enter' && input.trim()) {
@@ -145,7 +149,7 @@ function Enter({ draft, herd, onChange, onNext }: EnterProps) {
         }}
       />
       <div className="row">
-        <button type="button" className="button-secondary" onClick={takeInput}>
+        <button type="button" className="button-secondary" onClick={() => takeInput()}>
           Tier hinzufügen
         </button>
       </div>

@@ -1,4 +1,5 @@
 import { birthHash } from './birthInput';
+import { sexName } from './completion';
 import { ScanAnimal } from './Scanner';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { type AnimalDetails, type Calving, type HealthStatus, loadAnimal, loadCalvings } from '../data/animal';
@@ -36,7 +37,6 @@ const ORDERS: { value: HerdOrder; text: string }[] = [
 /** Large herds stay fast if only the first animals are drawn. */
 const PAGE_SIZE = 100;
 
-const sexName = (sex: string) => ({ W: 'weiblich', M: 'männlich' })[sex] ?? sex;
 
 const useSelectedTag = () =>
   useSyncExternalStore(

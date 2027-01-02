@@ -26,7 +26,7 @@ test('orders a lost ear tag again', async ({ page }) => {
     if (post) sent.push(new URLSearchParams(request.postDataBuffer()!.toString('latin1').replace('%FC', 'ue')));
     return { body: post ? STORED : FORM };
   });
-  await expect(page.getByRole('textbox', { name: 'Ohrmarke des Tiers' })).toHaveValue('DE 09 000 00001');
+  await expect(page.getByRole('combobox', { name: 'Ohrmarke des Tiers' })).toHaveValue('DE 09 000 00001');
   await page.getByRole('button', { name: 'Weiter zur Prüfung' }).click();
   await expect(page.getByText('Wähle einen Grund.')).toBeVisible();
   expect(await page.locator('main').evaluate((main) => main.scrollWidth <= main.clientWidth)).toBe(true);

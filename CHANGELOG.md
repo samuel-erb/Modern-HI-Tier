@@ -4,6 +4,16 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.28.0] - 2027-01-02
+
+### Added
+
+- Beim Tippen einer Ohrmarke erscheint unter dem Feld eine scrollbare Liste mit passenden Tieren aus dem Bestand, samt Geschlecht und Geburtsdatum. Das gilt für Abgang, Tod oder Verlust, Export, Nachbestellung und die Mutter bei der Geburt. Für das Kalb stehen die offenen Ohrmarken zur Wahl.
+
+### Changed
+
+- Ein beim Abgang ausgewähltes Tier kommt sofort auf die Liste, ohne „Tier hinzufügen“
+
 ## [0.27.0] - 2027-01-02
 
 ### Added
@@ -395,7 +405,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.27.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.25.2...v0.26.0
 [0.25.2]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.25.1...v0.25.2

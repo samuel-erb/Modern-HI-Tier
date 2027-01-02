@@ -41,12 +41,12 @@ async function open(page: Page, form = FORM, mother = '/DE0900000001') {
 
 test('reports a birth, with a breed added on the way', async ({ page }) => {
   const sent = await open(page);
-  await expect(page.getByRole('textbox', { name: 'Ohrmarke der Mutter' })).toHaveValue('DE 09 000 00001');
+  await expect(page.getByRole('combobox', { name: 'Ohrmarke der Mutter' })).toHaveValue('DE 09 000 00001');
   await page.getByRole('button', { name: 'Weiter zur Prüfung' }).click();
   await expect(page.getByText('Wähle das Geschlecht.')).toBeVisible();
   await expect(page.getByText('Wähle, ob es ein Mehrling ist.')).toBeVisible();
 
-  const calf = page.getByRole('textbox', { name: 'Ohrmarke des Kalbs' });
+  const calf = page.getByRole('combobox', { name: 'Ohrmarke des Kalbs' });
   await page.getByRole('button', { name: 'Nächste freie: DE 09 000 00021' }).click();
   await expect(calf).toHaveValue('DE 09 000 00021');
   await calf.fill('021');
@@ -74,7 +74,7 @@ test('reports a birth, with a breed added on the way', async ({ page }) => {
 test('offers what the extended form asks for', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 1500 });
   const sent = await open(page, EXTENDED);
-  await page.getByRole('textbox', { name: 'Ohrmarke des Kalbs' }).fill('0900000021');
+  await page.getByRole('combobox', { name: 'Ohrmarke des Kalbs' }).fill('0900000021');
   await page.getByRole('radio', { name: 'Weiblich' }).check();
   await page.getByRole('radio', { name: 'Einling' }).check();
   await page.getByRole('combobox', { name: 'Geburtsverlauf' }).selectOption('leicht (ohne Hilfe)');
@@ -112,7 +112,7 @@ test('picks the mother from all animals old enough to calve', async ({ page }) =
   expect(violations).toEqual([]);
   await cows.nth(1).click();
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByRole('textbox', { name: 'Ohrmarke der Mutter' })).toHaveValue('DE 09 000 00007');
+  await expect(page.getByRole('combobox', { name: 'Ohrmarke der Mutter' })).toHaveValue('DE 09 000 00007');
   await expect(trigger).toBeFocused();
 
   // The settings decide from which age animals without a calving are offered.

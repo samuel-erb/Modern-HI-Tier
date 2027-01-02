@@ -3,7 +3,7 @@ import { germanDate } from '../data/dates';
 import { loadPresentHerd } from '../data/herd';
 import { cancelReplacement, loadReplacementForm, orderReplacement } from '../data/replacements';
 import { EarTag } from '../design/EarTag';
-import { Choice, Field, Select } from '../design/Field';
+import { Choice, Select } from '../design/Field';
 import { earTagKey, parseEarTag } from '../design/parseEarTag';
 import { CancelReport } from './CancelReport';
 import { animalHash } from './herdList';
@@ -11,7 +11,9 @@ import { DraftNote } from './DraftNote';
 import { type Step, Steps } from './Steps';
 import { showFirstError } from './showFirstError';
 import { useDraft } from './useDraft';
-import { Pending, useLoaded } from './Loaded';
+import { suggestAnimals } from './completion';
+import { EarTagField } from './EarTagField';
+import { mapLoaded, Pending, useLoaded } from './Loaded';
 import { displayTag, resolveTag } from './movementInput';
 import { SendResult, useSending } from './SendResult';
 
@@ -97,14 +99,14 @@ export function ReplacementFlow({ earTag }: { earTag: string }) {
       {step === 'enter' && (
         <form className="settings" onSubmit={check} noValidate>
           {restored && <DraftNote onStartOver={() => (startOver(), setErrors({}))} />}
-          <Field
+          <EarTagField
             name="ear-tag"
             label="Ohrmarke des Tiers"
             hint="Letzte Ziffern oder ganze Ohrmarke"
             error={errors.earTag}
-            autoComplete="off"
             value={draft.earTag}
-            onChange={(event) => change({ earTag: event.target.value })}
+            onChange={(earTag) => change({ earTag })}
+            suggestions={mapLoaded(herd, suggestAnimals)}
           />
           <Choice name="count" label="Was brauchst du?" value={draft.count} options={COUNTS} onChoose={(count) => change({ count })} />
           {error('count')}

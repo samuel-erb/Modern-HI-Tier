@@ -22,6 +22,12 @@ export function useLoaded<T>(key: string, load: () => Promise<T>): Loaded<T> {
   return state.key === key ? state : {};
 }
 
+/** Changes the value once it is there */
+export const mapLoaded = <T, U>({ value, error }: Loaded<T>, change: (value: T) => U): Loaded<U> => ({
+  ...(value === undefined ? {} : { value: change(value) }),
+  ...(error === undefined ? {} : { error }),
+});
+
 type PendingProps = {
   loaded: Loaded<unknown>;
   children: string;

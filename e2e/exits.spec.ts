@@ -52,7 +52,7 @@ test('reports a death', async ({ page }) => {
 
 test('reports an export', async ({ page }) => {
   const sent = await open(page, 'export');
-  await page.getByRole('textbox', { name: 'Ohrmarke des Tiers' }).fill('0900000001');
+  await page.getByRole('combobox', { name: 'Ohrmarke des Tiers' }).fill('0900000001');
   await page.getByRole('combobox', { name: 'Zielland' }).selectOption('Österreich (AT)');
   await page.getByRole('button', { name: 'Weiter zur Prüfung' }).click();
   await page.getByRole('button', { name: 'Meldung an HI-Tier senden' }).click();

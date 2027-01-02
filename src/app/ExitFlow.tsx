@@ -3,14 +3,16 @@ import { germanDate } from '../data/dates';
 import { type ExitKind, loadExitChoices, sendExit } from '../data/exits';
 import { loadPresentHerd } from '../data/herd';
 import { EarTag } from '../design/EarTag';
-import { Field, Select } from '../design/Field';
+import { Select } from '../design/Field';
 import { earTagKey, parseEarTag } from '../design/parseEarTag';
 import { DateChoice } from './DateChoice';
 import { DraftNote } from './DraftNote';
 import { type Step, Steps } from './Steps';
 import { showFirstError } from './showFirstError';
 import { useDraft } from './useDraft';
-import { Pending, useLoaded } from './Loaded';
+import { suggestAnimals } from './completion';
+import { EarTagField } from './EarTagField';
+import { mapLoaded, Pending, useLoaded } from './Loaded';
 import { displayTag, findErrors, findWarning, resolveTag } from './movementInput';
 import { SendResult, useSending } from './SendResult';
 
@@ -87,14 +89,14 @@ export function ExitFlow({ kind, earTag }: { kind: ExitKind; earTag: string }) {
       {step === 'enter' && (
         <form className="settings" onSubmit={check} noValidate>
           {restored && <DraftNote onStartOver={() => (startOver(), setErrors({}))} />}
-          <Field
+          <EarTagField
             name="ear-tag"
             label="Ohrmarke des Tiers"
             hint="Letzte Ziffern oder ganze Ohrmarke"
             error={errors.earTag}
-            autoComplete="off"
             value={draft.earTag}
-            onChange={(event) => change({ earTag: event.target.value })}
+            onChange={(earTag) => change({ earTag })}
+            suggestions={mapLoaded(herd, suggestAnimals)}
           />
           <DateChoice label={texts.date} value={draft.date} error={errors.date} onChange={(date) => change({ date })} />
           <Pending loaded={choices}>Auswahl wird geladen …</Pending>
