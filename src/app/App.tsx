@@ -3,6 +3,7 @@ import { endRestSession } from '../data/session';
 import { Design } from '../design/Design';
 import { pageKind, wayBack } from './address';
 import { ExpiryWarning } from './ExpiryWarning';
+import { Home } from './Home';
 import { Shell } from './Shell';
 import { SignIn } from './SignIn';
 
@@ -37,6 +38,13 @@ export function App() {
   }, [kind]);
 
   if (kind === 'none') return null;
+  if (kind === 'home') {
+    return (
+      <Design>
+        <Home />
+      </Design>
+    );
+  }
 
   const switchView = (on: boolean) => {
     if (on) sessionStorage.setItem(STORAGE_KEY, '1');

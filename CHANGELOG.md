@@ -4,6 +4,13 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.30.0] - 2027-01-02
+
+### Added
+
+- Eigenes Symbol, eine gelbe Ohrmarke mit „H“: im Browser-Tab, für den Home-Bildschirm und am Computer links neben „HI-Tier“
+- `https://www.hi-tier.de` öffnet direkt die neue Anmeldung. Die Startseite von HI-Tier bleibt über einen Link auf der Anmeldeseite erreichbar.
+
 ## [0.29.0] - 2027-01-02
 
 ### Added
@@ -423,7 +430,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.28.1...v0.29.0
 [0.28.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.28.0...v0.28.1
 [0.28.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.27.0...v0.28.0

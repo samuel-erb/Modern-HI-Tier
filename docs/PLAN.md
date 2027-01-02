@@ -1,7 +1,7 @@
 # Modern-HI-Tier: Anforderungen, Systemdesign und Arbeitsplan
 
 ## 1. Ziel und Grenzen
-- Eine eigenständige React-App ersetzt Login und alles dahinter in **V.1** (`www3.hi-tier.de/HitCom/`). V.1 bestimmt, was die App können muss.
+- Eine eigenständige React-App ersetzt Login und alles dahinter in **V.1** (`www3.hi-tier.de/HitCom/`). V.1 bestimmt, was die App können muss. Seit 0.30.0 führt auch die Startseite `www.hi-tier.de` zur neuen Anmeldung.
 - Altes HTML/CSS wird weder umgebaut noch umgestylt. Die App liegt als eigene Oberfläche darüber und holt oder sendet Daten im Hintergrund.
 - Öffentliche Seiten bleiben unberührt. Es gibt keinen eigenen Server, kein Tracking und keine gespeicherte PIN.
 - Zielgruppe zuerst: Rinderhalter (dein Zugang). Schweine, Schafe/Ziegen und Behördenrollen sind in deinem Zugang nicht sichtbar und deshalb nicht Teil des Plans.

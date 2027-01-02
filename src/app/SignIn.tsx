@@ -3,7 +3,7 @@ import { errorText, HitError } from '../data/errors';
 import { parseFarm, signIn, type Timeout, TIMEOUTS } from '../data/session';
 import { EarTag } from '../design/EarTag';
 import { Choice, Field } from '../design/Field';
-import { basePath, isTestSystem } from './address';
+import { basePath, HOME, isTestSystem } from './address';
 import { FullScreen } from './FullScreen';
 
 type Minutes = `${Timeout}`;
@@ -80,9 +80,12 @@ export function SignIn({ onClassic }: { onClassic: () => void }) {
           <p className="muted">
             Deine PIN geht direkt an HI-Tier und wird hier nicht gespeichert. Diese Oberfläche ist inoffiziell.
           </p>
-          <button type="button" className="button-text" onClick={onClassic}>
-            Klassische Ansicht öffnen
-          </button>
+          <div className="sign-in-links">
+            <button type="button" className="button-text" onClick={onClassic}>
+              Klassische Ansicht öffnen
+            </button>
+            <a href={HOME}>Startseite von HI-Tier</a>
+          </div>
         </form>
       </main>
       <div className="sign-in-picture wide-only" aria-hidden="true">

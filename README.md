@@ -12,7 +12,8 @@
 
 </div>
 
-Modern-HI-Tier legt sich als eigene App über das Meldeprogramm V.1 (`www3.hi-tier.de/HitCom/`), von der Anmeldung an. Es läuft
+Modern-HI-Tier legt sich als eigene App über das Meldeprogramm V.1 (`www3.hi-tier.de/HitCom/`), von der Anmeldung an. Auch
+`www.hi-tier.de` führt direkt dorthin. Es läuft
 als Userscript im Browser, ohne eigenen Server. Die Originalseite bleibt unverändert und ist jederzeit einen Klick entfernt.
 
 | Modern-HI-Tier | Was du davon hast |
@@ -25,7 +26,7 @@ als Userscript im Browser, ohne eigenen Server. Die Originalseite bleibt unverä
 | **Findet alles** | Die Suche kennt Tiere, Funktionen und auch die alten Namen |
 | **Lässt nichts weg** | Was noch nicht neu gebaut ist, öffnet die klassische Ansicht |
 
-Version 0.29.0. Entwurf und Fortschritt stehen in [docs/PLAN.md](docs/PLAN.md).
+Version 0.30.0. Entwurf und Fortschritt stehen in [docs/PLAN.md](docs/PLAN.md).
 
 > Inoffizielles Projekt, nicht mit HI-Tier oder dem Bay. StMELF verbunden. Gebaut für Rinderhalter. Die Meldeabläufe sind in
 > der öffentlichen Testdatenbank erprobt, nur das Nachbestellen von Ohrmarken ließ sich dort nicht abschließen. Prüfe jede echte Meldung vor dem Senden selbst.

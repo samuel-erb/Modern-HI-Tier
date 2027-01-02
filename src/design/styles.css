@@ -543,6 +543,9 @@ a.button-secondary {
 }
 
 .shell nav > strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 0 12px;
   font-size: 20px;
 }
@@ -550,6 +553,11 @@ a.button-secondary {
 .test-system {
   color: var(--danger);
   font-weight: 650;
+}
+
+.shell nav > strong img {
+  width: 32px;
+  height: 32px;
 }
 
 .shell nav > .test-system {

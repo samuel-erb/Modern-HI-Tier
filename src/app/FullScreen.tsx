@@ -1,4 +1,9 @@
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react';
+import icon from '../design/icon.svg?inline';
+import icon16 from '../design/icon-16.png?inline';
+import icon32 from '../design/icon-32.png?inline';
+import icon48 from '../design/icon-48.png?inline';
+import touchIcon from '../design/touch-icon.png?inline';
 
 /**
  * HI-Tier does not tell phones to use their own width, so they pretend to be 980 px wide.
@@ -35,6 +40,30 @@ function useHiddenOriginal() {
   }, []);
 }
 
+const png = (size: number, href: string) => ({ type: 'image/png', sizes: `${size}x${size}`, href });
+
+/** Current browsers take the drawing, older ones and Safari the picture of the right size, phones the large one. */
+const ICONS = [
+  { rel: 'icon', ...png(16, icon16) },
+  { rel: 'icon', ...png(32, icon32) },
+  { rel: 'icon', ...png(48, icon48) },
+  { rel: 'icon', type: 'image/svg+xml', sizes: 'any', href: icon },
+  { rel: 'apple-touch-icon', ...png(180, touchIcon) },
+];
+
+/** Own icon for the tab and the home screen of phones, while the app covers the page */
+function useIcons() {
+  useLayoutEffect(() => {
+    const links = ICONS.map((attributes) => {
+      const link = document.createElement('link');
+      for (const [name, value] of Object.entries(attributes)) link.setAttribute(name, value);
+      return link;
+    });
+    document.head.append(...links);
+    return () => links.forEach((link) => link.remove());
+  }, []);
+}
+
 /** Smaller differences come from the bars of the browser. */
 const SMALLEST_KEYBOARD = 150;
 
@@ -68,6 +97,7 @@ export function FullScreen({ label, children }: { label: string; children: React
   const dialog = useRef<HTMLDialogElement>(null);
   usePhoneWidth();
   useHiddenOriginal();
+  useIcons();
 
   useLayoutEffect(() => {
     const element = dialog.current;

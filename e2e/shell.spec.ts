@@ -7,11 +7,11 @@ import { openPage } from './openPage';
 const APP = 'dist/hi-tier.user.js';
 const app = (page: Page) => page.getByRole('dialog', { name: 'HI-Tier', exact: true });
 
-test('script runs on every HI-Tier server but not on public pages', () => {
+test('script runs on every HI-Tier server and of the public pages only on the home page', () => {
   const found = [...readFileSync(APP, 'utf8').matchAll(/^\/\/ @match\s+(\S+)$/gm)].map((match) => match[1]);
-  expect(found).toHaveLength(10);
+  expect(found).toHaveLength(11);
+  expect(found.filter((match) => !/\/(HitCom|HitTest)\/\*$/.test(match!))).toEqual(['https://www.hi-tier.de/']);
   for (const host of ['www', 'www1', 'www2', 'www3', 'www4']) expect(found).toContain(`https://${host}.hi-tier.de/HitCom/*`);
-  expect(found.every((match) => /\/(HitCom|HitTest)\/\*$/.test(match!))).toBe(true);
 });
 
 test('script is plain ASCII and still shows umlauts', async ({ page }) => {

@@ -17,7 +17,8 @@ export default defineConfig({
         name: 'Modern-HI-Tier',
         namespace: 'hi-tier-neu',
         description: 'Neue App zum HI-Tier-Meldeprogramm, inoffiziell',
-        match: matches,
+        // Of the public pages only the home page, which leads to the sign-in
+        match: [...matches, 'https://www.hi-tier.de/'],
         homepageURL: 'https://github.com/samuel-erb/Modern-HI-Tier',
         updateURL: RELEASE,
         downloadURL: RELEASE,

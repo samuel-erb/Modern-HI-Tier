@@ -45,6 +45,17 @@ const SIGNED_OUT_PAGES = ['', 'login.asp', 'logoff.asp'];
 export const featureForPage = (place: Place) =>
   catalog.find((f) => f.pages.some((page) => page.toLowerCase() === pageOf(place)));
 
+export const HOME = 'https://www.hi-tier.de/';
+
+/** The home page links to the server that takes sign-ins at the moment. */
+export function signInUrl(home: Document): string {
+  const links = [...home.querySelectorAll('a[href]')].map((link) => parseUrl(link.getAttribute('href')!, HOME));
+  const server = links.find((url) => url && /^https:\/\/www\d?\.hi-tier\.de$/.test(url.origin) && url.pathname === '/HitCom/');
+  return new URL('/HitCom/login.asp', server ?? HOME).href;
+}
+
+export const cameFromHiTier = (referrer: string) => /^https:\/\/[a-z0-9]+\.hi-tier\.de\//.test(referrer);
+
 /** Page that opens the new view again */
 export const wayBack = (place: Place) => {
   if (pageOf(place) === 'pinlost.asp') return `${basePath(place)}login.asp`;
@@ -52,11 +63,12 @@ export const wayBack = (place: Place) => {
 };
 
 /**
- * login: the new sign-in appears, also when HI-Tier asks for the PIN after the session expired.
+ * home: the public home page, which leads to the sign-in. login: the new sign-in appears, also when HI-Tier asks for the PIN after the session expired.
  * menu: the app appears here. classic: original page with a way back. none: the script shows nothing,
  * for example on help pages without a session.
  */
-export function pageKind(place: Place, doc: Document): 'login' | 'menu' | 'classic' | 'none' {
+export function pageKind(place: Place, doc: Document): 'home' | 'login' | 'menu' | 'classic' | 'none' {
+  if (place.pathname === '/') return 'home';
   const page = pageOf(place);
   if (doc.querySelector('[name=txtLogonPasswort]')) return 'login';
   if (page === 'pinlost.asp') return 'classic';

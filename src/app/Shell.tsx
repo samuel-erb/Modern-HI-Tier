@@ -18,6 +18,7 @@ import { MovementFlow } from './MovementFlow';
 import { movementHash, readMovementHash } from './movementInput';
 import { REPORT_FILE_HASH, ReportFileFlow } from './ReportFileFlow';
 import { FeatureList } from './FeatureList';
+import icon from '../design/icon.svg?inline';
 import { FullScreen } from './FullScreen';
 import { DraftList } from './DraftList';
 import { ScanAnimal } from './Scanner';
@@ -202,7 +203,10 @@ export function Shell({ onClassic }: { onClassic: () => void }) {
   return (
     <FullScreen label="HI-Tier">
       <nav aria-label="Bereiche">
-        <strong className="wide-only">HI-Tier</strong>
+        <strong className="wide-only">
+          <img src={icon} alt="" />
+          HI-Tier
+        </strong>
         {isTestSystem(location) && <span className="test-system wide-only">Testdatenbank</span>}
         <button type="button" className="button-secondary wide-only" onClick={() => setSearchOpen(true)}>
           Suchen
