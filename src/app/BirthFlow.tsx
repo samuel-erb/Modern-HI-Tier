@@ -59,8 +59,7 @@ export function BirthFlow({ mother }: { mother: string }) {
   const { nameOf } = useBreeds();
   const [step, setStep] = useState<Step>('enter');
   const [errors, setErrors] = useState<Errors>({});
-  const { sending, run } = useSending();
-  const { draft, setDraft, restored, forget, startOver } = useDraft<BirthDraft>({
+  const { draft, setDraft, restored, forget, keep, startOver } = useDraft<BirthDraft>({
     calf: '',
     mother,
     date: germanDate(new Date()),
@@ -74,6 +73,7 @@ export function BirthFlow({ mother }: { mother: string }) {
     whereabouts: '',
     embryoTransfer: false,
   });
+  const { sending, run } = useSending({ forget, keep });
   // The default breed may arrive later than the form.
   const values = { ...draft, breed: draft.breed || ownBreeds?.[0] || '' };
   const change = (part: Partial<BirthDraft>) => setDraft({ ...draft, ...part });
@@ -101,7 +101,6 @@ export function BirthFlow({ mother }: { mother: string }) {
   }
 
   function send() {
-    forget();
     setStep('send');
     void run(async () => {
       const breedName = (await loadCodes('RASSE')).find(({ code }) => code === values.breed)?.name;
@@ -271,7 +270,7 @@ export function BirthFlow({ mother }: { mother: string }) {
               className="button-secondary"
               onClick={() => {
                 // What belongs to the mother and the litter stays.
-                change({ calf: '', sex: '', umbilicalHernia: false, course: '', whereabouts: '' });
+                startOver({ ...draft, calf: '', sex: '', umbilicalHernia: false, course: '', whereabouts: '' });
                 setSent(sent + 1);
                 setStep('enter');
               }}

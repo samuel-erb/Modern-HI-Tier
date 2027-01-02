@@ -45,8 +45,8 @@ export function ExpiryWarning() {
     <Dialog title={expired ? 'Sitzung abgelaufen' : 'Bist du noch da?'} onClose={() => void stay()}>
       <p>
         {expired
-          ? 'HI-Tier hat dich vermutlich abgemeldet, weil länger nichts passiert ist.'
-          : 'HI-Tier meldet dich in weniger als zwei Minuten ab. Nicht gesendete Eingaben gehen dann verloren.'}
+          ? 'HI-Tier hat dich vermutlich abgemeldet, weil länger nichts passiert ist. Angefangene Meldungen findest du nach dem Anmelden unter „Heute“.'
+          : 'HI-Tier meldet dich in weniger als zwei Minuten ab. Angefangene Meldungen bleiben in diesem Tab erhalten.'}
       </p>
       {error && (
         <p className="error" role="alert">

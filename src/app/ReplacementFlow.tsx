@@ -33,10 +33,10 @@ export function ReplacementFlow({ earTag }: { earTag: string }) {
   const herd = useLoaded('herd', loadPresentHerd);
   const form = useLoaded('replacement-form', loadReplacementForm);
   const [step, setStep] = useState<Step>('enter');
-  const { draft, setDraft, restored, forget, startOver } = useDraft<Draft>({ earTag, count: '', reason: '', kind: '' });
+  const { draft, setDraft, restored, forget, keep, startOver } = useDraft<Draft>({ earTag, count: '', reason: '', kind: '' });
   const [errors, setErrors] = useState<Partial<Draft>>({});
   const [cancelling, setCancelling] = useState(false);
-  const { sending, run } = useSending();
+  const { sending, run } = useSending({ forget, keep });
   const change = (part: Partial<Draft>) => setDraft({ ...draft, ...part });
   const { reasons = [], kinds = [] } = form.value ?? {};
 
@@ -147,7 +147,6 @@ export function ReplacementFlow({ earTag }: { earTag: string }) {
               type="button"
               className="button"
               onClick={() => {
-                forget();
                 setStep('send');
                 void run(() => orderReplacement({ ...draft, both: draft.count === 'both' }));
               }}

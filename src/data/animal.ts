@@ -70,11 +70,12 @@ export const loadAnimal = async (earTag: string): Promise<AnimalDetails> =>
 export interface Calving {
   calf: string;
   born: string;
+  farm: string;
   breed: string;
   sex: string;
 }
 
-const CALVINGS = ['Ohrmarke Kalb', 'Geburtsdatum', 'Rasse', 'Geschlecht'] as const;
+const CALVINGS = ['Ohrmarke Kalb', 'Geburtsdatum', 'Betrieb', 'Rasse', 'Geschlecht'] as const;
 
 /** V.1 writes "98 (XFM)" here, elsewhere only "XFM". */
 const shortCode = (text: string) => /\(([^)]+)\)/.exec(text)?.[1] ?? text;
@@ -84,6 +85,7 @@ export const readCalvings = (page: Document): Calving[] =>
   readRows(page, CALVINGS).map((row) => ({
     calf: row['Ohrmarke Kalb'].text,
     born: row.Geburtsdatum.text,
+    farm: row.Betrieb.text,
     breed: shortCode(row.Rasse.text),
     sex: shortCode(row.Geschlecht.text),
   }));

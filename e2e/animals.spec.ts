@@ -40,7 +40,7 @@ test('finds an animal, shows its life and keeps the filter on the way back', asy
   await expect(page.getByRole('heading', { name: 'Tier DE 09 000 00001' })).toBeFocused();
   await expect(page.getByText('Korrekte Ab- und Zugangsfolge.')).toBeVisible();
   await expect(page.getByRole('cell', { name: 'negativ, ohne Impfung' })).toBeVisible();
-  await expect(page.getByRole('listitem').filter({ hasText: 'DE 09 000 00021' })).toContainText('12.09.2023, männlich, Braunvieh');
+  await expect(page.getByRole('row').filter({ hasText: 'DE 09 000 00021' })).toContainText('12.09.2023Kalbung09 000 000 0001DE 09 000 00021männlich, Braunvieh');
   await page.goBack();
   await expect(rows(page)).toHaveCount(1);
 });
@@ -89,6 +89,12 @@ for (const width of [360, 1280]) {
         await expect(page.getByRole('heading', { name: 'Gesundheit', exact: true })).toBeVisible();
       }
       expect(await page.locator('main').evaluate((main) => main.scrollWidth <= main.clientWidth)).toBe(true);
+      if (name === 'animal') {
+        // The calves stand in the last column, so it must be visible without scrolling sideways.
+        const calf = page.getByRole('region', { name: 'Lebenslauf' }).getByRole('link').first();
+        expect((await calf.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        expect(await page.getByRole('region', { name: 'Lebenslauf' }).evaluate((life) => life.scrollWidth <= life.clientWidth)).toBe(true);
+      }
       await page.screenshot({ path: `dist-e2e/${name}-${width}.png` });
       const { violations } = await new AxeBuilder({ page }).include('#hi-tier-neu').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html])).toEqual([]);

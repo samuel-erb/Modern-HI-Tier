@@ -14,6 +14,9 @@ const ACTIVITY_KEY = storageKey('activity');
 /** Number of the signed-in farm, also shared by all tabs */
 const FARM_KEY = storageKey('farm');
 
+/** Unsent reports, for this tab only. They outlive an expired session, but not signing out. */
+export const DRAFTS_KEY = storageKey('drafts');
+
 /** Choices offered by HI-Tier, in minutes */
 export const TIMEOUTS = [20, 30, 60] as const;
 export type Timeout = (typeof TIMEOUTS)[number];
@@ -70,9 +73,12 @@ export function parseFarm(input: string): string | undefined {
   return digits.length === 12 ? `276${digits}` : digits;
 }
 
+/** The signed-in farm, if the app has already learned it */
+export const knownFarm = (): string | null => localStorage.getItem(FARM_KEY);
+
 /** Returns the signed-in farm with 15 digits. After a classic sign-in HI-Tier has to tell. */
 export async function currentFarm(): Promise<string> {
-  const known = localStorage.getItem(FARM_KEY);
+  const known = knownFarm();
   if (known) return known;
   const page = await openFormV1('bestreg.asp');
   const farm = parseFarm(page.querySelector<HTMLInputElement>('input[name=txtAnzeigeBnr12]')?.value ?? '');
@@ -121,6 +127,7 @@ export async function signIn(doc: Document, { farm, subUser, pin, minutes }: Sig
 
 export async function signOut(doc: Document): Promise<void> {
   const link = doc.querySelector('a[href*="logoff.asp" i]')?.getAttribute('href');
+  sessionStorage.removeItem(DRAFTS_KEY);
   await endRestSession();
   location.assign(link ? new URL(link, location.href).href : `${basePath(location)}logoff.asp`);
 }

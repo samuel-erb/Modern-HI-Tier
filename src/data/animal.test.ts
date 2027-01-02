@@ -22,8 +22,8 @@ test('reads the life and the health status of an animal', () => {
 test('reads the calvings of a mother', () => {
   const read = (page: string) => readCalvings(new DOMParser().parseFromString(page, 'text/html'));
   expect(read(calvings)).toEqual([
-    { calf: 'DE 09 000 00001', born: '06.10.2024', breed: 'XFF', sex: 'W' },
-    { calf: 'DE 09 000 00021', born: '12.09.2023', breed: 'BV', sex: 'M' },
+    { calf: 'DE 09 000 00001', born: '06.10.2024', farm: '09 000 000 0001', breed: 'XFF', sex: 'W' },
+    { calf: 'DE 09 000 00021', born: '12.09.2023', farm: '09 000 000 0001', breed: 'BV', sex: 'M' },
   ]);
   expect(read(noCalvings)).toEqual([]);
 });

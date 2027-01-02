@@ -4,6 +4,26 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.24.0] - 2027-01-02
+
+### Added
+
+- Der Lebenslauf eines Tiers zeigt auch seine Kalbungen, mit Links zu den Kälbern. Zwillinge stehen in einer Zeile.
+- „Heute“ zeigt angefangene Meldungen unter „Noch nicht gesendet“
+
+### Changed
+
+- Angefangene Meldungen überstehen eine abgelaufene Sitzung und das Neuladen der Seite. Sie bleiben nur in diesem Tab und verschwinden beim Abmelden.
+- Am Handy passt der Lebenslauf ohne seitliches Schieben auf den Bildschirm
+
+### Removed
+
+- Die eigene Liste „Kalbungen“ auf der Tierseite, weil alles im Lebenslauf steht
+
+### Fixed
+
+- Lehnt HI-Tier eine Meldung ab oder ist die Sitzung beim Senden abgelaufen, gehen die Angaben nicht mehr verloren
+
 ## [0.23.0] - 2027-01-01
 
 ### Changed
@@ -341,7 +361,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.20.1...v0.21.0

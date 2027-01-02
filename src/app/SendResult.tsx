@@ -1,18 +1,26 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { Receipt } from './Receipt';
 import { errorText, HitError } from '../data/errors';
 import type { Outcome } from '../data/reporting';
 
 type Sending = { state: 'sending' | 'done' } | { state: 'failed'; text: string; uncertain: boolean } | Extract<Outcome, { state: 'question' }>;
 
-export function useSending() {
+/** Keeps the draft of a report as long as HI-Tier certainly has not stored it, for example after the session expired. */
+export function useSending(draft: { forget: () => void; keep: () => void }) {
+  const latest = useRef(draft);
+  latest.current = draft;
   const [sending, setSending] = useState<Sending>({ state: 'sending' });
   async function run(action: () => Promise<Outcome>) {
     setSending({ state: 'sending' });
+    latest.current.forget();
     try {
-      setSending(await action());
+      const outcome = await action();
+      if (outcome.state === 'question') latest.current.keep();
+      setSending(outcome);
     } catch (error) {
-      setSending({ state: 'failed', text: errorText(error), uncertain: error instanceof HitError && error.kind === 'uncertain' });
+      const uncertain = error instanceof HitError && error.kind === 'uncertain';
+      if (!uncertain) latest.current.keep();
+      setSending({ state: 'failed', text: errorText(error), uncertain });
     }
   }
   return { sending, run };

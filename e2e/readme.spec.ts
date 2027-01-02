@@ -19,8 +19,8 @@ const PAGES: Record<string, string> = {
   'meldung.asp': read('reports'),
   'neuigkeiten.asp': read('news'),
   // The recorded page belongs to another animal, so its birth has to match this one.
-  'einztier.asp': read('animal').replaceAll('06.10.2024', '24.04.2024'),
-  'l_kalbun.asp': read('calvings-found'),
+  'einztier.asp': read('animal').replaceAll('06.10.2024', '28.01.2024').replaceAll('21.07.2025', '31.01.2025'),
+  'l_kalbun.asp': read('calvings-found').replaceAll(/(06\.10\.2024|12\.09\.2023)/g, '12.02.2026'),
 };
 
 async function open(page: Page, hash: string, width: number, height: number, name: string) {
@@ -43,7 +43,7 @@ async function open(page: Page, hash: string, width: number, height: number, nam
 }
 
 test('herd', ({ page }) => open(page, 'tiere', 1280, 800, 'herd'));
-test('animal', ({ page }) => open(page, 'tiere/DE0900000007', 1280, 800, 'animal'));
+test('animal', ({ page }) => open(page, 'tiere/DE0900000005', 1280, 1000, 'animal'));
 test('today on a phone', ({ page }) => open(page, 'heute', 390, 844, 'phone-today'));
 test('herd on a phone', ({ page }) => open(page, 'tiere', 390, 844, 'phone-herd'));
 test('birth on a phone', ({ page }) => open(page, 'melden/geburt/DE0900000007', 390, 844, 'phone-birth'));

@@ -15,7 +15,8 @@ import { animalHash, type Filter, select, type Sex, toCsv } from './herdList';
 import { exitHash } from './ExitFlow';
 import type { HerdOrder } from '../settings/settings';
 import { updateSettings, useSettings } from '../settings/store';
-import { type Loaded, Pending, useLoaded } from './Loaded';
+import { lifeline } from './lifeline';
+import { Pending, useLoaded } from './Loaded';
 import { movementHash } from './movementInput';
 import { replacementHash } from './ReplacementFlow';
 
@@ -244,6 +245,8 @@ function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
   const calvings = useLoaded<Calving[]>(`${tag}-${hasCalvings}`, async () => (hasCalvings ? loadCalvings(tag) : []));
   const facts = calvings.value && calvingFacts(known, calvings.value);
   const last = facts?.last ?? known?.lastCalving;
+  // Until the calves are known, a calving would wrongly look like one this farm must not see.
+  const rows = lifeline(details.value?.life ?? [], calvings.value ?? [], calvings.value && known?.lastCalving);
   // An animal that died does not get any older.
   const died = known ? undefined : details.value?.life.find(({ kind }) => /^(TOD|SCHLACHT)/.test(kind))?.date;
   const age = animal && timeSpan(animal.born, died);
@@ -322,7 +325,8 @@ function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
         </div>
       )}
       <Pending loaded={details} list>Lebenslauf wird geladen …</Pending>
-      {details.value && (
+      {hasCalvings && <Pending loaded={calvings}>Kalbungen werden geladen …</Pending>}
+      {rows.length > 0 && (
         <>
           <h3>Lebenslauf</h3>
           <div className="scroll" role="region" aria-label="Lebenslauf" tabIndex={0}>
@@ -331,22 +335,51 @@ function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
                 <tr>
                   <th scope="col">Datum</th>
                   <th scope="col">Meldung</th>
-                  <th scope="col">Betrieb</th>
+                  <th scope="col" className="wide-only">
+                    Betrieb
+                  </th>
                   <th scope="col">Hinweis</th>
                 </tr>
               </thead>
               <tbody>
-                {details.value.life.map((event, i) => (
-                  <tr key={i}>
-                    <td>{event.date}</td>
-                    <th scope="row">{EVENTS[event.kind] ?? event.kind}</th>
-                    <td className="nowrap">{event.farm}</td>
-                    <td className={/^0\b/.test(event.severity) ? undefined : 'error'}>{event.hint || event.severity}</td>
-                  </tr>
-                ))}
+                {rows.map((row, i) =>
+                  'event' in row ? (
+                    <tr key={i}>
+                      <td>{row.event.date}</td>
+                      <th scope="row">{EVENTS[row.event.kind] ?? row.event.kind}</th>
+                      <td className="nowrap wide-only">{row.event.farm}</td>
+                      <td className={/^0\b/.test(row.event.severity) ? undefined : 'error'}>
+                        {row.event.hint || row.event.severity}
+                        <span className="second-line narrow-only">{row.event.farm}</span>
+                      </td>
+                    </tr>
+                  ) : (
+                    <tr key={i}>
+                      <td>{row.date}</td>
+                      <th scope="row">Kalbung</th>
+                      <td className="nowrap wide-only">{row.farm}</td>
+                      <td>
+                        {row.calves.map(({ calf, sex, breed }) => (
+                          <div key={calf} className="calf">
+                            <a href={animalHash(calf)}>{calf}</a>
+                            <span className="second-line">
+                              {sexName(sex)}, {nameOf(breed)}
+                            </span>
+                          </div>
+                        ))}
+                        {row.calves.length === 0 && 'Das Kalb darf dein Betrieb nicht sehen.'}
+                        <span className="second-line narrow-only">{row.farm}</span>
+                      </td>
+                    </tr>
+                  ),
+                )}
               </tbody>
             </table>
           </div>
+        </>
+      )}
+      {details.value && (
+        <>
           {details.value.health.length > 0 && (
             <>
               <h3>Gesundheit</h3>
@@ -355,31 +388,7 @@ function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
           )}
         </>
       )}
-      {hasCalvings && <Calvings calvings={calvings} />}
     </article>
-  );
-}
-
-function Calvings({ calvings }: { calvings: Loaded<Calving[]> }) {
-  const { nameOf } = useBreeds();
-  return (
-    <>
-      <h3>Kalbungen</h3>
-      <Pending loaded={calvings} list>Kalbungen werden geladen …</Pending>
-      {calvings.value?.length === 0 && <p>Keine Kalbung gefunden, die dein Betrieb sehen darf.</p>}
-      {calvings.value && calvings.value.length > 0 && (
-        <ul className="breeds">
-          {calvings.value.map(({ calf, born, breed, sex }) => (
-            <li key={calf}>
-              <a href={animalHash(calf)}>{calf}</a>
-              <span>
-                {born}, {sexName(sex)}, {nameOf(breed)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
   );
 }
 

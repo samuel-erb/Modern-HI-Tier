@@ -25,7 +25,7 @@ als Userscript im Browser, ohne eigenen Server. Die Originalseite bleibt unverä
 | **Findet alles** | Die Suche kennt Tiere, Funktionen und auch die alten Namen |
 | **Lässt nichts weg** | Was noch nicht neu gebaut ist, öffnet die klassische Ansicht |
 
-Version 0.23.0. Entwurf und Fortschritt stehen in [docs/PLAN.md](docs/PLAN.md).
+Version 0.24.0. Entwurf und Fortschritt stehen in [docs/PLAN.md](docs/PLAN.md).
 
 > Inoffizielles Projekt, nicht mit HI-Tier oder dem Bay. StMELF verbunden. Gebaut für Rinderhalter. Die Meldeabläufe sind in
 > der öffentlichen Testdatenbank erprobt, nur das Nachbestellen von Ohrmarken ließ sich dort nicht abschließen. Prüfe jede echte Meldung vor dem Senden selbst.
@@ -90,6 +90,7 @@ auf ein anderes Gerät mit.
 - Die App spricht nur mit HI-Tier. Es gibt keinen eigenen Server und kein Tracking.
 - Deine PIN geht direkt an HI-Tier und wird nicht gespeichert.
 - Einstellungen bleiben auf deinem Gerät.
+- Angefangene Meldungen bleiben nur im geöffneten Tab und werden beim Abmelden gelöscht.
 - Für Updates fragt die Browsererweiterung bei GitHub nach, ohne Daten aus HI-Tier.
 
 ## Entwickeln

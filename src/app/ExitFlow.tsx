@@ -36,9 +36,9 @@ export function ExitFlow({ kind, earTag }: { kind: ExitKind; earTag: string }) {
   const herd = useLoaded('herd', loadPresentHerd);
   const choices = useLoaded(kind, () => loadExitChoices(kind));
   const [step, setStep] = useState<Step>('enter');
-  const { draft, setDraft, restored, forget, startOver } = useDraft<Draft>({ earTag, date: germanDate(new Date()), choice: '' });
+  const { draft, setDraft, restored, forget, keep, startOver } = useDraft<Draft>({ earTag, date: germanDate(new Date()), choice: '' });
   const [errors, setErrors] = useState<Partial<Draft>>({});
-  const { sending, run } = useSending();
+  const { sending, run } = useSending({ forget, keep });
   const change = (part: Partial<Draft>) => setDraft({ ...draft, ...part });
 
   const title = useRef<HTMLHeadingElement>(null);
@@ -132,7 +132,6 @@ export function ExitFlow({ kind, earTag }: { kind: ExitKind; earTag: string }) {
               type="button"
               className="button"
               onClick={() => {
-                forget();
                 setStep('send');
                 void run(() => sendExit({ kind, ...draft }));
               }}

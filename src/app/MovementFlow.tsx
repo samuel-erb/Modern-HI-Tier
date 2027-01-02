@@ -31,7 +31,7 @@ type Result = { tag: string } & (
 
 /** Enter, check, send, receipt. Nothing leaves the browser before the check. */
 export function MovementFlow({ direction, tags }: { direction: Direction; tags: string[] }) {
-  const { draft, setDraft, restored, forget, startOver } = useDraft<Draft>({ direction, tags, date: germanDate(new Date()), partner: '' });
+  const { draft, setDraft, restored, forget, keep, startOver } = useDraft<Draft>({ direction, tags, date: germanDate(new Date()), partner: '' });
   const [step, setStep] = useState<Step>('enter');
   const herd = useLoaded('herd', loadPresentHerd);
   const title = useRef<HTMLHeadingElement>(null);
@@ -58,6 +58,7 @@ export function MovementFlow({ direction, tags }: { direction: Direction; tags: 
       {step === 'send' && (
         <Send
           draft={draft}
+          onUnsent={(tags) => (tags.length > 0 ? keep({ ...draft, tags }) : forget())}
           onNext={() => {
             startOver({ ...draft, tags: [], partner: '' });
             setStep('enter');
@@ -203,9 +204,9 @@ function Check({ draft, herd, onBack, onSend }: CheckProps) {
   );
 }
 
-type SendProps = { draft: Draft; onAgain: (tags: string[]) => void; onNext: () => void };
+type SendProps = { draft: Draft; /** Animals that HI-Tier certainly has not stored a report for */ onUnsent: (tags: string[]) => void; onAgain: (tags: string[]) => void; onNext: () => void };
 
-function Send({ draft, onAgain, onNext }: SendProps) {
+function Send({ draft, onUnsent, onAgain, onNext }: SendProps) {
   const [results, setResults] = useState<Result[]>([]);
   const started = useRef(false);
 
@@ -243,6 +244,8 @@ function Send({ draft, onAgain, onNext }: SendProps) {
   const sent = results.filter(({ state }) => state === 'done').length;
   const busy = results.some(({ state }) => state === 'sending');
   const open = results.filter(({ state }) => state === 'failed' || state === 'skipped').map(({ tag }) => tag);
+  const unsent = results.filter(({ state }) => state === 'failed' || state === 'skipped' || state === 'question').map(({ tag }) => tag);
+  useEffect(() => onUnsent(unsent), [unsent.join()]);
 
   return (
     <>
