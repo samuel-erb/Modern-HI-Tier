@@ -4,6 +4,16 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.27.0] - 2027-01-02
+
+### Added
+
+- Einstellung „Mindestalter der Mutter“: Ab welchem Alter Tiere ohne Kalbung bei „Geburt melden“ zur Wahl stehen, von 12 bis 36 Monaten. Voreingestellt sind 18.
+
+### Fixed
+
+- Der Wischtest läuft jetzt auch auf den Rechnern von GitHub. Er hatte die Releases 0.25.1 bis 0.26.0 verhindert, deren Änderungen hier enthalten sind.
+
 ## [0.26.0] - 2027-01-02
 
 ### Changed
@@ -385,7 +395,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.25.2...v0.26.0
 [0.25.2]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.25.1...v0.25.2
 [0.25.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.25.0...v0.25.1

@@ -48,14 +48,19 @@ test('only the app scrolls, and the original page returns with the classic view'
 
   // Swipes over the bar at the bottom, which does not scroll itself, and then over the list.
   const touch = await page.context().newCDPSession(page);
-  const swipe = (y: number) => touch.send('Input.synthesizeScrollGesture', { x: 190, y, yDistance: -400, gestureSourceType: 'touch' });
+  // Single touch events, because Input.synthesizeScrollGesture does nothing on the Linux computers of GitHub.
+  const swipe = async (y: number) => {
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 190, y }] });
+    for (let moved = 20; moved <= 400; moved += 20) {
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 190, y: y - moved }] });
+      await page.waitForTimeout(16);
+    }
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
   await swipe(viewport.height - 20);
   expect(await page.evaluate(() => scrollY)).toBe(0);
-  // Slow computers scroll a little later or drop a gesture.
-  await expect(async () => {
-    await swipe(500);
-    expect(await main.evaluate((element) => element.scrollTop)).toBeGreaterThan(100);
-  }).toPass();
+  await swipe(500);
+  await expect.poll(() => main.evaluate((element) => element.scrollTop)).toBeGreaterThan(100);
   expect(await page.evaluate(() => scrollY)).toBe(0);
 
   await main.getByRole('button', { name: 'Klassische Ansicht' }).click();

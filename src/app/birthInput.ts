@@ -42,19 +42,16 @@ export function findBirthWarnings({ calf, mother }: BirthDraft, herd: Animal[] |
   ];
 }
 
-/** Heifers usually calve at two years or later. This is early enough not to miss an unplanned calving. */
-const YOUNGEST_MOTHER_MONTHS = 18;
-
 /** The latest birthday of an animal that is old enough on the given day, as sortable text */
-function latestBirthday(date: string): string {
+function latestBirthday(date: string, minimumAge: number): string {
   const [day, month, year] = date.split('.').map(Number) as [number, number, number];
-  const months = year * 12 + month - 1 - YOUNGEST_MOTHER_MONTHS;
+  const months = year * 12 + month - 1 - minimumAge;
   return sortableDate(`${String(day).padStart(2, '0')}.${String((months % 12) + 1).padStart(2, '0')}.${Math.floor(months / 12)}`);
 }
 
-/** Females of the herd old enough to calve: cows by their last calving, then heifers by age, the longest wait first. */
-export function possibleMothers(herd: Animal[], date: string): { cows: Animal[]; heifers: Animal[] } {
-  const latest = latestBirthday(/^\d\d\.\d\d\.\d{4}$/.test(date) ? date : germanDate(new Date()));
+/** Females of the herd old enough to calve (minimum age in months): cows by their last calving, then heifers by age, the longest wait first. */
+export function possibleMothers(herd: Animal[], date: string, minimumAge: number): { cows: Animal[]; heifers: Animal[] } {
+  const latest = latestBirthday(/^\d\d\.\d\d\.\d{4}$/.test(date) ? date : germanDate(new Date()), minimumAge);
   const by = (read: (animal: Animal) => string) => (a: Animal, b: Animal) => sortableDate(read(a)).localeCompare(sortableDate(read(b)));
   const females = herd.filter(({ sex }) => sex !== 'M');
   return {

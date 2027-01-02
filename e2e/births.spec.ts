@@ -105,7 +105,7 @@ test('picks the mother from all animals old enough to calve', async ({ page }) =
   const dialog = page.getByRole('dialog', { name: 'Mutter wählen' });
   const cows = dialog.getByRole('region', { name: 'Letzte Kalbung' }).getByRole('button');
   await expect(cows).toHaveText([/12\.02\.2026vor 10 Monaten/, /20\.04\.2026vor 8 Monaten/]);
-  await expect(dialog.getByRole('region', { name: 'Noch keine Kalbung' }).getByRole('button').first()).toContainText('geboren');
+  await expect(dialog.getByRole('region', { name: 'Noch keine Kalbung, ab 18 Monaten' }).getByRole('button').first()).toContainText('geboren');
   expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   await page.screenshot({ path: 'dist-e2e/mothers-360.png' });
   const { violations } = await new AxeBuilder({ page }).include('#hi-tier-neu').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
@@ -114,4 +114,15 @@ test('picks the mother from all animals old enough to calve', async ({ page }) =
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole('textbox', { name: 'Ohrmarke der Mutter' })).toHaveValue('DE 09 000 00007');
   await expect(trigger).toBeFocused();
+
+  // The settings decide from which age animals without a calving are offered.
+  await page.evaluate(() => (location.hash = '#/einstellungen'));
+  await page.getByRole('combobox', { name: 'Mindestalter der Mutter' }).selectOption('24 Monate');
+  await page.screenshot({ path: 'dist-e2e/mother-age-360.png' });
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: 'Mindestalter der Mutter' })).toHaveValue('24');
+  await page.evaluate(() => (location.hash = '#/melden/geburt'));
+  await trigger.click();
+  await expect(dialog.getByRole('region', { name: 'Noch keine Kalbung, ab 24 Monaten' }).getByRole('button')).toHaveText([/2 Jahre, 2 Monate/]);
+  await expect(cows).toHaveCount(2);
 });

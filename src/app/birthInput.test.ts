@@ -36,7 +36,8 @@ test('offers every female old enough to calve, the longest wait first', () => {
     female('00006', '01.03.2024'),
     { ...animal('DE 09 000 00007', 'M'), born: '01.01.2020' },
   ];
-  const offer = (date: string) => Object.values(possibleMothers(herd, date)).map((group) => group.map(({ earTag }) => earTag.slice(-1)).join(''));
+  const offer = (date: string, minimumAge = 18) => Object.values(possibleMothers(herd, date, minimumAge)).map((group) => group.map(({ earTag }) => earTag.slice(-1)).join(''));
   expect(offer('30.12.2026')).toEqual(['312', '64']);
   expect(offer('01.01.2027')).toEqual(['312', '645']);
+  expect(offer('01.01.2027', 24)).toEqual(['312', '6']);
 });

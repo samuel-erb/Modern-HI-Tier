@@ -25,7 +25,7 @@ als Userscript im Browser, ohne eigenen Server. Die Originalseite bleibt unverä
 | **Findet alles** | Die Suche kennt Tiere, Funktionen und auch die alten Namen |
 | **Lässt nichts weg** | Was noch nicht neu gebaut ist, öffnet die klassische Ansicht |
 
-Version 0.26.0. Entwurf und Fortschritt stehen in [docs/PLAN.md](docs/PLAN.md).
+Version 0.27.0. Entwurf und Fortschritt stehen in [docs/PLAN.md](docs/PLAN.md).
 
 > Inoffizielles Projekt, nicht mit HI-Tier oder dem Bay. StMELF verbunden. Gebaut für Rinderhalter. Die Meldeabläufe sind in
 > der öffentlichen Testdatenbank erprobt, nur das Nachbestellen von Ohrmarken ließ sich dort nicht abschließen. Prüfe jede echte Meldung vor dem Senden selbst.
@@ -83,7 +83,8 @@ auf einmal. Meldungen aus einer Datei prüft und sendet die App ebenfalls.
 
 ### So, wie du es brauchst
 
-Helle oder dunkle Farben, drei Schriftgrößen und große Tasten für den Stall. Deine Einstellungen sicherst du als Datei und nimmst sie
+Helle oder dunkle Farben, drei Schriftgrößen und große Tasten für den Stall. Auch das Mindestalter
+für die Auswahl der Mutter stellst du ein. Deine Einstellungen sicherst du als Datei und nimmst sie
 auf ein anderes Gerät mit.
 
 ## Datenschutz

@@ -1,7 +1,7 @@
 import { type ChangeEvent, useState } from 'react';
 import { errorText } from '../data/errors';
-import { Choice } from '../design/Field';
-import { type Appearance, exportSettings, importSettings, type Settings as Values, type TextSize } from '../settings/settings';
+import { Choice, Select } from '../design/Field';
+import { type Appearance, exportSettings, importSettings, MOTHER_AGES, type Settings as Values, type TextSize } from '../settings/settings';
 import { updateSettings, useSettings } from '../settings/store';
 import { MyBreeds } from './Breeds';
 import { download } from './download';
@@ -50,6 +50,21 @@ export function Settings() {
           Nur diese Rassen erscheinen beim Melden. Entfernen blendet eine Rasse aus, Tiere und Meldungen ändern sich nicht.
         </p>
         <MyBreeds />
+      </section>
+      <section className="settings">
+        <h2>Geburt melden</h2>
+        <p className="muted">Ab diesem Alter stehen Tiere ohne Kalbung zur Wahl, wenn du die Mutter aus dem Bestand wählst.</p>
+        <Select
+          label="Mindestalter der Mutter"
+          value={String(settings.motherAge)}
+          onChoose={(months) => void save((values) => ({ ...values, motherAge: Number(months) }))}
+        >
+          {MOTHER_AGES.map((months) => (
+            <option key={months} value={months}>
+              {months} Monate
+            </option>
+          ))}
+        </Select>
       </section>
       <section className="settings">
         <h2>Darstellung</h2>
