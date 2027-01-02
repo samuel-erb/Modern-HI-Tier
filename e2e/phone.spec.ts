@@ -38,3 +38,24 @@ test('leaves the width of the classic view alone and offers a button large enoug
   await button.click();
   await expect.poll(() => page.evaluate(width)).toBe(viewport.width);
 });
+
+test('only the app scrolls, and the original page returns with the classic view', async ({ page }) => {
+  await openPage(page, '/HitCom/menue.asp#/alle', 'dist/hi-tier.user.js', `${MENU}<p id="long" style="height: 5000px">Original</p>`);
+  const main = page.getByRole('main');
+  await expect(main).toBeVisible();
+  await expect(page.locator('#long')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+
+  // Swipes over the bar at the bottom, which does not scroll itself, and then over the list.
+  const touch = await page.context().newCDPSession(page);
+  const swipe = (y: number) => touch.send('Input.synthesizeScrollGesture', { x: 190, y, yDistance: -400, gestureSourceType: 'touch' });
+  await swipe(viewport.height - 20);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await swipe(500);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  expect(await main.evaluate((element) => element.scrollTop)).toBeGreaterThan(100);
+
+  await main.getByRole('button', { name: 'Klassische Ansicht' }).click();
+  await expect(page.locator('#long')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(5000);
+});

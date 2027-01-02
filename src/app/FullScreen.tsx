@@ -18,10 +18,28 @@ function usePhoneWidth() {
   }, []);
 }
 
+/**
+ * A modal dialog makes the original page inert, but phones still scroll it behind the app. Hiding it leaves nothing to
+ * scroll. An own style element does this, so no element of the page changes. Printing still shows the original.
+ */
+function useHiddenOriginal() {
+  useLayoutEffect(() => {
+    const { scrollX, scrollY } = window;
+    const style = document.createElement('style');
+    style.textContent = '@media screen { html { overflow: hidden !important; } body { display: none !important; } }';
+    document.head.append(style);
+    return () => {
+      style.remove();
+      scrollTo(scrollX, scrollY);
+    };
+  }, []);
+}
+
 /** Covers the original page. A modal dialog makes it inert without touching its HTML. */
 export function FullScreen({ label, children }: { label: string; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   usePhoneWidth();
+  useHiddenOriginal();
 
   useLayoutEffect(() => {
     const element = dialog.current;
