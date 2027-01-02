@@ -3,7 +3,7 @@ import { ScanAnimal } from './Scanner';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { type AnimalDetails, type Calving, type HealthStatus, loadAnimal, loadCalvings } from '../data/animal';
 import { type Code, loadCodes } from '../data/codes';
-import { timeSpan } from '../data/dates';
+import { timeAgo, timeSpan } from '../data/dates';
 import { type Animal, loadPresentHerd } from '../data/herd';
 import { EarTag } from '../design/EarTag';
 import { Choice, Field, Select } from '../design/Field';
@@ -291,7 +291,7 @@ function AnimalView({ tag, herd }: { tag: string; herd: Animal[] }) {
                 <dt>Letzte Kalbung</dt>
                 <dd>
                   {last}
-                  {timeSpan(last) && <span className="second-line">vor {timeSpan(last)?.replace(/(Tag|Monat|Jahr)e\b/g, '$1en')}</span>}
+                  {timeAgo(last) && <span className="second-line">{timeAgo(last)}</span>}
                 </dd>
               </>
             )}

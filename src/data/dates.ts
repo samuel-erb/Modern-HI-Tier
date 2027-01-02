@@ -24,3 +24,9 @@ export function timeSpan(from: string, to = germanDate(new Date())): string | un
   const rest = months % 12;
   return `${Math.floor(months / 12)} Jahre${rest ? `, ${plural(rest, 'Monat', 'Monate')}` : ''}`;
 }
+
+/** For example "vor 8 Monaten" */
+export function timeAgo(date: string): string | undefined {
+  const span = timeSpan(date);
+  return span && `vor ${span.replace(/(Tag|Monat|Jahr)e\b/g, '$1en')}`;
+}

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Animal } from '../data/herd';
-import { type BirthDraft, birthHash, findBirthErrors, findBirthWarnings, readBirthHash } from './birthInput';
+import { type BirthDraft, birthHash, findBirthErrors, findBirthWarnings, likelyMothers, readBirthHash } from './birthInput';
 
 const DRAFT: BirthDraft = {
   calf: 'DE 09 000 00021', mother: 'DE 09 000 00001', date: '30.12.2026', sex: 'W', breed: 'FL',
@@ -23,4 +23,15 @@ test('the address can name the mother', () => {
   expect(readBirthHash(birthHash('DE 09 000 00001'))).toEqual({ mother: 'DE 09 000 00001' });
   expect(readBirthHash(birthHash())).toEqual({ mother: '' });
   expect(readBirthHash('#/melden/abgang')).toBeUndefined();
+});
+
+test('suggests the cows that have not calved for the longest time', () => {
+  const cow = (number: string, lastCalving?: string, sex = 'W') => ({ ...animal(`DE 09 000 ${number}`, sex), ...(lastCalving ? { lastCalving } : {}) });
+  const herd = [cow('00001', '20.01.2026'), cow('00002', '03.12.2025'), cow('00003'), cow('00004', '01.10.2026'), cow('00012', '15.05.2024')];
+  const suggest = (typed: string) => likelyMothers(herd, typed, '31.12.2026').map(({ earTag }) => earTag.slice(-5));
+  expect(suggest('')).toEqual(['00012', '00002', '00001']);
+  expect(suggest('2')).toEqual(['00012', '00002']);
+  // Calved on 01.10.2026, so possible again from the end of June.
+  expect(likelyMothers(herd, '4', '01.07.2027')).toHaveLength(1);
+  expect(likelyMothers(herd, '4', '')).toHaveLength(1);
 });

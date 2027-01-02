@@ -23,9 +23,9 @@ const EXTENDED = FORM.replace(/<input type="radio" name="radMehrling".*$/m, `<in
 const STOCK_FORM = `${MENU}<form action="lomseriev.asp" method="POST"><input name="txtAnzeigeBnr12"><input type="submit" name="cmdSubmit" value="Daten anzeigen"></form>`;
 const STOCK = `${MENU}<table><tr><td>DE 09 000 00020<br><a>Geburt 01.12.2026</a></td><td>DE 09 000 00021<br><a>neue Geburtsmeldung</a></td></tr></table>`;
 
-async function open(page: Page, form = FORM) {
+async function open(page: Page, form = FORM, mother = '/DE0900000001') {
   const sent: URLSearchParams[] = [];
-  await openPage(page, '/HitCom/menue.asp#/melden/geburt/DE0900000001', 'dist/hi-tier.user.js', MENU, (request) => {
+  await openPage(page, `/HitCom/menue.asp#/melden/geburt${mother}`, 'dist/hi-tier.user.js', MENU, (request) => {
     const { pathname } = new URL(request.url());
     const post = request.method() === 'POST';
     if (pathname.endsWith('/Codes/RASSE')) return { status: 200, contentType: 'application/json', body: BREEDS };
@@ -95,3 +95,22 @@ for (const width of [360, 1280]) {
     expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html])).toEqual([]);
   });
 }
+
+test('suggests mothers from the herd and steps aside once one is chosen', async ({ page }) => {
+  await page.clock.setFixedTime('2027-01-31T12:00:00');
+  await page.setViewportSize({ width: 360, height: 1000 });
+  await open(page, FORM, '');
+  const suggestions = page.getByRole('list', { name: 'Am längsten nicht gekalbt' }).getByRole('button');
+  await expect(suggestions).toHaveText([/12\.02\.2026vor 11 Monaten/, /20\.04\.2026vor 9 Monaten/]);
+  expect(await page.locator('main').evaluate((main) => main.scrollWidth <= main.clientWidth)).toBe(true);
+  await page.screenshot({ path: 'dist-e2e/mothers-360.png' });
+  const { violations } = await new AxeBuilder({ page }).include('#hi-tier-neu').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(violations).toEqual([]);
+  const mother = page.getByRole('textbox', { name: 'Ohrmarke der Mutter' });
+  await mother.fill('7');
+  await expect(suggestions).toHaveCount(1);
+  await suggestions.click();
+  await expect(mother).toHaveValue('DE 09 000 00007');
+  await expect(mother).toBeFocused();
+  await expect(suggestions).toHaveCount(0);
+});

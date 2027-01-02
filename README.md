@@ -25,7 +25,7 @@ als Userscript im Browser, ohne eigenen Server. Die Originalseite bleibt unverä
 | **Findet alles** | Die Suche kennt Tiere, Funktionen und auch die alten Namen |
 | **Lässt nichts weg** | Was noch nicht neu gebaut ist, öffnet die klassische Ansicht |
 
-Version 0.24.0. Entwurf und Fortschritt stehen in [docs/PLAN.md](docs/PLAN.md).
+Version 0.25.0. Entwurf und Fortschritt stehen in [docs/PLAN.md](docs/PLAN.md).
 
 > Inoffizielles Projekt, nicht mit HI-Tier oder dem Bay. StMELF verbunden. Gebaut für Rinderhalter. Die Meldeabläufe sind in
 > der öffentlichen Testdatenbank erprobt, nur das Nachbestellen von Ohrmarken ließ sich dort nicht abschließen. Prüfe jede echte Meldung vor dem Senden selbst.
@@ -71,7 +71,8 @@ Im Stall den Strichcode der Ohrmarke scannen: Das Tier geht auf, und bei einer G
 
 ### Melden
 
-Geburt, Zugang, Abgang, Tod oder Verlust, Export und das Nachbestellen von Ohrmarken. Einen Abgang meldest du auch für mehrere Tiere
+Geburt, Zugang, Abgang, Tod oder Verlust, Export und das Nachbestellen von Ohrmarken. Bei einer Geburt schlägt die App die nächste freie
+Ohrmarke vor und als Mutter die Kühe, die am längsten nicht gekalbt haben. Einen Abgang meldest du auch für mehrere Tiere
 auf einmal. Meldungen aus einer Datei prüft und sendet die App ebenfalls.
 
 ### Arzneimittel, Gesundheit und Betrieb

@@ -42,6 +42,25 @@ export function findBirthWarnings({ calf, mother }: BirthDraft, herd: Animal[] |
   ];
 }
 
+const DAY_MS = 86_400_000;
+/** A cow carries for about 280 days, so after a calving the next one cannot follow sooner. */
+const SHORTEST_INTERVAL_DAYS = 270;
+
+const time = (date: string) => {
+  const [day, month, year] = date.split('.').map(Number);
+  return Date.UTC(year!, month! - 1, day);
+};
+
+/** Cows of the herd that may have calved now, the longest time without a calving first. Typed digits narrow them down. */
+export function likelyMothers(herd: Animal[], typed: string, date: string): (Animal & { lastCalving: string })[] {
+  const digits = typed.replace(/\D/g, '');
+  return herd
+    .filter((cow): cow is Animal & { lastCalving: string } => cow.sex !== 'M' && !!cow.lastCalving)
+    .filter(({ lastCalving }) => !(time(date) - time(lastCalving) < SHORTEST_INTERVAL_DAYS * DAY_MS))
+    .filter(({ earTag }) => earTag.replace(/\D/g, '').endsWith(digits))
+    .sort((a, b) => sortableDate(a.lastCalving).localeCompare(sortableDate(b.lastCalving)));
+}
+
 export const birthHash = (mother?: string) => `#/melden/geburt${mother ? `/${earTagKey(mother)}` : ''}`;
 
 export function readBirthHash(hash: string): { mother: string } | undefined {
