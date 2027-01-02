@@ -169,8 +169,16 @@ a {
   border-bottom: 0;
 }
 
-.completion li:is(:hover, [aria-selected='true']) {
+.completion li[aria-selected='true'] {
   background: var(--selected);
+}
+
+/* Phones keep the last touched row colored, as if it was chosen. */
+@media (hover: hover) {
+  .completion li:hover,
+  .choices li button:hover {
+    background: var(--selected);
+  }
 }
 
 .completion li[aria-selected='true'] {
@@ -753,6 +761,15 @@ pre {
     padding: 24px 16px 32px;
   }
 
+  /* While typing, the room belongs to the form. The padding lets its end move above the keyboard and the bar of Safari. */
+  .shell[data-keyboard] > nav {
+    display: none;
+  }
+
+  .shell[data-keyboard] > main {
+    padding-bottom: 50vh;
+  }
+
   .table th,
   .table td {
     padding-inline: 6px;
@@ -854,10 +871,6 @@ pre {
   font: inherit;
   text-align: left;
   cursor: pointer;
-}
-
-.choices li button:hover {
-  background: var(--selected);
 }
 
 .extras {

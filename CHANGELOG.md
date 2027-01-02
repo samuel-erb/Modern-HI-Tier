@@ -4,6 +4,13 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.28.1] - 2027-01-02
+
+### Fixed
+
+- Am iPhone verdeckt die untere Leiste beim Tippen nicht mehr das Ende der Ohrmarkenliste. Solange die Tastatur offen ist, ist die Leiste ausgeblendet, und das Feld rückt für die Liste nach oben.
+- Am Handy bleibt in Listen keine Zeile mehr grün, die nur berührt und nicht ausgewählt wurde
+
 ## [0.28.0] - 2027-01-02
 
 ### Added
@@ -405,7 +412,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.28.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.28.1...HEAD
+[0.28.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.28.0...v0.28.1
 [0.28.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.25.2...v0.26.0

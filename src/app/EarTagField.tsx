@@ -1,7 +1,22 @@
-import { type ComponentProps, type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
+import { type ComponentProps, type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Field } from '../design/Field';
 import { complete, type Suggestion } from './completion';
 import { type Loaded, Pending } from './Loaded';
+
+/** Safari lays its own bar over the page above the keyboard. */
+const SAFARI_BAR = 100;
+const SMALLEST_LIST = 120;
+
+/** With the keyboard open there is little room, so the field moves to the top and the list ends above the keyboard. */
+function makeRoom(list: HTMLElement) {
+  const main = list.closest('[data-keyboard]')?.querySelector('main');
+  const field = list.closest('.field');
+  if (!main || !field) return;
+  const zoom = list.currentCSSZoom ?? 1;
+  main.scrollTop += (field.getBoundingClientRect().top - main.getBoundingClientRect().top) / zoom - 12;
+  const room = main.getBoundingClientRect().bottom - list.getBoundingClientRect().top - SAFARI_BAR;
+  list.style.maxHeight = `${Math.max(room / zoom, SMALLEST_LIST)}px`;
+}
 
 type Props = Omit<ComponentProps<typeof Field>, 'value' | 'onChange' | 'children'> & {
   value: string;
@@ -24,6 +39,15 @@ export function EarTagField({ value, onChange, onPick = onChange, suggestions, o
     // Not returned: newer browsers answer with a promise, which React would take for a cleanup function.
     void list.current?.children[active]?.scrollIntoView({ block: 'nearest' });
   }, [active]);
+
+  const showing = matches.length > 0;
+  useLayoutEffect(() => {
+    if (!showing) return;
+    const update = () => list.current && makeRoom(list.current);
+    update();
+    window.visualViewport?.addEventListener('resize', update);
+    return () => window.visualViewport?.removeEventListener('resize', update);
+  }, [showing]);
 
   function close() {
     setOpen(false);
@@ -52,8 +76,8 @@ export function EarTagField({ value, onChange, onPick = onChange, suggestions, o
       autoComplete="off"
       role="combobox"
       aria-autocomplete="list"
-      aria-expanded={matches.length > 0}
-      aria-controls={matches.length > 0 ? id : undefined}
+      aria-expanded={showing}
+      aria-controls={showing ? id : undefined}
       aria-activedescendant={matches[active] ? `${id}-${active}` : undefined}
       value={value}
       onChange={(event) => {
@@ -69,7 +93,7 @@ export function EarTagField({ value, onChange, onPick = onChange, suggestions, o
           <Pending loaded={suggestions}>Ohrmarken werden geladen …</Pending>
         </div>
       )}
-      {matches.length > 0 && (
+      {showing && (
         // Pressing the mouse would take the focus from the input and close the list before the click.
         <ul ref={list} id={id} className="completion" role="listbox" aria-label="Vorschläge" onMouseDown={(event) => event.preventDefault()}>
           {matches.map(({ tag, detail }, index) => (

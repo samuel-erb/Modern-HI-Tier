@@ -1,4 +1,4 @@
-import { type ReactNode, useLayoutEffect, useRef } from 'react';
+import { type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react';
 
 /**
  * HI-Tier does not tell phones to use their own width, so they pretend to be 980 px wide.
@@ -35,6 +35,34 @@ function useHiddenOriginal() {
   }, []);
 }
 
+/** Smaller differences come from the bars of the browser. */
+const SMALLEST_KEYBOARD = 150;
+
+/** iPhones move the app behind the keyboard instead of making it smaller. Padding keeps it within the visible part. */
+function useVisiblePart(dialog: RefObject<HTMLDialogElement | null>) {
+  useLayoutEffect(() => {
+    const visible = window.visualViewport;
+    const element = dialog.current;
+    if (!visible || !element) return;
+    const update = () => {
+      const hidden = element.getBoundingClientRect().height - visible.height;
+      const keyboard = visible.scale < 1.05 && hidden > SMALLEST_KEYBOARD;
+      const zoom = element.currentCSSZoom ?? 1;
+      const top = Math.min(Math.max(visible.offsetTop, 0), hidden);
+      element.toggleAttribute('data-keyboard', keyboard);
+      element.style.paddingTop = keyboard ? `${top / zoom}px` : '';
+      element.style.paddingBottom = keyboard ? `${(hidden - top) / zoom}px` : '';
+    };
+    update();
+    visible.addEventListener('resize', update);
+    visible.addEventListener('scroll', update);
+    return () => {
+      visible.removeEventListener('resize', update);
+      visible.removeEventListener('scroll', update);
+    };
+  }, [dialog]);
+}
+
 /** Covers the original page. A modal dialog makes it inert without touching its HTML. */
 export function FullScreen({ label, children }: { label: string; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -46,6 +74,7 @@ export function FullScreen({ label, children }: { label: string; children: React
     element?.showModal();
     return () => element?.close();
   }, []);
+  useVisiblePart(dialog);
 
   return (
     <dialog

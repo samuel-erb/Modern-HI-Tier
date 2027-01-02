@@ -113,4 +113,35 @@ test.describe('on a phone', () => {
     await expect(input).toHaveValue(tag);
     await expect(list).toHaveCount(0);
   });
+
+  test('the list stays above the keyboard of an iPhone', async ({ page }) => {
+    const tall = { width: 390, height: 750 };
+    await page.setViewportSize(tall);
+    const list = await open(page, '#/melden/geburt');
+    const nav = page.getByRole('navigation', { name: 'Bereiche' });
+    await expect(nav).toBeVisible();
+    // A simulated phone has no keyboard, so the visible part is made smaller and moved like iOS does.
+    const keyboard = (height: number, offsetTop: number) =>
+      page.evaluate((values) => {
+        for (const [name, value] of Object.entries(values)) Object.defineProperty(visualViewport, name, { configurable: true, value });
+        visualViewport!.dispatchEvent(new Event('resize'));
+      }, { height, offsetTop });
+    const mother = page.getByRole('combobox', { name: 'Ohrmarke der Mutter' });
+    await mother.tap();
+    await keyboard(480, 270);
+    await mother.pressSequentially('0');
+    await expect(list).toBeVisible();
+    await page.screenshot({ path: 'dist-e2e/completion-keyboard.png' });
+    await expect(nav).toBeHidden();
+    const box = (await list.boundingBox())!;
+    expect((await mother.boundingBox())!.y).toBeGreaterThan(270);
+    expect(box.height).toBeGreaterThan(200);
+    expect(box.y + box.height).toBeLessThanOrEqual(750 - 99);
+
+    await list.getByRole('option').first().tap();
+    await expect(mother).toHaveValue(/^DE 09/);
+    await keyboard(tall.height, 0);
+    await expect(nav).toBeVisible();
+    expect((await page.getByRole('main').boundingBox())!.y).toBe(0);
+  });
 });
