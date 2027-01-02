@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { catalog } from '../catalog/catalog';
 import { pageNames } from '../catalog/pageNames';
-import { cameFromHiTier, classicUrl, pageKind, signInUrl, wayBack } from './address';
+import { classicUrl, pageKind, signInUrl, wayBack } from './address';
 import { searchFeatures } from './searchFeatures';
 
 const place = (pathname: string) => ({ origin: 'https://www3.hi-tier.de', pathname });
@@ -34,18 +34,14 @@ test('detects where the app may appear', () => {
 });
 
 test('the home page leads to the server of its own sign-in link', () => {
-  expect(pageKind(place('/'), page(''))).toBe('home');
+  for (const path of ['/', '/default.htm']) expect(pageKind(place(path), page(''))).toBe('home');
+  expect(pageKind(place('/info03.html'), page(''))).toBe('none');
   const links = (...hrefs: string[]) => page(hrefs.map((href) => `<a href="${href}">x</a>`).join(''));
   expect(signInUrl(links('info.html', 'https://www4.hi-tier.de/HitCom3/', 'https://www4.hi-tier.de/HitCom/'))).toBe('https://www4.hi-tier.de/HitCom/login.asp');
   // Never anywhere else, because the PIN is entered there.
   for (const other of ['https://example.org/HitCom/', 'http://www4.hi-tier.de/HitCom/', 'https://www4.hi-tier.de.example.org/HitCom/']) {
     expect(signInUrl(links(other))).toBe('https://www.hi-tier.de/HitCom/login.asp');
   }
-});
-
-test('recognizes visitors from HI-Tier', () => {
-  expect(cameFromHiTier('https://www4.hi-tier.de/HitCom/login.asp')).toBe(true);
-  for (const referrer of ['', 'https://www.google.com/', 'https://www.hi-tier.de.example.org/']) expect(cameFromHiTier(referrer)).toBe(false);
 });
 
 test('leads back to the matching area', () => {

@@ -46,6 +46,8 @@ export const featureForPage = (place: Place) =>
   catalog.find((f) => f.pages.some((page) => page.toLowerCase() === pageOf(place)));
 
 export const HOME = 'https://www.hi-tier.de/';
+/** Shows the home page itself instead of leading to the sign-in */
+export const READ_HOME = `${HOME}#startseite`;
 
 /** The home page links to the server that takes sign-ins at the moment. */
 export function signInUrl(home: Document): string {
@@ -53,8 +55,6 @@ export function signInUrl(home: Document): string {
   const server = links.find((url) => url && /^https:\/\/www\d?\.hi-tier\.de$/.test(url.origin) && url.pathname === '/HitCom/');
   return new URL('/HitCom/login.asp', server ?? HOME).href;
 }
-
-export const cameFromHiTier = (referrer: string) => /^https:\/\/[a-z0-9]+\.hi-tier\.de\//.test(referrer);
 
 /** Page that opens the new view again */
 export const wayBack = (place: Place) => {
@@ -68,7 +68,7 @@ export const wayBack = (place: Place) => {
  * for example on help pages without a session.
  */
 export function pageKind(place: Place, doc: Document): 'home' | 'login' | 'menu' | 'classic' | 'none' {
-  if (place.pathname === '/') return 'home';
+  if (place.pathname === '/' || place.pathname === '/default.htm') return 'home';
   const page = pageOf(place);
   if (doc.querySelector('[name=txtLogonPasswort]')) return 'login';
   if (page === 'pinlost.asp') return 'classic';

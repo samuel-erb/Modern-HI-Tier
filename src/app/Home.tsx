@@ -1,14 +1,14 @@
 import { useEffect } from 'react';
-import { cameFromHiTier, signInUrl } from './address';
+import { READ_HOME, signInUrl } from './address';
 import { FullScreen } from './FullScreen';
 
 /**
  * The public home page leads to the sign-in. It cannot sign in itself, because HI-Tier moves every sign-in to
- * another server and browsers keep pages from asking one. Who comes from HI-Tier wants to see the home page.
+ * another server and browsers keep pages from asking one. Only the link on the sign-in page shows the home page itself.
  */
 export function Home() {
   const url = signInUrl(document);
-  const stay = cameFromHiTier(document.referrer);
+  const stay = location.hash === new URL(READ_HOME).hash;
   useEffect(() => {
     if (!stay) location.replace(url);
   }, [stay, url]);

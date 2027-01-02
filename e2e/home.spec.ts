@@ -5,7 +5,7 @@ const HOME = 'https://www.hi-tier.de/';
 const LOGIN = '<a href="/">HI-Tier</a><form action="login.asp"><input name="txtLogonBnr12"><input name="txtLogonPasswort" type="password"></form>';
 const PUBLIC = '<h1>Startseite</h1><a href="https://www4.hi-tier.de/HitCom/">Login Meldeprogramm V.1</a>';
 const open = (page: Page) =>
-  openPage(page, '/HitCom/login.asp', 'dist/hi-tier.user.js', LOGIN, (request) => (request.url() === HOME ? { body: PUBLIC } : undefined));
+  openPage(page, '/HitCom/login.asp', 'dist/hi-tier.user.js', LOGIN, (request) => (request.url().split('#')[0] === HOME ? { body: PUBLIC } : undefined));
 
 test('the home page opens the sign-in and can still be read', async ({ page }) => {
   await open(page);
@@ -17,9 +17,14 @@ test('the home page opens the sign-in and can still be read', async ({ page }) =
 
   await page.getByRole('link', { name: 'Startseite von HI-Tier' }).click();
   await expect(page.getByRole('heading', { name: 'Startseite' })).toBeVisible();
-  await expect(page).toHaveURL(HOME);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Startseite' })).toBeVisible();
   await page.getByRole('link', { name: 'Anmelden', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Bei HI-Tier anmelden' })).toBeVisible();
+
+  // Any other way leads to the sign-in, also a link within HI-Tier.
+  await page.evaluate((url) => location.assign(url), HOME);
+  await expect(page).toHaveURL('https://www4.hi-tier.de/HitCom/login.asp');
 });
 
 test('shows its own icon only while the app is open', async ({ page }) => {

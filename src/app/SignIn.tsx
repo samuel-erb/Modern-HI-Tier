@@ -3,7 +3,7 @@ import { errorText, HitError } from '../data/errors';
 import { parseFarm, signIn, type Timeout, TIMEOUTS } from '../data/session';
 import { EarTag } from '../design/EarTag';
 import { Choice, Field } from '../design/Field';
-import { basePath, HOME, isTestSystem } from './address';
+import { basePath, isTestSystem, READ_HOME } from './address';
 import { FullScreen } from './FullScreen';
 
 type Minutes = `${Timeout}`;
@@ -84,7 +84,7 @@ export function SignIn({ onClassic }: { onClassic: () => void }) {
             <button type="button" className="button-text" onClick={onClassic}>
               Klassische Ansicht öffnen
             </button>
-            <a href={HOME}>Startseite von HI-Tier</a>
+            <a href={READ_HOME}>Startseite von HI-Tier</a>
           </div>
         </form>
       </main>

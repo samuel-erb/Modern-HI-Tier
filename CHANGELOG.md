@@ -4,6 +4,12 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.30.1] - 2027-01-02
+
+### Fixed
+
+- `https://www.hi-tier.de` führt immer zur neuen Anmeldung, auch über Links innerhalb von HI-Tier und beim Neuladen. Nur der Link „Startseite von HI-Tier“ auf der Anmeldeseite zeigt die Startseite.
+
 ## [0.30.0] - 2027-01-02
 
 ### Added
@@ -430,7 +436,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.30.0...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.30.1...HEAD
+[0.30.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.30.0...v0.30.1
 [0.30.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.28.1...v0.29.0
 [0.28.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.28.0...v0.28.1
