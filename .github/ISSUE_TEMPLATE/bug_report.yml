@@ -1,0 +1,56 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues sind öffentlich. Bitte keine PINs, echten Ohrmarken, Betriebsnummern, Namen oder Adressen angeben, auch nicht auf Bildern.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Was passiert, und was hast du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Wie lässt es sich nachstellen?
+      placeholder: |
+        1. „Tiere“ öffnen
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Steht in Tampermonkey oder Userscripts beim Script
+      placeholder: 0.23.0
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Chrome am Computer
+        - Safari am Mac
+        - Safari am iPhone
+        - Ein anderer
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Wo tritt es auf?
+      options:
+        - Echtbetrieb
+        - Testdatenbank
+        - In beiden
+  - type: checkboxes
+    id: classic
+    attributes:
+      label: Klassische Ansicht
+      options:
+        - label: Der Fehler tritt auch in der klassischen Ansicht auf

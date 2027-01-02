@@ -107,9 +107,10 @@ Jeder Versions-Tag löst auf GitHub Prüfung, Build und Release aus.
 
 ## Mitmachen
 
-Fehler und Ideen gern als [Issue](https://github.com/samuel-erb/Modern-HI-Tier/issues). Bitte keine echten Ohrmarken,
-Betriebsnummern, Namen oder Adressen eintragen, auch nicht auf Bildern. `npm run check:privacy` findet Ohrmarken und
-Betriebsnummern im Code, aber keine Namen oder Adressen.
+[Fehler, Barrieren und Ideen](https://github.com/samuel-erb/Modern-HI-Tier/issues/new/choose) sind willkommen. Bitte keine echten
+Ohrmarken, Betriebsnummern, Namen oder Adressen eintragen, auch nicht auf Bildern. Wie du mitentwickelst, steht in
+[CONTRIBUTING.md](CONTRIBUTING.md), was die App für [Barrierefreiheit](ACCESSIBILITY.md) tut, auf einer eigenen Seite.
+Schwachstellen bitte [vertraulich melden](SECURITY.md).
 
 ## Unterstützen
 

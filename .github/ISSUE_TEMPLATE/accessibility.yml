@@ -1,0 +1,36 @@
+name: Barriere melden
+description: Etwas ist für dich schwer oder gar nicht bedienbar
+labels: [accessibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke, dass du uns das sagst. Eine Behinderung musst du nicht erklären. Issues sind öffentlich, bitte keine PINs, echten Ohrmarken, Betriebsnummern, Namen oder Adressen angeben.
+  - type: textarea
+    id: barrier
+    attributes:
+      label: Was wolltest du tun, und was war im Weg?
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Wie stark betrifft es dich?
+      options:
+        - Ich kann es gar nicht erledigen
+        - Es ist schwierig, aber es gibt einen Umweg
+        - Es stört
+  - type: input
+    id: environment
+    attributes:
+      label: Gerät, Browser und Hilfsmittel
+      placeholder: iPhone, Safari, VoiceOver
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Steht in Tampermonkey oder Userscripts beim Script
+  - type: textarea
+    id: idea
+    attributes:
+      label: Was würde helfen?
