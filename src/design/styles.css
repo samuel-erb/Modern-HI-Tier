@@ -714,6 +714,11 @@ pre {
     height: auto;
   }
 
+  .choices .tag-flat {
+    width: 150px;
+    height: auto;
+  }
+
   .footer {
     align-items: center;
     gap: 24px;
@@ -773,17 +778,21 @@ pre {
   margin-right: auto;
 }
 
-.suggestions ul {
-  margin: 4px 0;
+.choices {
+  margin-bottom: 28px;
+}
+
+.choices ul {
+  margin-top: 8px;
   list-style: none;
   border-top: 1px solid var(--line);
 }
 
-.suggestions li {
+.choices li {
   border-bottom: 1px solid var(--line);
 }
 
-.suggestions li button {
+.choices li button {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -798,7 +807,7 @@ pre {
   cursor: pointer;
 }
 
-.suggestions li button:hover {
+.choices li button:hover {
   background: var(--selected);
 }
 

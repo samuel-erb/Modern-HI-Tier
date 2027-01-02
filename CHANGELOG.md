@@ -4,6 +4,12 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.26.0] - 2027-01-02
+
+### Changed
+
+- „Geburt melden“ zeigt die möglichen Mütter in einem eigenen Fenster: alle weiblichen Tiere im Bestand, die schon gekalbt haben oder mindestens 18 Monate alt sind. Oben steht, wer am längsten nicht gekalbt hat, darunter folgen die Tiere ohne Kalbung nach Alter.
+
 ## [0.25.2] - 2027-01-02
 
 ### Fixed
@@ -379,7 +385,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Prüfung, die Ohrmarken und Betriebsnummern im Repo erkennt
 - Anforderungen, Systemdesign und Arbeitsschritte in `docs/PLAN.md`
 
-[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.25.2...HEAD
+[Unreleased]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.26.0...HEAD
+[0.26.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.25.2...v0.26.0
 [0.25.2]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.25.1...v0.25.2
 [0.25.1]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/samuel-erb/Modern-HI-Tier/compare/v0.24.0...v0.25.0

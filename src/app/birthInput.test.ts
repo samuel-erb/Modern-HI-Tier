@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Animal } from '../data/herd';
-import { type BirthDraft, birthHash, findBirthErrors, findBirthWarnings, likelyMothers, readBirthHash } from './birthInput';
+import { type BirthDraft, birthHash, findBirthErrors, findBirthWarnings, possibleMothers, readBirthHash } from './birthInput';
 
 const DRAFT: BirthDraft = {
   calf: 'DE 09 000 00021', mother: 'DE 09 000 00001', date: '30.12.2026', sex: 'W', breed: 'FL',
@@ -25,13 +25,18 @@ test('the address can name the mother', () => {
   expect(readBirthHash('#/melden/abgang')).toBeUndefined();
 });
 
-test('suggests the cows that have not calved for the longest time', () => {
-  const cow = (number: string, lastCalving?: string, sex = 'W') => ({ ...animal(`DE 09 000 ${number}`, sex), ...(lastCalving ? { lastCalving } : {}) });
-  const herd = [cow('00001', '20.01.2026'), cow('00002', '03.12.2025'), cow('00003'), cow('00004', '01.10.2026'), cow('00012', '15.05.2024')];
-  const suggest = (typed: string) => likelyMothers(herd, typed, '31.12.2026').map(({ earTag }) => earTag.slice(-5));
-  expect(suggest('')).toEqual(['00012', '00002', '00001']);
-  expect(suggest('2')).toEqual(['00012', '00002']);
-  // Calved on 01.10.2026, so possible again from the end of June.
-  expect(likelyMothers(herd, '4', '01.07.2027')).toHaveLength(1);
-  expect(likelyMothers(herd, '4', '')).toHaveLength(1);
+test('offers every female old enough to calve, the longest wait first', () => {
+  const female = (number: string, born: string, lastCalving?: string) => ({ ...animal(`DE 09 000 ${number}`, 'W'), born, ...(lastCalving ? { lastCalving } : {}) });
+  const herd = [
+    female('00001', '01.01.2020', '20.01.2026'),
+    female('00002', '01.01.2020', '01.12.2026'),
+    female('00003', '01.01.2020', '15.05.2024'),
+    female('00004', '30.06.2025'),
+    female('00005', '01.07.2025'),
+    female('00006', '01.03.2024'),
+    { ...animal('DE 09 000 00007', 'M'), born: '01.01.2020' },
+  ];
+  const offer = (date: string) => Object.values(possibleMothers(herd, date)).map((group) => group.map(({ earTag }) => earTag.slice(-1)).join(''));
+  expect(offer('30.12.2026')).toEqual(['312', '64']);
+  expect(offer('01.01.2027')).toEqual(['312', '645']);
 });

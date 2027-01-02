@@ -9,7 +9,7 @@ import { EarTag } from '../design/EarTag';
 import { Choice, Field, Select } from '../design/Field';
 import { useSettings } from '../settings/store';
 import { type BirthDraft, birthHash, findBirthErrors, findBirthWarnings } from './birthInput';
-import { MotherSuggestions } from './MotherSuggestions';
+import { MotherPicker } from './MotherPicker';
 import { BreedPicker, useBreeds } from './Breeds';
 import { DateChoice } from './DateChoice';
 import { animalHash } from './herdList';
@@ -84,9 +84,6 @@ export function BirthFlow({ mother }: { mother: string }) {
     title.current?.closest('main')?.scrollTo(0, 0);
     title.current?.focus();
   }, [step]);
-
-  // The chosen suggestion disappears, so the focus needs a new place.
-  const motherField = () => title.current?.closest('section')?.querySelector<HTMLInputElement>('input[name=mother]');
 
   function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -187,14 +184,12 @@ export function BirthFlow({ mother }: { mother: string }) {
             value={values.mother}
             onChange={(event) => change({ mother: event.target.value })}
           />
-          <MotherSuggestions
+          <MotherPicker
             herd={herd.value ?? []}
-            typed={values.mother}
             date={values.date}
             onChoose={(tag) => {
               change({ mother: tag });
               setErrors(({ mother: _, ...others }) => others);
-              motherField()?.focus();
             }}
           />
           <DateChoice label="Geboren" value={values.date} error={errors.date} onChange={(date) => change({ date })} />

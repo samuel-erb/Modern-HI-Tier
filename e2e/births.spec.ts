@@ -96,21 +96,22 @@ for (const width of [360, 1280]) {
   });
 }
 
-test('suggests mothers from the herd and steps aside once one is chosen', async ({ page }) => {
-  await page.clock.setFixedTime('2027-01-31T12:00:00');
-  await page.setViewportSize({ width: 360, height: 1000 });
+test('picks the mother from all animals old enough to calve', async ({ page }) => {
+  await page.clock.setFixedTime('2026-12-31T12:00:00');
+  await page.setViewportSize({ width: 360, height: 800 });
   await open(page, FORM, '');
-  const suggestions = page.getByRole('list', { name: 'Am längsten nicht gekalbt' }).getByRole('button');
-  await expect(suggestions).toHaveText([/12\.02\.2026vor 11 Monaten/, /20\.04\.2026vor 9 Monaten/]);
-  expect(await page.locator('main').evaluate((main) => main.scrollWidth <= main.clientWidth)).toBe(true);
+  const trigger = page.getByRole('button', { name: 'Mutter aus dem Bestand wählen' });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Mutter wählen' });
+  const cows = dialog.getByRole('region', { name: 'Letzte Kalbung' }).getByRole('button');
+  await expect(cows).toHaveText([/12\.02\.2026vor 10 Monaten/, /20\.04\.2026vor 8 Monaten/]);
+  await expect(dialog.getByRole('region', { name: 'Noch keine Kalbung' }).getByRole('button').first()).toContainText('geboren');
+  expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   await page.screenshot({ path: 'dist-e2e/mothers-360.png' });
   const { violations } = await new AxeBuilder({ page }).include('#hi-tier-neu').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(violations).toEqual([]);
-  const mother = page.getByRole('textbox', { name: 'Ohrmarke der Mutter' });
-  await mother.fill('7');
-  await expect(suggestions).toHaveCount(1);
-  await suggestions.click();
-  await expect(mother).toHaveValue('DE 09 000 00007');
-  await expect(mother).toBeFocused();
-  await expect(suggestions).toHaveCount(0);
+  await cows.nth(1).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('textbox', { name: 'Ohrmarke der Mutter' })).toHaveValue('DE 09 000 00007');
+  await expect(trigger).toBeFocused();
 });

@@ -1,4 +1,4 @@
-import { sortableDate } from '../data/dates';
+import { germanDate, sortableDate } from '../data/dates';
 import type { Animal } from '../data/herd';
 import { earTagKey, parseEarTag } from '../design/parseEarTag';
 import { displayTag } from './movementInput';
@@ -42,23 +42,25 @@ export function findBirthWarnings({ calf, mother }: BirthDraft, herd: Animal[] |
   ];
 }
 
-const DAY_MS = 86_400_000;
-/** A cow carries for about 280 days, so after a calving the next one cannot follow sooner. */
-const SHORTEST_INTERVAL_DAYS = 270;
+/** Heifers usually calve at two years or later. This is early enough not to miss an unplanned calving. */
+const YOUNGEST_MOTHER_MONTHS = 18;
 
-const time = (date: string) => {
-  const [day, month, year] = date.split('.').map(Number);
-  return Date.UTC(year!, month! - 1, day);
-};
+/** The latest birthday of an animal that is old enough on the given day, as sortable text */
+function latestBirthday(date: string): string {
+  const [day, month, year] = date.split('.').map(Number) as [number, number, number];
+  const months = year * 12 + month - 1 - YOUNGEST_MOTHER_MONTHS;
+  return sortableDate(`${String(day).padStart(2, '0')}.${String((months % 12) + 1).padStart(2, '0')}.${Math.floor(months / 12)}`);
+}
 
-/** Cows of the herd that may have calved now, the longest time without a calving first. Typed digits narrow them down. */
-export function likelyMothers(herd: Animal[], typed: string, date: string): (Animal & { lastCalving: string })[] {
-  const digits = typed.replace(/\D/g, '');
-  return herd
-    .filter((cow): cow is Animal & { lastCalving: string } => cow.sex !== 'M' && !!cow.lastCalving)
-    .filter(({ lastCalving }) => !(time(date) - time(lastCalving) < SHORTEST_INTERVAL_DAYS * DAY_MS))
-    .filter(({ earTag }) => earTag.replace(/\D/g, '').endsWith(digits))
-    .sort((a, b) => sortableDate(a.lastCalving).localeCompare(sortableDate(b.lastCalving)));
+/** Females of the herd old enough to calve: cows by their last calving, then heifers by age, the longest wait first. */
+export function possibleMothers(herd: Animal[], date: string): { cows: Animal[]; heifers: Animal[] } {
+  const latest = latestBirthday(/^\d\d\.\d\d\.\d{4}$/.test(date) ? date : germanDate(new Date()));
+  const by = (read: (animal: Animal) => string) => (a: Animal, b: Animal) => sortableDate(read(a)).localeCompare(sortableDate(read(b)));
+  const females = herd.filter(({ sex }) => sex !== 'M');
+  return {
+    cows: females.filter(({ lastCalving }) => lastCalving).sort(by(({ lastCalving }) => lastCalving!)),
+    heifers: females.filter(({ lastCalving, born }) => !lastCalving && sortableDate(born) <= latest).sort(by(({ born }) => born)),
+  };
 }
 
 export const birthHash = (mother?: string) => `#/melden/geburt${mother ? `/${earTagKey(mother)}` : ''}`;
